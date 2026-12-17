@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1011">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; media-src 'none'">
+<link rel="icon" href="data:,">
+<title>汉威克事件簿 · The Hanwick Casebook</title>
+<style>
+:root{--gold:#E8C07A;--cream:#E6DCC8;--lake:#6A7D80;--wine:#7A1D1D;--ink:#0B0C0E;--line:#b6995e73;--header:clamp(76px,9.6vh,100px);--vista:clamp(116px,20vh,254px);--gap:clamp(16px,1.7vw,34px);--foot:clamp(80px,11vh,113px);--font:Georgia,"Times New Roman","Songti SC","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;color:var(--cream);font:16px var(--font);background:#090e10;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0;letter-spacing:.08em;transition:background .2s,color .2s,box-shadow .2s;display:inline-flex;align-items:center;justify-content:center;gap:.6em}
+button:disabled{opacity:.53;cursor:default}button:hover:enabled{color:#ffe5aa;background-color:#e8c07a12}button:focus-visible,[tabindex]:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
+*{scrollbar-color:#a98b56aa transparent;scrollbar-width:thin}
+h1,h2,h3,p{margin:0;font-weight:400}svg{flex:none;vertical-align:middle;overflow:visible}svg.i{width:1.35em;height:1.35em;stroke:currentColor;fill:none;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
+#scene,#mist,#film,#shade,#ghost,#lamp{position:fixed;inset:0;pointer-events:none;width:100%;height:100%}
+#film{opacity:.046;z-index:4}
+#shade{background:radial-gradient(ellipse 72% 68% at 50% 32%,transparent 49%,#03060966 90%,#030407ba),linear-gradient(0deg,#060809bd,transparent 50%)}
+#lamp{background:radial-gradient(ellipse 36% 60% at 48% 65%,#ffb64339,transparent);animation:flicker 4s infinite}
+@keyframes flicker{0%,45%,60%,100%{opacity:.48}12%,54%,86%{opacity:.92}15%,50%,89%{opacity:.6}}
+#app{position:relative;min-height:650px;height:100vh;height:100dvh;display:grid;grid-template-rows:var(--header) var(--vista) 1fr var(--foot)}
+.width{width:93%;max-width:1660px;margin:auto}
+header{background:linear-gradient(180deg,#070b0ef7,#091012df);border-bottom:1px solid var(--line);box-shadow:0 5px 25px #0005}
+header .width, .row{display:flex;align-items:center;justify-content:space-between;gap:12px;height:100%}
+.brand,.stats,.group,.stat,.mid,.date{display:flex;align-items:center;gap:13px}
+.brand{color:var(--gold);white-space:nowrap}
+.brand svg{width:clamp(48px,4.3vw,70px)}
+h1{font-size:clamp(24px,2vw,34px);letter-spacing:.14em;line-height:1.3;font-weight:600;text-shadow:0 1px 6px #e8c07a28}
+small,.en{display:block;text-transform:uppercase;font:11px Georgia,serif;letter-spacing:.205em}
+.brand small{font-size:clamp(9px,.75vw,13px);margin-top:5px;color:#d1b47e;letter-spacing:.18em}
+.date{font-size:clamp(15px,1.14vw,20px);letter-spacing:.09em;color:#e0d3b8}
+.date:before,.date:after{content:"";transform:rotate(45deg);border:1px solid #a98a53;width:5px;height:5px;box-shadow:0 0 0 3px #a98a5321}
+.stats{gap:clamp(14px,1.7vw,32px)}
+.stat{color:var(--gold);font-size:15px;gap:8px;letter-spacing:.08em}
+.stat+.stat{color:#afc3c5}
+.meters{display:grid;gap:5px}
+#oil,#sight{display:flex;gap:3px;margin-left:4px}
+.stat b{height:9px;width:clamp(6px,.55vw,11px);transform:skew(-15deg);background:#aebcb72e;box-shadow:0 0 0 1px #c8b98415}
+.stat b.live{background:linear-gradient(#ffe3a2,#d49c4d);box-shadow:0 0 7px #ffbd4d44}
+#sight b.live{background:#99bdbd;box-shadow:0 0 7px #76bebf44}
+#sound{border:1px solid #bfa2707d;color:#e0c79a;padding:10px 14px;font-size:15px}
+#gear{color:#c6ad7c;font-size:19px;padding:8px}
+#vista{text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:9px;text-shadow:0 2px 7px #000,0 0 20px #000,0 0 36px #000}
+#act{white-space:nowrap;font-size:clamp(28px,3.8vh,50px);color:#f4e5c8;font-weight:500;letter-spacing:.21em;display:flex;align-items:center;gap:22px}
+#act .orn{color:#dcbc80;width:clamp(65px,7.6vw,140px);filter:drop-shadow(0 1px 3px #000)}
+#sub{color:#dec79f;letter-spacing:.46em;padding-left:.46em;font-size:12px}
+#tabs{display:none}
+.grid{display:grid;grid-template-columns:22% minmax(0,1fr) 24%;gap:var(--gap);min-height:0}
+main.width{height:100%;margin-block:0}
+.panel,.box{background:linear-gradient(115deg,#172024ed,#0e1619f2 55%,#151a1bf2),#0b101165;position:relative;border:1px solid #ae925d94;box-shadow:inset 0 0 48px #030507c9,0 9px 30px #0009;min-height:0;display:flex;flex-direction:column}
+.panel:before,.box:before{position:absolute;inset:4px;content:"";border:1px solid #bea06635;pointer-events:none}
+.corner{position:absolute;width:34px;height:34px;z-index:2;color:#c5a570;pointer-events:none;top:2px;left:2px}
+.c1,.c3{left:auto;right:2px;transform:scaleX(-1)}.c2,.c3{top:auto;bottom:2px;transform:scaleY(-1)}.c3{transform:scale(-1)}
+.panel h2{height:clamp(56px,7.3vh,85px);margin:0 7%;display:flex;align-items:center;gap:10px;color:#e6cc98;border-bottom:1px solid #b3935e70;letter-spacing:.12em;font-size:clamp(17px,1.32vw,22px);flex:none}
+.panel h2 .i{color:var(--gold);width:1.28em}
+.count{margin-left:auto;font:16px Georgia;letter-spacing:.08em;color:#ccaf76;white-space:nowrap}
+#letters{margin:9px 5% 0;padding:0 4px 0 0;overflow:auto;flex:1;scrollbar-width:none}
+.entry{width:100%;padding:0 6%;gap:8%;position:relative;border-bottom:1px solid #9d967d2e;height:clamp(43px,5.8vh,65px);color:#d3c7b0;justify-content:flex-start;letter-spacing:.04em;font-size:clamp(15px,1.08vw,18px);white-space:nowrap}
+.entry .i{width:1.05em;margin-left:auto;color:#c0ad85}
+.entry span{font:italic 17px Georgia;color:#c9ae7c}
+.entry:disabled{opacity:1;color:#959996}.entry:disabled span,.entry:disabled .i{color:#818784}
+.entry.active{color:#ffe0a0;background:linear-gradient(90deg,#c69b5040,#a47c3315);border:1px solid #d5ac6380;box-shadow:inset 3px 0 #dfb66f}
+.entry.active .i,.entry.active span{color:var(--gold)}
+#down{min-height:33px;color:#c9ad73;margin:0 6% 6px}
+#paper{position:relative;isolation:isolate;min-height:0;color:#302318;filter:drop-shadow(0 7px 12px #0009);background:#d0b17b;margin:1px 3px;box-shadow:0 0 0 2px #5b4128}
+#paper:before,#paper:after{content:"";position:absolute;inset:0;background:#b49160;transform:rotate(-1.35deg);z-index:-3;border:1px solid #715432;box-shadow:inset 0 0 22px #4b200bb8}
+#paper:after{transform:rotate(.95deg);background:#d8be8a}
+#texture{position:absolute;inset:-2px;width:calc(100% + 4px);height:calc(100% + 4px);z-index:-1;filter:drop-shadow(0 0 3px #492007)}
+#sheet{position:absolute;inset:0;display:flex;flex-direction:column;padding:0 clamp(26px,3.05vw,56px) clamp(18px,3vh,40px)}
+#heading{display:flex;align-items:center;gap:15px;height:clamp(62px,8.2vh,90px);flex:none;border-bottom:1px solid #7d562579;position:relative;margin-bottom:clamp(12px,2vh,26px)}
+#heading:after{position:absolute;content:"";width:6px;height:6px;border:1px solid #805c38;transform:rotate(45deg);bottom:-5px;left:50%;background:#dfc89f;box-shadow:4px -4px 0 -2px #805c38,-4px 4px 0 -2px #805c38}
+#number{font:italic bold clamp(18px,1.45vw,26px) Georgia;color:#742f20}
+#title{letter-spacing:.12em;font-size:clamp(19px,1.5vw,26px);font-weight:700;border-left:1px solid #805b3788;padding-left:15px;line-height:1.15}
+#seal{width:clamp(75px,min(7.2vw,11vh),130px);position:absolute;top:-15px;right:3.7%;z-index:1;transform:rotate(13deg);filter:drop-shadow(2px 4px 3px #351305ab);pointer-events:none}
+#read{overflow:auto;scrollbar-color:#75593277 transparent;flex:1;display:flex;flex-direction:column;margin:0 -12px;padding:0 12px;overscroll-behavior:contain}
+#letter{white-space:pre-line;font-size:clamp(16px,min(1.29vw,2.04vh),22px);line-height:1.95;letter-spacing:.05em;position:relative;flex:none}
+#letter p+p{text-indent:2em;margin-top:.68em}
+#letter ::selection,#letter::selection{background:#82342552}
+mark{color:inherit;background:linear-gradient(transparent 74%,#8c221b47 74%,#8c221b70 89%,transparent 89%)}
+#sign{margin-top:auto;text-align:right;position:relative;padding:12px 4% 0 0;font-size:clamp(15px,1.08vw,19px);letter-spacing:.09em;line-height:1.9}
+#sign svg{width:clamp(126px,12vw,199px);margin:0 0 6px 8px;color:#372514;display:inline-block}
+#sign time{display:block;font-size:.94em}
+#rose{position:absolute;bottom:0;left:1%;width:min(30%,21vh);opacity:.33;color:#4d3219;pointer-events:none;z-index:-1}
+.fade{animation:show .65s ease-out}
+@keyframes show{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+#board{min-height:0;flex:1;overflow:auto;position:relative;margin:0 5%}
+#empty{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#a9aaa0;font-size:15px;line-height:1.85}
+#empty svg{width:75%;height:55%;color:#bda16d;margin-bottom:1.1vh}
+#empty b{color:#d1bea0;font-weight:400;font-size:17px;letter-spacing:.15em;margin-bottom:7px}
+#notes{margin:0 8% clamp(16px,2.6vh,32px);flex:none}
+.outline,.primary{position:relative;color:#e4cc9c;border:1px solid #bd9d647a;min-height:44px;background:linear-gradient(105deg,#baa5690d,#a9894906);font-size:16px;letter-spacing:.12em;padding:8px 16px}
+.primary,.primary:hover:enabled{color:#201507;background:linear-gradient(115deg,#b48c50,#ebcc8f 40%,#d8b172 80%,#bd9553);border:1px solid #edd19a;box-shadow:inset 0 0 0 3px #cfac72,inset 0 0 0 4px #6e4f2888,0 3px 16px #0007;font-weight:700}
+.primary:hover:enabled{filter:brightness(1.13)}
+footer{position:relative}
+footer.grid{height:100%;align-items:center}
+footer .outline,footer .primary{min-height:clamp(46px,6vh,65px)}
+.mid{justify-content:center;gap:var(--gap)}
+.mid>*{flex:1}
+#next{font-size:clamp(16px,1.23vw,21px)}
+#next .i{width:1.7em}
+#sites{width:100%}
+.footinfo{display:flex;font-size:15px;letter-spacing:.06em;align-items:center;justify-content:center;color:#bfb198;gap:9px;line-height:1.75}
+.footinfo .i{color:#d2b176}
+#tip{position:fixed;z-index:8;bottom:var(--foot);max-width:90vw;left:50%;transform:translateX(-50%);padding:12px 24px;border:1px solid var(--line);background:#0c1215fa;color:#f1d6a4;box-shadow:0 5px 20px #0008;pointer-events:none;opacity:0;transition:.2s}
+#tip.on{opacity:1}
+#pick{position:fixed;padding:7px 15px;z-index:6;font-size:15px}
+[hidden]{display:none!important}
+dialog{background:transparent;padding:0;color:var(--cream);border:0;width:min(560px,94vw);max-height:94dvh;overflow:visible;margin:auto}
+dialog::backdrop{background:#030608c9;backdrop-filter:blur(4px)}
+.box{background-color:#101719;max-height:92dvh;padding:30px clamp(22px,3.2vw,48px);animation:show .35s}
+#inside{overflow:auto;line-height:1.9;padding:0 4px;overscroll-behavior:contain}
+.box h2{color:var(--gold);letter-spacing:.16em;text-align:center;margin:6px 0 21px;font-size:24px}
+#close{position:absolute;right:15px;top:15px;width:34px;height:34px;color:#e2c994}
+.box p{white-space:pre-line;margin:10px 0}
+.box .en{text-align:center;color:#bda779;padding-top:6px}
+.options{display:grid;gap:10px;margin-top:20px}
+.options button{min-height:46px;white-space:pre-line}
+.box strong,.box label{color:#e2bd7b}
+.box label{display:block;margin:14px 0 5px}
+textarea,select{width:100%;padding:10px;background:#0a1012;border:1px solid var(--line);font-size:16px;border-radius:0}
+.box hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+.minor{color:#b9b5a7;font-size:15px}.warn{color:#ef9f82}
+#surface{position:relative;min-height:100%;background:radial-gradient(#d0b4732e .6px,transparent 1px) 0 0/15px 15px}
+#threads{position:absolute;width:100%;height:100%;inset:0;pointer-events:none}
+.card{position:absolute;width:44%;height:85px;background:linear-gradient(130deg,#ebd8ad,#c7a978);box-shadow:inset 0 0 15px #6d461878,2px 5px 6px #0007;color:#322416;font-size:15px;line-height:1.45;flex-direction:column;gap:4px;letter-spacing:0;user-select:none;touch-action:none;cursor:grab;padding:6px 5px 4px;transform:rotate(-2deg)}
+.card:nth-child(odd){transform:rotate(2deg)}
+.card:hover:enabled,.card:active{z-index:2;color:#651711;filter:brightness(1.07)}
+.card:before{content:"";position:absolute;width:9px;height:9px;border-radius:50%;top:-3px;background:radial-gradient(circle at 34% 24%,#ffbe92,#831710 40%,#2a0904);box-shadow:1px 2px 2px #36130296}
+.card time{font:12px Georgia;color:#74341f}
+.card span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.card.lit{box-shadow:0 0 8px #faca73,inset 0 0 0 2px #ffdd8e,0 0 14px #ffda7238}
+.card.near{outline:2px dashed var(--gold)}
+#guide{font-size:15px;text-align:center;padding:8px 0 13px;color:#bcb49e}
+#clock{display:block;text-align:center;font-size:24px;color:#ffd3ac;font-variant-numeric:tabular-nums}
+#ghost{background:radial-gradient(ellipse 38% 85%,#0a1314dc,transparent);opacity:0;z-index:5;transition:opacity 1s}
+#ghost svg{height:100%;width:100%}
+.haunt #ghost{opacity:.78}
+.haunt #app,.haunt canvas,.haunt dialog{filter:saturate(.13)}
+.haunt #inside:before{content:"";pointer-events:none;position:absolute;inset:0;background:radial-gradient(ellipse at top,#8fa8a822,transparent)}
+#extra{color:#722820;animation:show 4s}
+#shadow{position:fixed;pointer-events:none;top:var(--header);height:var(--vista);width:7vw;right:25%;opacity:0;background:radial-gradient(ellipse 12% 13% at 50% 37%,#02080a 88%,transparent),radial-gradient(ellipse 27% 55% at 50% 98%,#030709 60%,transparent);filter:blur(3px)}
+#shadow.on{animation:drift 12s infinite}
+@keyframes drift{0%,50%,100%{opacity:0}25%{opacity:.65;transform:translateX(-30px)}}
+@media(max-width:1180px){.width{width:95%}.brand{gap:7px}.stats{gap:12px}.entry{padding:0 4%;gap:6%}#sound{padding:9px}#letter{letter-spacing:.025em}.footinfo{letter-spacing:0}.grid{grid-template-columns:22.5% minmax(0,1fr) 24%}.panel h2{gap:6px}#sheet{padding-inline:26px}}
+@media(max-height:780px){:root{--vista:16vh;--header:72px;--foot:76px}#letter{line-height:1.78}#letter p+p{margin-top:.45em}#heading{height:55px;margin-bottom:12px}#sign{padding-top:6px}#sheet{padding-bottom:14px}#empty svg{height:48%}#act{font-size:28px}}
+@media(max-width:980px),(max-height:649px){
+body{overflow:auto}:root{--header:108px;--vista:132px;--foot:125px;--gap:10px}
+#app{height:auto;display:block;min-height:100dvh}.width{width:94%;max-width:730px}
+header{height:var(--header)}header .width{flex-wrap:wrap;align-content:center;gap:8px}.brand svg{width:40px}
+h1{font-size:21px}.brand small{font-size:8px}.date{font-size:14px;gap:0}.date:before,.date:after{display:none}
+.stats{width:100%;justify-content:space-between;gap:4px}.meters{display:flex;gap:14px}.stat{font-size:14px;gap:4px}#oil,#sight{gap:2px}.stat b{width:4px;height:7px}#sound{font-size:14px;padding:7px}#gear{padding:3px;font-size:16px}
+#vista{height:var(--vista)}#act{font-size:24px;gap:12px}#sub{font-size:10px}
+#tabs{display:flex;margin-bottom:13px;background:#0b1014ec;border-block:1px solid var(--line)}#tabs button{height:44px;flex:1;font-size:15px}#tabs .on{color:var(--gold);box-shadow:inset 0 -2px var(--gold);background:#a682411f}
+main.grid{display:block;height:clamp(490px,calc(100dvh - 412px),670px)}
+main>*{height:100%;display:none!important}main[data-tab="0"] #archive,main[data-tab="1"] #paper,main[data-tab="2"] #clues{display:flex!important}
+#title{font-size:18px}#heading{height:58px;margin-bottom:10px;gap:10px}#seal{width:64px;right:2%;top:-6px}#sheet{padding:0 20px 15px}#letter{font-size:16px;line-height:1.75}#sign{font-size:15px}#sign svg{width:118px}#rose{width:min(30%,122px);opacity:.22}
+footer.grid{grid-template-columns:1fr 1fr;height:auto;gap:10px;padding:16px 0}.mid{grid-column:1/3;grid-row:1}.outline,.primary,#next{font-size:15px;letter-spacing:.02em;padding-inline:7px}.footinfo{font-size:14px;gap:4px}#empty svg{max-width:260px}
+}
+@media(max-width:480px){.brand svg{width:34px}.brand small{letter-spacing:.115em}.brand h1{font-size:18px}.date{font-size:13px;letter-spacing:0}.meters{gap:8px}.stat .i{width:15px}.stats .stat{font-size:13px}#oil,#sight{margin:0}.stat b{width:3px}#sound{padding:6px 4px;letter-spacing:0}.footinfo .i{display:none}#gear{font-size:15px}.footinfo{font-size:13px}.box{padding-inline:17px}#sheet{padding-inline:17px}}
+@media(max-height:540px){:root{--vista:90px}main.grid{height:75vh;min-height:320px}#empty b{margin:0}#empty svg{height:37%}#rose{opacity:.1}}
+#read.overflowing{scrollbar-width:thin}
+#paper:has(#read.overflowing) #rose{opacity:.12}
+#board{overscroll-behavior:contain}
+#texture{clip-path:polygon(0 .4%,6% 0,11% .22%,26% .07%,32% .28%,45% .03%,54% .24%,65% 0,78% .27%,89% .02%,99.9% .4%,99.7% 20%,100% 51%,99.7% 66%,99.99% 99.8%,87% 99.5%,61% 99.92%,43% 99.6%,27% 100%,10% 99.65%,.4% 100%,0 80%,.29% 52%,.14% 30%)}
+#ghost{display:flex;justify-content:flex-start;width:44%;z-index:5;filter:blur(1px);background:none}
+.haunt dialog::backdrop{background:#03060899;backdrop-filter:blur(1.3px)}
+#corrupt{overflow-wrap:anywhere}
+@media(max-width:980px){#ghost{width:95%}.haunt .box{background:#111b1dae}.haunt dialog::backdrop{background:#02040777}}
+@media(max-width:359px){#act .orn{width:43px}#act{font-size:21px;gap:7px}.date{font-size:12px}.brand small{font-size:7px}.brand h1{font-size:16px}.stat .i{display:none}#seal{width:52px}#title{font-size:16px}#heading{gap:7px}#number{font-size:16px}}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas><canvas id="mist" aria-hidden="true"></canvas><div id="shade"></div><div id="shadow"></div><div id="lamp"></div>
+<div id="app">
+<header><div class="width">
+<div class="brand"><div id="crest" style="display:contents"></div><div><h1>汉威克事件簿</h1><small>The Hanwick Casebook</small></div></div>
+<div class="date" id="today"></div>
+<div class="stats"><div class="meters"><div class="stat"><i data-i="lantern"></i>灯火<div id="oil" role="meter" aria-label="灯火"></div></div><div class="stat"><i data-i="eye"></i>见闻<div id="sight" role="meter" aria-label="见闻"></div></div></div>
+<button id="sound"><i data-i="mute"></i>开启声音</button><button id="gear" aria-label="设置与玩法" title="设置与玩法"><i data-i="gear"></i></button></div>
+</div></header>
+<div id="vista"><h2 id="act"></h2><div class="en" id="sub"></div></div>
+<nav class="width" id="tabs"><button>信札目录</button><button>读信</button><button>线索板</button></nav>
+<main class="width grid" data-tab="1">
+<section id="archive" class="panel"><h2><i data-i="mail"></i>信札目录<span id="progress" class="count"></span></h2><div id="letters" tabindex="0" aria-label="十八封信"></div><button id="down" title="翻动目录" aria-label="翻动目录"><i data-i="down"></i></button></section>
+<article id="paper"><canvas id="texture"></canvas><div id="seal"></div><div id="rose"></div><div id="sheet"><div id="heading"><span id="number"></span><h2 id="title"></h2></div><div id="read" tabindex="0" aria-label="信件正文"><div id="letter"></div><div id="sign"></div></div></div></article>
+<section id="clues" class="panel"><h2><i data-i="pin"></i>线索板<span id="total" class="count"></span></h2><div id="board" tabindex="0" aria-label="线索卡片"></div><button class="outline" id="notes"><i data-i="book"></i>推断手记</button></section>
+</main>
+<footer class="width grid"><button id="sites" class="outline"></button><div class="mid"><button id="mark" class="outline"><i data-i="pen"></i>标记为线索</button><button id="next" class="primary"></button></div><div id="hint" class="footinfo"></div></footer>
+</div>
+<canvas id="film" aria-hidden="true"></canvas><div id="ghost"></div><button id="pick" hidden class="primary">标记为线索</button><div id="tip" role="status"></div>
+<dialog id="dlg"><div class="box"><button id="close" aria-label="关闭"><i data-i="x"></i></button><div id="inside"></div></div></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),all=q=>Array.from(document.querySelectorAll(q)),pad=n=>String(n).padStart(2,'0'),esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const shapes={
+lantern:'M10 5C6 -1 18 -1 14 5M7 6H17L20 9H4ZM6 10V19L4 22H20L18 19V10M7 19H17M12 11Q7 18 12 18Q16 18 12 11Z',
+eye:'M1 12Q12 -2 23 12Q12 26 1 12ZM16 12A4 4 0 1 1 8 12A4 4 0 1 1 16 12M12 11V13M12 2V4M5 4L6 6M19 4L18 6',
+mute:'M2 9H6L12 4V20L6 15H2ZM17 9L23 15M23 9L17 15',
+audio:'M2 9H6L12 4V20L6 15H2ZM16 8Q20 12 16 16M19 5Q26 12 19 19',
+gear:'M10 2H14L15 5L17 6L20 5L22 9L20 11V13L22 15L20 19L17 18L15 19L14 22H10L9 19L7 18L4 19L2 15L4 13V11L2 9L4 5L7 6L9 5ZM16 12A4 4 0 1 1 8 12A4 4 0 1 1 16 12',
+mail:'M2 5H22V19H2ZM2 6L12 14L22 6M2 18L9 12M22 18L15 12',
+lock:'M5 10H19V21H5ZM8 10V7A4 4 0 0 1 16 7V10M12 14V16',
+open:'M2 9L12 2L22 9V21H2ZM2 9L12 16L22 9M2 21L9 14M22 21L15 14',
+pin:'M14 2L22 10L19 11L14 16L13 20L4 11L8 10L13 5ZM8 16L2 22',
+pen:'M2 22L16 8M6 18Q4 5 22 2L19 9L15 10L17 12Q13 17 6 18Z',
+book:'M6 3H21V21H6Q3 21 3 18V6Q3 3 6 3ZM3 18Q3 15 6 15H21M7 4V15M11 7H17M11 10H15M7 18H20',
+down:'M5 9L12 16L19 9',x:'M5 5L19 19M5 19L19 5',
+arrow:'M1 12H23M16 7L23 12L16 17M4 10L7 12L4 14',
+map:'M2 5L8 2L16 5L22 2V19L16 22L8 19L2 22ZM8 2V19M16 5V22',
+hour:'M5 2H19M5 22H19M7 2C6 12 11 9 11 12S6 12 7 22M17 2C18 12 13 9 13 12S18 12 17 22M9 6H15M9 19L12 16L15 19',
+tick:'M4 12L10 18L21 6'
+};
+const icon=k=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="'+shapes[k]+'"/></svg>';
+all('[data-i]').forEach(e=>e.outerHTML=icon(e.dataset.i));
+const svg=(box,body,cls='')=>'<svg aria-hidden="true" class="'+cls+'" viewBox="'+box+'" fill="none" stroke="currentColor" stroke-width="1">'+body+'</svg>';
+const times=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const corner='<path d="M0 30V0H30M3 21Q4 5 20 3Q6 10 5 20M6 6Q19 8 14 14Q8 18 6 6M1 27L4 24L1 21M27 1L24 4L21 1"/><circle cx="9" cy="9" r="1"/>';
+all('.panel,.box').forEach(e=>e.insertAdjacentHTML('beforeend',times(4,i=>svg('0 0 34 34',corner,'corner c'+i))));
+const ornament=svg('0 0 124 26','<path d="M0 13H105M39 13Q54 1 74 8T98 8C110 -4 107 19 87 12M39 13Q54 25 74 18T98 18C110 30 107 7 87 14M110 13l6 -5 6 5 -6 5Z"/><path fill="currentColor" d="M47 13L60 10L73 13L60 16ZM82 13l6 -3 6 3 -6 3Z"/>','orn');
+function sigil(small){
+let r=small?43:78;
+return svg(small?'-54 -54 108 108':'-118 -107 236 218',
+'<g stroke-width="'+(small?1.55:.85)+'">'+[r,r-4,r*.78].map(x=>'<circle r="'+x+'"/>').join('')+
+times(small?48:120,i=>'<path transform="rotate('+360*i/(small?48:120)+')" d="M0 -'+(r-7)+'V-'+(r-(i%3?11:15))+'"/>')+
+times(8,i=>'<g transform="rotate('+45*i+')"><path d="M-5 -'+(r*.7)+'L0 -'+(r*1.2)+'L5 -'+(r*.7)+'L0 -'+(r*.56)+'Z"/><path fill="currentColor" d="M0 -'+(r*.7)+'V-'+(r*1.2)+'L4 -'+(r*.7)+'Z"/></g>')+
+'<g transform="scale('+(small?.55:1)+')"><path d="M0 -58L53 32H-53ZM0 57L-53 -32H53Z"/><path fill="#131c1d" stroke-width="2" d="M-48 0Q-4 -40 48 0Q0 39 -48 0Z"/><circle r="17"/><circle r="13"/><circle r="8" fill="currentColor"/><circle cx="4" cy="-4" r="3" fill="#121b1c"/>'+times(32,i=>'<path transform="rotate('+i*11.25+')" d="M0 9v4"/>')+'</g></g>'+
+(small?'':times(96,i=>'<path opacity=".62" transform="rotate('+i*3.75+')" d="M0 81v'+(3+Math.sin(i*721)**2*16)+'"/>')+
+times(2,i=>'<g transform="scale('+(i?-1:1)+' 1)"><path fill="#131a1c" d="M0 89C-30 52 -66 99 -83 60S-111 15 -101 6C-119 16 -88 53 -98 77Q-91 74 -91 63C-84 97 -42 76 -34 97Q-36 86 -42 84Q-22 77 0 96Z"/><path d="M0 92C-44 55 -89 115 -100 25M-4 93C-39 67 -32 111 -64 98C-77 92 -63 86 -62 93M-73 70C-55 79 -54 48 -68 53C-80 57 -65 67 -65 59M-96 49Q-90 22 -79 38T-92 42"/>'+times(13,j=>'<circle cx="'+(-9-j*5.7)+'" cy="'+(80+Math.cos(2+j*.31)*4)+'" r="1.25"/>')+'</g>')));
+}
+$('crest').innerHTML=sigil(true);
+function rng(x){return ()=>((x=Math.imul(x,1664525)+1013904223>>>0)/4294967296)}
+const petals=times(4,j=>times(3+j,i=>'<path transform="rotate('+(i*360/(3+j)+j*40)+') scale('+(1-j*.21)+')" d="M-29 -10Q-38 -34 -14 -33C-5 -38 20 -39 24 -29Q36 -17 23 8Q24 -17 1 -18Q-18 -23 -29 -10Z" fill="currentColor" fill-opacity=".15"/>'))+'<path d="M-4 3C-12 -12 14 -9 5 3Q-1 8 -2 0L2 1"/>';
+function wax(){
+let R=rng(9),rim=times(90,i=>{let t=i*Math.PI/45,d=53+Math.sin(5*t)*2+Math.cos(7*t)*1.4+R()*2;return (i?'L':'M')+d*Math.cos(t)+' '+d*Math.sin(t)})+'Z';
+let relief='<circle r="39" stroke-width="3"/><circle r="35" stroke-dasharray="1.5 2"/><g transform="scale(.84)" stroke-width="2.4">'+petals+'</g>';
+$('seal').innerHTML=svg('-60 -60 120 120','<defs><radialGradient id="wax" cx=".45" cy=".38" r=".59"><stop stop-color="#a43323"/><stop offset=".68" stop-color="#68110e"/><stop offset=".75" stop-color="#360505"/><stop offset=".83" stop-color="#af3322"/><stop offset=".92" stop-color="#6d100d"/><stop offset="1" stop-color="#2c0706"/></radialGradient></defs><path d="'+rim+'" fill="#370505" stroke="#3d0a04" transform="translate(0 2)"/><path d="'+rim+'" fill="url(#wax)" stroke="#7a170b"/><path d="M-53 0Q-48 -47 -6 -52M-48 -3Q-49 -29 -20 -42" stroke="#f89765" stroke-width="2" opacity=".5"/><g color="#330300" transform="translate(1 2)" stroke="currentColor">'+relief+'</g><g color="#ff9660" stroke="currentColor" transform="translate(-1 -1)">'+relief+'</g><g color="#8a2116" opacity=".74" stroke="currentColor">'+relief+'</g>');
+let leaf='<path d="M0 0Q-19 -18 0 -49Q19 -21 0 0L0 -46"/>'+times(11,i=>'<path d="M0 -'+(2+i*3)+'l'+(Math.sin((i+1)*.245)*10)+' -10M0 -'+(2+i*3)+'l-'+(Math.sin((i+1)*.245)*10)+' -10"/>');
+$('rose').innerHTML=svg('0 0 202 142','<g stroke-width="1.3"><path d="M4 139Q52 103 92 60M6 140Q50 110 96 60M51 100Q43 71 47 54M32 119Q75 107 105 120M59 94Q103 96 139 70M64 91L74 87L67 87M42 112L44 101L38 114"/><g transform="translate(94 52) rotate(26)" stroke-width="1.8">'+petals+'</g>'+[[47,85,-49],[45,70,7],[95,88,62],[123,79,87],[119,79,19],[77,114,108],[59,114,152],[26,121,-16]].map(([x,y,a])=>'<g transform="translate('+x+' '+y+') rotate('+a+')">'+leaf+'</g>').join('')+'</g>');
+}
+wax();
+const john=svg('0 0 195 44','<path stroke-width="1.65" stroke-linecap="round" d="M9 23C2 9 54 -3 44 5C35 12 20 49 7 41S53 17 56 22C61 32 40 36 48 25S58 31 64 23S83 -1 73 9L59 31Q83 8 68 30Q70 32 84 21L78 30Q97 10 87 29Q87 32 104 22M136 12C149 -5 94 13 111 19S138 22 120 31S92 29 110 27M138 23C142 14 114 40 143 26C155 11 133 34 145 30S150 17 147 23Q149 29 159 21L171 7Q145 39 165 27L185 6Q155 43 192 22M155 17L190 13M45 39Q114 32 173 35"/>');
+const TAU=Math.PI*2;
+function disk(c,x,y,r,col){c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=col;c.fill()}
+function glaze(c,x,y,r,color,s=1){c.save();c.translate(x,y);c.scale(1,s);let g=c.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,color);g.addColorStop(1,color.slice(0,7)+'00');c.fillStyle=g;c.fillRect(-r,-r,2*r,2*r);c.restore()}
+function path(c,pts,color,l=0){c.beginPath();for(let i=0;i<pts.length;i+=2)c.lineTo(pts[i],pts[i+1]);if(l){c.strokeStyle=color;c.lineWidth=l;c.stroke()}else{c.fillStyle=color;c.fill()}}
+function noiseCanvas(w,h,seed,alpha=false){
+let b=document.createElement('canvas');b.width=w;b.height=h;let c=b.getContext('2d',{willReadFrequently:true}),R=rng(seed),im=c.createImageData(w,h),a=im.data;
+for(let i=0;i<a.length;i+=4){let v=R()*255;a[i]=a[i+1]=a[i+2]=alpha?230:v;a[i+3]=alpha?v:255}c.putImageData(im,0,0);return b
+}
+const fuzz=noiseCanvas(640,480,124),fog=noiseCanvas(256,128,424,true);
+function grain(c,w,h,scales){
+c.save();c.globalCompositeOperation='overlay';
+for(let [x,y,a] of scales){c.globalAlpha=a;c.drawImage(fuzz,0,0,w/x,h/y,0,0,w,h)}c.restore()
+}
+function paper(){
+let el=$('texture'),w=el.offsetWidth,h=el.offsetHeight;if(!w)return;
+let c=el.getContext('2d',{willReadFrequently:true}),R=rng(97+state.page);el.width=w;el.height=h;
+c.fillStyle='#e5d3ae';c.fillRect(0,0,w,h);
+for(let [x,y,r,color] of [[w*.44,h*.36,w*.64,'#fff6daaa'],[0,h,h*.56,'#93501355'],[w,h*.94,h*.44,'#8b4a1c55'],[w,0,w*.32,'#ae662f44'],[w*.1,h*.1,h*.3,'#e8bd7d44']])glaze(c,x,y,r,color);
+for(let j=0;j<4;j++){
+c.save();c.translate(j%2?w:0,j>1?h:0);c.scale(j%2?-1:1,j>1?-1:1);
+if(j%2)c.transform(0,1,1,0,0,0);
+let g=c.createLinearGradient(0,0,0,50);['#59290ac7','#a7642466','#8a4b1918','#85361100'].forEach((v,i)=>g.addColorStop([0,.11,.48,1][i],v));c.fillStyle=g;c.fillRect(0,0,w+h,50);
+for(let i=0;i<110;i++){let x=R()*(w+h),y=R()**4*26;glaze(c,x,y,R()*16,'#83410e29')}
+c.restore()}
+for(let j=0;j<14;j++){
+let x=R()<.5?R()*25:w-R()*26,y=R()*h,r=R()**3*44+5;
+if(j==0){x=w-8;y=h*.82;r=state.page>4?72:38}
+let pts=[];for(let t=0;t<TAU+.03;t+=.03){let d=r*(1+.05*Math.cos(t*7)+.07*Math.sin(t*4)+.03*R());pts.push(x+Math.cos(t)*d,y+Math.sin(t)*d*1.13)}
+path(c,pts,'#9051170c');path(c,pts,'#8d4b1826',.5+R());}
+for(let i=0;i<1100;i++)disk(c,R()*w,R()*h,R()**6*1.35+.18,'#56250626');
+if(state.page>=9)for(let i=0;i<60;i++)disk(c,w-R()**3*60,h*.48+R()**2*90,R()**6*6+.45,'#7a1d1d55');
+for(let y of [h*.37,h*.71]){let g=c.createLinearGradient(0,y-10,0,y+10);['#e9d4b000','#ab783512','#fff9d936','#87602912','#ffe9b400'].forEach((v,i)=>g.addColorStop([0,.45,.5,.56,1][i],v));c.fillStyle=g;c.fillRect(0,y-10,w,20)}
+grain(c,w,h,[[81,73,.12],[18,17,.1],[4,3,.08],[1.5,1.5,.12],[1,1,.17]]);
+}
+let landscape={},lastFrame=0;
+function paint(){
+let scale=Math.min(1,1320/innerWidth),el=$('scene'),w=el.width=Math.round(innerWidth*scale),h=el.height=Math.round(innerHeight*scale),H=$('vista').offsetHeight*scale,top=$('vista').offsetTop*scale,sea=top+.82*H,c=el.getContext('2d',{willReadFrequently:true}),R=rng(1896);
+$('mist').width=w;$('mist').height=Math.ceil(sea+H*.65);$('mist').style.height=$('mist').height/scale+'px';
+let mobile=innerWidth<=980,X=w*(mobile?.805:.767),Y=top+H*.32,M=Math.min(H*.171,w*.047);
+landscape={w,h,X,Y,M,sea,H};
+let sky=c.createLinearGradient(0,top-15,0,sea+20);
+['#12202a','#334956','#68828a','#a0b4b0'].forEach((v,i)=>sky.addColorStop(i/3,v));c.fillStyle=sky;c.fillRect(0,0,w,sea+20);
+glaze(c,w*.19,top+H*.56,H*1.6,'#bbcac786',.5);
+glaze(c,X,Y,M*6,'#d5e5dc99');glaze(c,X,Y,M*2.2,'#e3f1dedd');disk(c,X,Y,M,'#faf5d9');
+c.save();c.clip();for(let i=0;i<140;i++)glaze(c,X+(R()-.5)*M*2,Y+(R()-.5)*M*2,M*R()*.3,'#68767136');c.restore();
+for(let i=0;i<175;i++){let x=R()*w,y=top+R()*H*.8;if(Math.hypot(X-x,Y-y)>M)disk(c,x,y,R()*.85,'#e7ebd993')}
+function clouds(n){
+for(let i=0;i<n;i++){let x=R()*w,y=top+H*(R()*.83-.06);glaze(c,x,y,H*(R()*.86+.12),R()<.4?'#d4e9e614':'#0c1b2933',.06+R()*.22)}
+}
+clouds(195);glaze(c,w*.5,top+H*.49,w*.295,'#06131af5',H*1.36/(w*.295));
+function pine(x,y,d,color){
+c.fillStyle=color;c.fillRect(x-d*.024,y-d,d*.045,d);
+for(let i=0;i<13;i++){
+let a=(i+1)/15,b=y-d+a*d*.9,l=d*(.022+a*.19);
+path(c,[x,b-d*.09,x-l*(.38+R()*.72),b+d*.13,x-l*.35,b+d*.108,x,b+d*.135,x+l*.6,b+d*.1,x+l*(.6+R()*.45),b+d*.14],color)
+}}
+for(let j=0;j<4;j++){
+let color=['#506a7394','#364e59ab','#243d47d9','#152b32'][j];
+for(let x=0;x<w;x+=2){
+let t=x/w,high=(.13+.12*Math.sin(13*t+j*2)+.06*Math.sin(t*28+j)+.28*Math.pow(Math.abs(.63-t),2)+.045*Math.cos(t*66-j))*(.81-j*.12)+.19*Math.max(0,t-.82)*5;
+let y=sea-H*high+H*(j-2)*.055;
+if(y>sea)y=sea;c.fillStyle=color;c.fillRect(x,y,2,sea-y+1);
+if(R()<.39)pine(x,y+3,(R()*.089+.013)*H*(j+1)*.44,color);
+}
+glaze(c,w*.68,sea-5,w*.53,'#b3cfcc49',.038)
+}
+let water=c.createLinearGradient(0,sea,0,h);water.addColorStop(0,'#557079');water.addColorStop(.13,'#20363e');water.addColorStop(.58,'#0f1b20');water.addColorStop(1,'#080d10');c.fillStyle=water;c.fillRect(0,sea,w,h-sea);
+glaze(c,X,sea,M*2,'#b5c7be94',4);
+for(let i=0;i<w*3;i++){let x=R()*w,y=sea+R()**2*(h-sea);c.fillStyle=R()<.4?'#c7dfd627':'#05161c44';c.fillRect(x,y,R()*46,1)}
+function mansion(cx,base,scale){
+c.save();c.translate(cx,base);c.scale(scale,scale);
+const black='#091117',lit='#1b282c';
+function win(x,y,d){
+let light=R()>.79;c.fillStyle=light?(R()>.4?'#efae5b':'#ffe6a1'):'#03090d';c.fillRect(x,y,4,d);
+if(light)glaze(c,x+2,y+3,12,'#f394376b');
+c.fillStyle=black;c.fillRect(x+1.6,y,.8,d);c.fillRect(x,y+3,4,.8);c.fillStyle='#58605c66';c.fillRect(x-1,y+d,6,.7)}
+function tower(x,b,height,roof,type){
+let y=-height;
+c.fillStyle=black;c.fillRect(x,y,b,height);
+c.fillStyle=lit;c.fillRect(x+b*.67,y,b*.33,height);
+c.fillStyle='#101a1e';c.fillRect(x+2,y+3,b*.55,height-4);
+if(type==1){path(c,[x-3,y,x+b*.5,y-roof,x+b+3,y],black);
+path(c,[x+b*.5,y-roof,x+b*.6,y,x+b+1,y],'#172226');
+path(c,[x+b*.5,y-roof-10,x+b*.5,y-roof+7],black,1.2);disk(c,x+b*.5,y-roof-3,1.4,black)}
+else if(type==2){
+path(c,[x-3,y+1,x+4,y-roof,x+b-2,y-roof,x+b+4,y+1],black);
+for(let i=x+5;i<x+b-6;i+=13){path(c,[i-3,y-3,i+2,y-roof+2,i+7,y-3],'#1b2526');win(i,y-10,6)}
+}else{for(let i=x;i<x+b;i+=5){c.fillStyle=black;c.fillRect(i,y-4,3.5,5)}}
+for(let i=y;i<-5;i+=17){c.fillStyle=black;c.fillRect(x-1,i,b+2,2);c.fillStyle='#5661645e';c.fillRect(x-1,i+2,b+2,.65);for(let j=x+3;j<x+b-4;j+=8)win(j,i+5,9)}
+c.fillStyle=black;c.fillRect(x-2,y,b+4,2)
+}
+for(let i=0;i<9;i++){let x=-66+R()*125,y=-56-R()*33;c.fillStyle=black;c.fillRect(x,y,4,51);c.fillRect(x-1,y,6,2)}
+tower(-92,48,33,21,2);tower(-61,31,60,21,2);tower(-29,23,83,39,1);tower(-5,64,48,25,2);tower(53,20,56,33,1);tower(-87,15,47,28,1);tower(66,33,25,16,2);tower(-44,61,29,22,2);tower(12,26,71,0,0);tower(32,11,74,22,1);tower(-10,27,35,29,1);
+c.restore()
+}
+let k=Math.min(H/165,w/1050),cx=w*(mobile?.163:.174),base=sea-H*.094;
+mansion(cx,base,k);
+for(let x=0;x<w;x+=2){
+let d=Math.abs(x-cx)/k,y=base-k*5+Math.max(0,d-80)*.33+Math.sin(x/27)*3+R()*5;
+if(x>w*.78)y=sea+(w*.90-x)*.29+Math.sin(x/25)*3+R()*3;
+let edge=sea+H*(.149-.032*Math.sin(x/41)-.014*Math.cos(x/17))-Math.max(0,d-66)*.07*k;
+if(x>w*.78)edge=sea+H*.18-(w-x)*.08+Math.sin(x/47)*3;
+if(y>edge)continue;
+let color='#0a161b';
+c.fillStyle=color;c.fillRect(x,y,2,Math.max(1,edge-y+R()*3));
+if((d>78||R()<.13)&&R()<.6)pine(x,y+2,(d<78?R()*14:R()*59+7)*k*Math.min(1,(edge-y)/28),color)
+}
+glaze(c,w*.5,top+H*.64,w*.21,"#08121bd9",H/(w*.29));glaze(c,X,Y,M*1.4,"#fffcdcda");
+for(let i=0;i<22;i++){
+glaze(c,w*R(),sea+H*(R()*.18-.06),w*.18,'#b7cecc30',.055)}
+for(let i=0;i<13;i++){
+let x=w*(i<7?.26+R()*.105:.63+R()*.09),y=top+H*(.16+R()*.4),d=(R()*7+3)*k;
+c.save();c.translate(x,y);c.rotate(R()*.9-.45);
+path(c,[-d,-d*.34,-d*.44,-d*.4,0,0,d*.36,-d*.54,d,-d*.67,d*.42,-d*.31,0,d*.37,-d*.37,-d*.16],'#09151a');c.restore()
+}
+function limb(x,y,a,l,n,b){
+if(n<=0)return;
+let u=x+Math.cos(a)*l,v=y+Math.sin(a)*l;
+path(c,[x,y,x+(u-x)*.44+l*.07,y+(v-y)*.51,u,v],'#070e12',b);
+limb(u,v,a+(R()-.5)*.7,l*(.69+R()*.22),n-1,b*.73);
+limb(u,v,a+(R()<.5?-1:1)*(.35+R()*.8),l*(.43+R()*.39),n-1,b*.52);
+if(n>5)limb((u+x)/2,(v+y)/2,a+.76,l*.64,n-2,b*.5)
+}
+for(let side of [0,1]){
+c.save();if(side){c.translate(w,0);c.scale(-1,1)}
+limb(-15,sea+H*.39,-1.29,Math.min(H*.46,w*.055),10,H*.094);
+limb(-4,top+H*.42,-.47,Math.min(H*.42,w*.054),9,H*.041);
+limb(-6,top+H*.21,.15,Math.min(H*.27,w*.046),8,H*.022);
+for(let i=0;i<19;i++)limb(R()*w*.085,h+20,-1.55+R()*.48,h*.117,7,5);
+c.restore()}
+grain(c,w,h,[[94,53,.24],[33,18,.16],[9,5,.1],[3,2,.09]]);
+let f=$('film');f.width=innerWidth;f.height=innerHeight;let fc=f.getContext('2d',{willReadFrequently:true});fc.fillStyle=fc.createPattern(fuzz,'repeat');fc.fillRect(0,0,f.width,f.height);
+}
+function mist(t){
+requestAnimationFrame(mist);if(t-lastFrame<72)return;lastFrame=t;
+let {w,h,X,Y,M,sea,H}=landscape,c=$('mist').getContext('2d',{willReadFrequently:true});
+c.clearRect(0,0,w,h);c.globalCompositeOperation='screen';
+for(let i=0;i<3;i++){
+c.globalAlpha=[.09,.14,.09][i];c.drawImage(fog,(t*.0009*(i+1))%172,9+i*24,68,14,0,sea-H*(i?.21:.64),w,H*(i?.64:1.14))}
+c.globalCompositeOperation='destination-in';c.globalAlpha=1;
+let fade=c.createLinearGradient(0,sea-H*.64,0,sea+H*.5);
+for(let [j,a] of [[0,0],[.32,.52],[.365,0],[.49,.78],[.84,.43],[.93,0],[1,0]])fade.addColorStop(j,'rgba(0,0,0,'+a+')');
+c.fillStyle=fade;c.fillRect(0,0,w,h);c.globalCompositeOperation='screen';
+c.globalAlpha=1;
+let R=rng(111);for(let j=0;j<130;j++){let y=R()**2*H*.7,x=(R()-.5)*(M*1.5+y*.7);c.fillStyle='rgba(236,240,203,'+((1+Math.sin(j+t*.0017))*.32*(1-Math.abs(x)/(M+y)))+')';c.fillRect(X+x+Math.sin(t*.0018+j)*3,sea+y,R()*M*.73,1.1)}
+}
+const letters=[
+['9.12','临行的嘱托','我最亲爱的艾拉：','见字如面。天才微亮，你和孩子都还睡着。灰灰、白白和小黑倒先醒了，正在笼里争一粒麦子。','三日后，我将动身去汉威克。托尔金先生来信，说汉森家的玛丽夫人愿请我替她写一部自传。邀请函上压着一朵红玫瑰。','你的身子还虚，往后每周的家信，就劳维尔念给你听。等我回来，女儿怕是已经认不得我了。'],
+['9.15','前往冷月湖','亲爱的艾拉：','火车到温特伯里时，站台上只剩一个提灯的老仆。他替我拿走皮箱，却执意要我自己抱着鸽笼。','转过最后一片橡树林，冷月湖忽然出现在车窗里。湖面很平。车轮每响一声，水底便也响一声。','我问老人湖有多深。他将一根手指竖在唇前。此后直到庄园，我们就只谈天气。'],
+['9.20','汉森庄园','亲爱的艾拉：','卧房朝西。窗外有一畦深红的玫瑰。管家弗雷德每天清早都亲自提水来浇，哪怕是落雨的日子。','玛丽夫人要我从一百年前写起。她说，那时候汉森家一无所有，是这座湖收留了他们。','我问在那以前，这片土地属于谁。她摘下眼镜，细细地擦了一遍。等她再戴上，午茶到了。'],
+['9.27','庄园里的人们','亲爱的艾拉：','玛丽夫人的长子亚瑟不常开口。餐桌上，他一直用拇指抹着杯沿，一双阴鸷的眼睛越过我，盯着妹妹。','伊芙琳是这家的次女。她替我指认墙上的肖像。说到最后一幅，她声音轻了些。那画里的人胸前，别着一枚黑鸦。','“格雷家的人。”她说，“从前两家很好。”'],
+['10.03','晚宴的请柬','亲爱的艾拉：','明晚有一场欢迎宴。格雷家族的族长劳伦也在受邀之列。他的长子里昂今晨亲自来回帖。','我在廊下看见一件小事。里昂将手套落在了玫瑰丛边。伊芙琳去捡时，从里面取出了一张折得极小的纸。','你年轻时也这样递过信给我。那副手套，我至今还留着。'],
+['10.04','暗流涌动','亲爱的艾拉：','红玫瑰和黑鸦印在同一张餐单上。两位族长碰杯，祝对方家业长青。他们没有喝。','亚瑟替里昂添酒。酒里浮着一片紫色的花瓣。伊芙琳的袖子轻轻一扫，酒杯便翻了。','弗雷德俯身来擦桌布。他在桌下捏住我的手腕，直到我把杯子也放下。'],
+['10.08','被撕去的一页','亲爱的艾拉：','托尔金先生留下的家族史手稿薄了几页。断口很新。我把纸摊在窗玻璃上，逆着光，能认出几道笔痕。','一个圆。三条弯曲的线。下面像是十三个姓名。','老仆送煤进来，见了这幅图，忽然跪下去数地板的缝。数到十二，他就从头再数。'],
+['10.12','湖畔旧闻','亲爱的艾拉：','一位渔民捎我渡湖。他说，三十年前，西岸的橡树林里丢过十三个人。镇长在报上登了告示。没有一个人来认领。','岸边石头上有个圆，三道弯线向圆心收拢。我在托尔金的纸上见过。','回程时，小黑一直把头藏在翅下。到家后，我从它脚环里倒出了一点湖沙。'],
+['10.16','深夜来客','亲爱的艾拉：','门下塞进来一张纸，只有一句话：“别再打听那十三个人。”','我推开门，走廊里只剩下两列湿脚印。一列从楼梯来，一列从我屋里出去。','明早我就去订车票。倘若下一封信迟了几日，先不要告诉维尔的伯母。\n\n艾拉，上一句并非我写的。'],
+['10.18','橡树林命案','艾拉：','清晨，冷月湖西岸发现了第一具尸体。死者是里昂·格雷。他仰面躺在橡树下，胸前的刀柄上，有一朵盛放的红玫瑰。','他右手攥着一角粗厚的黑布。布上三道弯线，向同一个圆心收拢。','劳伦叫人把儿子的眼睛合上。送回宅邸时，那双眼睛却又睁开了。'],
+['10.21','警长的问询','艾拉：','霍夫曼警长问我，宴会那晚，究竟是谁将酒递给死者。我说我只看清一只戴着黑手套的手。','他收起笔记，告诉我，那柄刻着玫瑰的刀早已报失。报失人是亚瑟。','有人把托尔金缺页的手稿放回书房。纸页之间夹着一根很短的黑线。'],
+['10.24','幽莲与旧誓','艾拉：','伊芙琳在玫瑰丛边等我。“三年了，”她说，“我们连一封可以落款的信也没有。”','里昂原定在十七日带她离开。那晚，玛丽夫人请他喝了最后一杯酒。杯里的紫花叫幽莲。','她给我看了两本同样厚的名册。相隔三十年，各有十三行。她说，“他们管这叫献祭。”'],
+['10.27','禁地窥影','艾拉：','今夜我从柴房绕进禁地。侧门虚掩，石阶尽头，弗雷德提着那盏旧灯。','他背对着我，将一把小钥匙留在门槛上。“石匣的锁有些涩，先生。”','这家世袭的祭司，为什么要替一个外乡人开门？我在门里站了许久，听见石板底下有水滴落。'],
+['10.27','禁地石匣','艾拉：','石匣的夹层藏着两件东西。一件写满人名，一件按着两家的印记。印泥早已发黑。','我将托尔金的残页嵌回原处。纸上的圆是祭坛。三道弯线却不是水纹，是三根伸向下面的手指。','辨认这些物件时，须把相干的两张纸放在一起。一张上写着所需之物，另一张上，写着它的用处。'],
+['10.29','月圆前夜','艾拉：','明晚，玛丽夫人要在橡树林里补齐余下的十二人。劳伦已经召集了格雷家的人马。','弗雷德留给我一只空木盒。盒盖内有三处凹痕，分别像一口棺、一对印章和一簇火。','若要在月圆后动手，今夜就得弄清这三件事。明晚钟响，便来不及了。'],
+['10.30','祭祀中断','维尔：','劳伦喊着里昂的名字冲上祭坛。祭祀中断了。玛丽夫人疯了，仍穿着那件黑色祭祀长袍，在玫瑰丛边一遍遍地点数。','弗雷德说，只有外乡人能碰石棺。他的祖先曾被藏进后山，逃过一劫。为了等这一天，一家人替仇家看了一百年的门。','他把正午的日子圈了出来。十一月五日。'],
+['11.05','火焚骨殖','维尔：','正午。伊芙琳和劳伦留下的两滴血，在契上合成了一滴。桃木真火穿过契纸，族长的骨殖烧成了白灰。','石室进了水。亚瑟替我撑住了落下的石门。我回头去拉他，他只摇了摇头。这一次，他没有避开我的眼睛。','告诉艾拉，我要回家了。'],
+['11.08','夜闻湖声','十一月八日，雨。维尔记。','焚骨后的第三夜，伯父站在院中，脸朝着西边。我给他披上围巾。他回过头，嘴唇没有动，胸腔里传来一个陌生的声音。','“还剩一个。”','弗雷德的急信也到了。残魂已附上破契之人。我从伯父的衣袋里取出那块墨玉。玉里有一粒青灰的影子，正一下一下，抵着我的指尖。']
+];
+const sites=[
+['汉森庄园','玫瑰丛',9,8,5,'玫瑰私笺','花刺勾住了一只手套。里面缝着三年的日期，最后一行是里昂的字：“十七日晚，等我。母亲若问，别提那杯酒。”'],
+['汉森庄园','书房',10,11,7,'祭司残页','托尔金撕下的手稿背面，透出初代祭司的字。百年前，汉森与格雷两族为夺湖边灵脉，血洗守湖氏族十三口。将族长血肉融湖，骨殖镇于坛下。页角画着一口棺。'],
+['汉森庄园','禁地侧门',12,15,10,'血契文书','石匣内的血契原件上，红玫瑰与黑鸦相对。两族立誓，每三十年献祭十三人。解契须将原件同骨殖一道焚去。两枚空白的指印还在等谁？'],
+['汉森庄园','柴房',11,10,6,'桃木真火','弗雷德把百年桃木交给我。引真火焚契，又可在正午催动一块墨玉。他叮嘱我，千万别把玉也送进火里。'],
+['冷月湖岸','刻符石头',9,9,7,'青石符纹','里昂手里的黑布与石刻叠在一处，针脚恰好补上了石头缺损的地方。那纹样属于祭祀长袍。石缝里长着紫花。'],
+['冷月湖岸','橡树林祭坛遗址',12,14,11,'石棺拓片','祭坛下有一具石棺。拓片上刻着守湖族长的名讳，恰合残页上的半枚私印。骨殖是它的根。湖底从来没有神，只有十三个人积下的怨气。'],
+['镇上','酒馆',9,8,6,'渔民证言','渔民把三张旧告示压在杯底。一八〇六，一八三六，一八六六。每张恰好十三人。镇长年轻时盖过最后那枚公章。'],
+['镇上','医馆',11,9,8,'幽莲检单','里昂杯底留下的紫色花粉，来自湖岸背阴的石缝。医生说，幽莲使人看见幻影。送酒的女仆认出了玛丽夫人的手套。'],
+['镇上','土地庙',12,12,9,'镇魂玉','从祭坛地基救出的墨玉，寄存在土地庙里。庙祝把它交给我。旧绢上说，正午以破契者三滴血，借桃木真火净去残魂。'],
+['格雷宅邸','黑鸦会客厅',11,12,8,'两族之血','劳伦摊开一纸旧约。契上两印，各须一族直系之血。他愿留下一滴。另一小瓶上，伊芙琳写着自己的姓氏。'],
+['格雷宅邸','里昂卧房',9,9,6,'黑鸦情书','黑鸦信笺上有一朵压干的玫瑰。伊芙琳写道：“三年了。等十七日母亲见过你，我们便走。”下面一行被水洇开了。']
+];
+const dates=d=>'1896 年 '+d.replace('.',' 月 ').replace(/月 0/,'月 ')+' 日';
+const key='Hanwick.Casebook.1896.v1',fresh=()=>({at:0,page:0,oil:100,sight:0,cards:[],links:{},visited:[],ends:[],ending:'',phase:'',until:0,route:'',detail:'',note:'',failed:0});
+let state=fresh(),stored=true;
+try{Object.assign(state,JSON.parse(localStorage.getItem(key))||{})}catch(e){stored=false}
+function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch(e){if(stored)toast('此浏览器无法保留存档');stored=false}}
+let toastId;
+function toast(t){$('tip').textContent=t;$('tip').className='on';clearTimeout(toastId);toastId=setTimeout(()=>$('tip').className='',2600)}
+const modal=$('dlg'),inside=$('inside');
+function shut(){modal.close()}
+function popup(head,caption,content,actions=[],fixed=false){
+$('close').hidden=fixed;modal.oncancel=e=>{if(fixed)e.preventDefault()};
+inside.innerHTML='<span class="en">'+caption+'</span><h2>'+head+'</h2>'+content+'<div class="options"></div>';
+for(let [label,fn,cls='outline',disabled=false] of actions){
+let b=document.createElement('button');b.className=cls;b.textContent=label;b.onclick=fn;b.disabled=disabled;inside.lastChild.append(b)}
+if(!modal.open)modal.showModal();else if(fixed&&inside.querySelector('button'))inside.querySelector('button').focus({preventScroll:true});
+inside.scrollTop=0;
+}
+$('close').onclick=shut;
+function tab(n){state.tab=n;save();document.querySelector('main').dataset.tab=n;all('#tabs button').forEach((b,i)=>b.classList.toggle('on',i==n));if(n===1){paper();overflow()}}
+all('#tabs button').forEach((b,i)=>b.onclick=()=>tab(i));
+function act(){return state.at<9?0:state.at<15&&!['choice','detail'].includes(state.phase)&&(!state.ending||state.ending==='eyes')?1:2}
+function meter(id,n){let el=$(id);el.innerHTML=times(10,i=>'<b class="'+(n>i*10?'live':'')+'" style="opacity:'+(n>i*10?Math.min(1,(n-i*10)/10+.15):1)+'"></b>');el.title=n+' / 100';el.setAttribute('aria-valuenow',n)}
+function hud(){
+let a=act(),s=state;
+$('today').textContent=dates(s.ending?s.endDate:['choice','detail'].includes(s.phase)?'10.30':letters[s.at][0]);
+$('progress').textContent=pad(s.at+1)+' / 18';
+meter('oil',s.oil);meter('sight',s.sight);
+$('shadow').className=s.sight>=42?'on':'';
+$('act').innerHTML=ornament+['第一幕 · 读信','第二幕 · 查案','第三幕 · 月圆'][a]+ornament;
+$('act').lastChild.style.transform='scaleX(-1)';
+$('sub').textContent=['The Letters','The Inquiry','The Full Moon'][a];
+$('sites').innerHTML=icon('map')+'调查地点'+(a===1&&!s.ending?'':icon('lock'));
+$('sites').disabled=a!==1||!!s.ending;
+let left=Math.max(0,s.at-8-s.visited.length);
+$('next').innerHTML=(s.ending?'查看结局':s.page<s.at?'返回最新信札':a===1&&left?'前往调查':s.at===14?'赴月圆之约':s.at===15?'开启石棺':s.at===17?'重临冷月湖':'阅读下一封')+icon('arrow');
+$('hint').innerHTML=icon('hour')+(s.ending?'卷宗已封存':a===0?'替伯母读信，留意异样':a===1?(left?'再查 '+left+' 处，等候来信':'整理线索，核对推断'):'月圆之后，雾锁全镇');
+}
+function directory(){
+$('letters').innerHTML=letters.map((l,i)=>'<button class="entry '+(i===state.page?'active':'')+'" '+(i>state.at?'disabled':'')+'><span>'+pad(i+1)+'</span>'+l[1]+icon(i>state.at?'lock':i===state.page?'pen':'open')+'</button>').join('');
+let rows=all('.entry');rows.forEach((b,i)=>b.onclick=()=>showPage(i));
+let list=$('letters'),b=rows[state.page];if(list.offsetHeight){let y=b.offsetTop- list.offsetTop;if(y<list.scrollTop||y+b.offsetHeight>list.scrollTop+list.clientHeight)list.scrollTop=Math.max(0,y-list.clientHeight/2)}
+}
+$('down').onclick=()=>{let l=$('letters');l.scrollTo({top:l.scrollTop+l.clientHeight>=l.scrollHeight-3?0:l.scrollTop+l.clientHeight*.8,behavior:'smooth'})};
+function overflow(){let r=$('read');r.classList.toggle('overflowing',r.scrollHeight>r.clientHeight+2)}
+function renderText(){
+let l=letters[state.page],snips=state.cards.filter(c=>c.page===state.page).map(c=>c.text);
+$('number').textContent='No. '+pad(state.page+1);$('title').textContent=l[1];
+let text=l.slice(2);
+if(state.page===15&&state.detail)text.splice(2,0,state.detail);
+$('letter').innerHTML=text.map(t=>{
+let mask=Array(t.length).fill(false);
+for(let str of snips)for(let part of str.split(/\n+/)){if(!part)continue;let at=t.indexOf(part);if(at>=0)mask.fill(true,at,at+part.length)}
+return '<p>'+t.split('').map((v,j)=>(mask[j]&&!mask[j-1]?'<mark>':'')+esc(v)+(mask[j]&&!mask[j+1]?'</mark>':'')).join('')+'</p>'}).join('')+(state.sight>=55?'<p id="extra">你怎么把我的名字也念出来了。</p>':'');
+$('sign').innerHTML=(state.page===17?'维尔 · 史考特':(state.page<9?'永远爱你的，':'约翰 · 史考特')+john)+'<time>'+dates(l[0])+'</time>';overflow();
+}
+function showPage(i,fade=true){
+state.page=i;tab(1);hud();directory();renderText();$('read').scrollTop=0;
+if(fade)$('read').animate([{opacity:.2},{opacity:1}],{duration:560});$('pick').hidden=true
+}
+const pairs=[
+[1,5,'棺中人','祭坛下镇着守湖族长的骨殖。所谓湖灵，是那一夜的怨气。毁根须焚骨。'],
+[2,9,'两道印','伊芙琳与劳伦是两族直系。将两滴血按在原契上，同骨殖一道焚去。'],
+[3,8,'余火','桃木真火可焚骨，也可催动镇魂玉。玉须留给破契者，在正午净去残魂。'],
+[0,10,'手套里的约定','两封信的日期吻合。玫瑰与黑鸦私下相爱已有三年。'],
+[4,7,'杯中花','幽莲来自刻符青石的背面。里昂被引到湖边之前，已饮下那杯酒。'],
+[6,2,'三十年','旧告示上的日期与契文吻合。镇长知道那些失踪的人去了何处。']
+];
+const byId=id=>state.cards.find(c=>c.id===id);
+const linkId=(a,b)=>[a,b].sort().join(':');
+function kind(a,b){
+let tags=[a.site,b.site];
+for(let c of [a,b])if(c.page!=null){
+let patterns=[/手套|三年/,/初代祭司|血洗|族长血肉/,/血契原件|血契文书/,/桃木真火/,/三道弯线|黑布/,/祭坛下|石棺/,/十三个人|三十年前/,/幽莲/,/镇魂玉|墨玉/,/直系之血|两滴血/,/里昂|黑鸦/];
+tags[a===c?0:1]=patterns.findIndex(r=>r.test(c.text))}
+return pairs.findIndex(([x,y])=>tags.includes(x)&&tags.includes(y))
+}
+function linked(){return Object.keys(state.links).map(k=>kind(...k.split(':').map(byId)))}
+const ready=i=>pairs[i].slice(0,2).every(n=>state.visited.includes(n))&&linked().includes(i);
+function addCard(c){
+let cards=state.cards;let y=0,x=2;
+for(let i=0;i<=cards.length*2;i++){x=i%2?53:2;y=13+Math.floor(i/2)*108;if(!cards.some(a=>Math.abs(x-a.x)<44&&Math.abs(a.y-y)<88))break}
+cards.push({...c,x,y,id:'c'+cards.length});save();board();$('board').scrollTop=y-50
+}
+function board(){
+let cards=state.cards;
+$('total').textContent=pad(cards.length);
+all('#tabs button')[2].textContent='线索板'+(cards.length?' · '+cards.length:'');
+$('notes').innerHTML=icon('book')+'推断手记'+(Object.keys(state.links).length?' · '+Object.keys(state.links).length:'');
+if(!cards.length){
+$('board').innerHTML='<div id="empty">'+sigil(false)+'<b>尚未收录线索</b>选取信中的文字<br>标记后将在此显示</div>';return}
+let top=$('board').scrollTop;
+$('board').innerHTML='<div id="guide">拖近两卡连线 · 点卡片批注</div><div id="surface"><svg id="threads"></svg></div>';
+let sf=$('surface');
+sf.style.height=Math.max(...cards.map(a=>a.y+125))+'px';
+for(let c of cards){
+let el=document.createElement('button');el.className='card';el.id=c.id;
+el.innerHTML='<time>'+c.date.replace('.',' 月 ').replace('月 0','月 ')+' 日</time><span>'+esc(c.title||c.text)+'</span>';
+el.title=c.text;el.style.left=c.x+'%';el.style.top=c.y+'px';sf.append(el);
+el.onclick=e=>{if(!el.moved||!e.detail)inspect(c);el.moved=false};
+el.onpointerdown=e=>{
+if(e.button!==0)return;
+el.moved=false;let x=e.clientX,y=e.clientY,x0=c.x,y0=c.y,candidate=null;
+let par=$('board'),r=par.getBoundingClientRect(),scroll=par.scrollTop;
+el.setPointerCapture(e.pointerId);
+el.onpointermove=ev=>{
+if(Math.hypot(ev.clientX-x,ev.clientY-y)<5&&!el.moved)return;
+el.moved=true;el.style.zIndex=3;
+if(ev.clientY<r.top+25)par.scrollTop-=16;if(ev.clientY>r.bottom-25)par.scrollTop+=16;
+c.x=Math.min(55,Math.max(1,x0+100*(ev.clientX-x)/sf.clientWidth));
+c.y=Math.min(sf.offsetHeight-88,Math.max(8,y0+ev.clientY-y+par.scrollTop-scroll));
+el.style.left=c.x+'%';el.style.top=c.y+'px';
+let nearest=1;candidate=null;
+for(let a of cards)if(a!==c){let d=Math.hypot((a.x-c.x)/46,(a.y-c.y)/91);if(d<nearest){candidate=a;nearest=d}}
+wires(c,candidate)
+};
+el.onpointerup=el.onpointercancel=ev=>{
+el.onpointermove=el.onpointerup=el.onpointercancel=null;
+el.style.zIndex='';
+if(candidate||ev.type==='pointercancel'){c.x=x0;c.y=y0;el.style.left=c.x+'%';el.style.top=c.y+'px'}
+save();wires();
+if(candidate&&ev.type==='pointerup')annotate(c,candidate);
+}
+}
+}
+$('board').scrollTop=top;wires()
+}
+function wires(a,b){
+let svg=$('threads');if(!svg)return;
+svg.innerHTML='';all('.card').forEach(el=>el.className='card');
+function line(u,v,preview){
+let correct=kind(u,v)>=0;
+for(let c of [u,v])if(preview||correct)$(c.id).classList.add(preview?'near':'lit');
+svg.insertAdjacentHTML('beforeend','<line x1="'+(u.x+22)+'%" y1="'+(u.y+4)+'" x2="'+(v.x+22)+'%" y2="'+(v.y+4)+'" stroke="'+(preview?'#fff6c7':correct?'#e8c07a':'#a44332')+'" stroke-width="2" '+(preview?'stroke-dasharray="5 3"':'')+'/>')
+}
+for(let k in state.links){let [u,v]=k.split(':').map(byId);line(u,v,false)}
+if(b)line(a,b,true)
+}
+const label=c=>c.title||c.text.slice(0,16);
+function inspect(c){
+let others=state.cards.filter(x=>x!==c);
+popup('线索 · '+pad(+c.id.slice(1)+1),c.date.replace('.',' / ')+' / 1896','<strong>'+esc(c.title||'第 '+pad(c.page+1)+' 封摘录')+'</strong><p>'+esc(c.text)+'</p>'+(others.length?'<label for="other">与哪一张卡片连线？</label><select id="other">'+others.map(a=>'<option value="'+a.id+'">'+esc(label(a))+'</option>').join('')+'</select>':'<p class="minor">再收录一条线索，即可对照两卡。</p>'),[...(others.length?[['对照并批注',()=>annotate(c,byId($('other').value)),'primary']]:[]),['返回线索板',shut]])
+}
+function annotate(a,b){
+let k=linkId(a.id,b.id);
+popup('两纸相接','Deduction','<strong>'+esc(label(a))+'　×　'+esc(label(b))+'</strong><p>'+esc(a.text)+'</p><p>'+esc(b.text)+'</p><label for="annotation">推断批注</label><textarea maxlength="360" id="annotation" rows="2" placeholder="写下推断，或直接核对……">'+esc(state.links[k]||'')+'</textarea>',[['保存连线并核对',()=>{
+state.links[k]=$('annotation').value;save();board();let i=kind(a,b);
+popup(i>=0?pairs[i][2]:'未能相合',i>=0?'Confirmed':'Unconfirmed','<p>'+(i>=0?pairs[i][3]:'两纸之间尚缺旁证。红线与批注已记入手记。')+'</p>',[['返回线索板',shut,'primary']])
+},'primary'],...(k in state.links?[['移除连线',()=>{delete state.links[k];save();board();shut()}]]:[])])
+}
+function notes(){
+let complete=linked(),list=Object.entries(state.links);
+popup('推断手记','Field Notes',(state.at>=12?'<p>木盒的三处凹痕</p>'+['棺与残页','契与血印','火与墨玉'].map((n,i)=>'<p class="minor">'+(ready(i)?'◆ ':'◇ ')+n+'　'+(ready(i)?'已查明':complete.includes(i)?'须取齐两件实物':'待连线核对')+'</p>').join('')+'<hr>':'')+'<p class="minor">将两张卡拖近，或点开一张卡选取另一张。金线表示推断吻合。点击下方记录可修改。</p>'+list.map(([k,v],i)=>{let [a,b]=k.split(':').map(byId),j=kind(a,b);return '<hr><button class="outline editLink" data-k="'+k+'">'+esc(label(a))+' × '+esc(label(b))+'</button><p>'+(j<0?'未核实':pairs[j][3])+'</p><p class="minor">'+esc(v)+'</p>'}).join('')+'<label for="memo">随笔 · 自动保存</label><textarea id="memo" maxlength="1600" rows="3">'+esc(state.note)+'</textarea>',[['合上手记',shut]]);
+$('memo').oninput=()=>{state.note=$('memo').value;save()};
+all('.editLink').forEach(b=>b.onclick=()=>annotate(...b.dataset.k.split(':').map(byId)))
+}
+$('notes').onclick=notes;
+function excerpt(){
+let sel=getSelection();if(!sel.rangeCount||sel.isCollapsed||!$('letter').contains(sel.getRangeAt(0).commonAncestorContainer))return '';
+return sel.toString().trim()
+}
+document.addEventListener('selectionchange',()=>{
+let word=excerpt(),b=$('pick');b.hidden=!word||modal.open;
+if(b.hidden)return;
+let r=getSelection().getRangeAt(0).getBoundingClientRect();
+b.style.left=Math.max(4,Math.min(innerWidth-b.offsetWidth-4,r.left+r.width/2-b.offsetWidth/2))+'px';
+b.style.top=(r.top>75?r.top-b.offsetHeight-7:r.bottom+3)+'px'
+});
+function mark(word){
+if(!word)return;
+if(state.cards.some(c=>c.page===state.page&&c.text===word)){shut();getSelection().removeAllRanges();return toast('这段话已夹进卷宗')}
+addCard({date:letters[state.page][0],page:state.page,text:word});
+getSelection().removeAllRanges();renderText();shut();toast('已收录至线索板 · '+pad(state.cards.length))
+}
+for(let el of [$('pick'),$('mark')]){
+el.onmousedown=e=>e.preventDefault();
+el.onclick=()=>{
+let word=excerpt();if(word)return mark(word);
+let lines=all('#letter p').flatMap(p=>p.textContent.split(/(?<=[。！？：])/)).map(a=>a.trim()).filter(Boolean);
+popup('圈出字句','Mark a clue','<p class="minor">选取一句收录，或直接在信纸上划选任意文字。</p>',lines.map(t=>[t,()=>mark(t)]))
+}}
+function locations(){
+let actions=['汉森庄园','冷月湖岸','镇上','格雷宅邸'].map(n=>[n+'　'+sites.filter((v,i)=>v[0]===n&&state.visited.includes(i)).length+' / '+sites.filter(v=>v[0]===n).length,()=>place(n)]);
+popup('调查地点','Hanwick · '+letters[state.at][0],'<p>灯火 '+state.oil+'　　见闻 '+state.sight+'　　已查 '+state.visited.length+' / 11</p><p class="minor">随约翰重走来信中的路。每次查访耗去灯油。灯尽时，须在八秒内划亮火柴。见闻到一百，卷宗便会合上。</p>',actions)
+}
+$('sites').onclick=locations;
+function place(n){
+let actions=[];
+sites.forEach(([loc,name,req,cost,rise],i)=>{
+if(loc!==n)return;
+let seen=state.visited.includes(i);
+actions.push([name+'　'+(state.at<req?letters[req][0]+' 开放':(seen?'重访 · ':'')+'灯火 −'+cost+'　见闻 +'+(seen?16:rise)),()=>investigate(i),'outline',state.at<req])
+});
+popup(n,'Investigation','<p>灯火 '+state.oil+'　　见闻 '+state.sight+'</p><p class="minor">重访会加深见闻。查阅旧证物请直接点线索卡。</p>',[...actions,['返回地点',locations]])
+}
+function investigate(i){
+let s=state,[loc,name,req,cost,rise,title,text]=sites[i],seen=s.visited.includes(i);
+s.oil=Math.max(0,s.oil-cost);s.sight=Math.min(100,s.sight+(seen?16:rise));
+if(!seen){
+s.visited.push(i);
+if(!s.cards.find(a=>a.site===i))addCard({date:letters[req][0],site:i,title,text})
+}
+save();hud();pulse();
+if(s.sight>=100)return end('eyes');
+if(!s.oil){s.phase='night';s.until=Date.now()+8000;save();return phase()}
+popup(title,'Evidence · '+letters[req][0]+' / 1896','<strong>'+loc+' · '+name+'</strong><p>'+text+'</p><p class="minor">'+(seen?'这页记录已有一份。纸背却多了一枚湿指印。':'已收录线索卡。')+'　灯火 '+s.oil+'　见闻 '+s.sight+'</p>',[['继续调查',locations],['回到信桌',shut,'primary']])
+}
+let ac,bus,soundOn=false,audioTick=0,silentUntil=0;
+function tone(hz,to,len,gain,lag=0,shape='sine'){
+if(!soundOn)return;
+let t=ac.currentTime+lag,o=ac.createOscillator(),g=ac.createGain();
+o.type=shape;o.frequency.setValueAtTime(hz,t);o.frequency.exponentialRampToValueAtTime(to,t+len);
+g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(gain,t+len*.15);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+o.connect(g);g.connect(bus);o.start(t);o.stop(t+len+.03)
+}
+function noise(freq,volume,duration,loop=false){
+if(!soundOn)return;
+let b=ac.createBuffer(1,Math.floor(ac.sampleRate*duration),ac.sampleRate),a=b.getChannelData(0);
+for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(loop?1:Math.sin(Math.PI*i/a.length)**.45);
+let o=ac.createBufferSource(),g=ac.createGain(),f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;f.Q.value=.72;
+o.buffer=b;o.loop=loop;g.gain.value=volume;o.connect(f);f.connect(g);g.connect(bus);o.start()
+}
+function pulse(){tone(76,33,.36,.22);tone(71,36,.32,.13,.24)}
+function dove(){tone(710,1130,.45,.05);tone(1150,721,.63,.038,.4)}
+function matchSound(){noise(3800,.35,.18);noise(1250,.21,.58);tone(230,47,.5,.04)}
+function volume(){
+if(!bus)return;let t=ac.currentTime,delay=Math.max(0,(silentUntil-Date.now())/1000);
+bus.gain.cancelScheduledValues(t);bus.gain.setValueAtTime(soundOn&&!delay?.55:0,t);
+if(soundOn&&delay)bus.gain.setTargetAtTime(.55,t+delay,.17)
+}
+$('sound').onclick=async()=>{
+try{
+if(!ac){
+ac=new (window.AudioContext||window.webkitAudioContext)();bus=ac.createGain();bus.connect(ac.destination);
+soundOn=true;
+for(let hz of [49,50.3,100]){let o=ac.createOscillator(),g=ac.createGain();o.frequency.value=hz;g.gain.value=.032;o.connect(g);g.connect(bus);o.start()}
+noise(310,.12,5,true);noise(1350,.012,6,true);
+setInterval(()=>{
+if(!soundOn)return;
+audioTick++;
+if(audioTick%3===0){let f=120+Math.random()*140;tone(f,f*1.8,.26,.04);tone(f*.86,f*1.25,.25,.028,.36)}
+if(state.oil<24||state.sight>57||state.phase==='choice')pulse()
+},1650)
+}else soundOn=!soundOn;
+volume();if(soundOn){await ac.resume();matchSound()}else await ac.suspend();
+$('sound').innerHTML=icon(soundOn?'audio':'mute')+(soundOn?'关闭声音':'开启声音')
+}catch(e){soundOn=false;toast('此浏览器未能启动音频')}
+};
+$('ghost').innerHTML=svg('-220 -250 440 600','<g fill="#040c0e" stroke="#102022" stroke-width="3"><path d="M-130 350Q-103 185 -97 68Q-93 9 -30 2L-30 -19Q-67 -59 -43 -105Q-20 -144 15 -131Q57 -119 52 -66L34 -12Q110 0 111 83L144 350Z"/>'+times(2,j=>'<g transform="scale('+(j?-1:1)+' 1)"><path d="M10 -64Q25 -80 36 -70Q31 -53 10 -64" fill="#91a9aa"/>'+times(7,i=>'<path d="M'+(37-i)+' '+(-77+9*i)+'q35 2 15 34q7 -20 -19 -20"/>')+times(5,i=>'<path d="M'+(10*i)+' -30 Q'+(15*i-50)+' 60 '+(60+i*12)+' 100T'+(125+i*10)+' 204Q155 111 79 94T'+(i*11)+' -30"/>')+'</g>')+'</g>');
+let ruinTimer,clearTimer;
+function apparition(){
+silentUntil=Date.now()+3000;volume();
+document.body.classList.add('haunt');
+clearInterval(ruinTimer);clearTimeout(clearTimer);
+let glyphs='井卌#夊※刈川≋巛‰',j=0;
+let e=$('corrupt'),t=e?e.textContent:'';
+ruinTimer=setInterval(()=>{
+if(!e||!e.isConnected||j>=t.length)return clearInterval(ruinTimer);
+e.textContent=Array.from({length:++j},(_,i)=>Array.from(glyphs)[i%10]).join('')+t.slice(j)
+},85);
+clearTimer=setTimeout(()=>{clearInterval(ruinTimer);document.body.classList.remove('haunt');if(e)e.textContent=t},3300)
+}
+const endings={
+still:['秋尽风平','正午，伯父将三滴血落在墨玉上。桃木的火映在湖心。弗雷德将玉按向那道影子。水面最后一次起了皱。\n\n第二年深秋，我同伯父站在院门口。堂妹扶着篱笆，第一次喊了爸爸。伯父把那部从未出版的手稿交给我。封面上写着《汉威克事件簿》。'],
+echo:['雨夜余声','我把玉沉进了湖心。伯父醒来，说他想回家。\n\n那年冬天，每逢伯父念书，摇篮下面总有一个声音，比他先念出半句。'],
+ash:['纸灰','手稿被火吞没。烧到最后一页时，纸下露出一个未曾写完的字。\n\n十一月五日，警长带人掘开祭坛。石棺空了。自那以后，雨点便从屋内落到屋外。'],
+debt:['空着的印','棺盖推开了一线。骨殖没有起火。弗雷德把盒子翻过来，指着没有合拢的刻痕。\n\n正午已过。伊芙琳去开门，门外还是那间石室。'],
+boat:['第十三位乘客','十二个人坐上小船，约翰站在岸上，把最后一根缆绳推了出去。船到对岸，船夫数出十三顶湿帽子。\n\n今年秋天，家里多了一只信鸽。它从不飞离窗台。'],
+road:['雾中归途','约翰舍了行李，跟着驿车越过镇界。三个钟头后，车夫叫他下车。\n\n“汉威克到了，先生。”车门外，一个老仆伸手来接他的皮箱。'],
+home:['随信而归','灰灰把禁地的纸片送到了家。约翰乘上最后一班车。\n\n伯母把家书锁进盒子。次日，盒底生出一朵紫花。'],
+law:['第七号卷宗','霍夫曼凭检单与石纹扣下了玛丽夫人。她始终不肯脱下那件黑袍。十二位获救者在笔录上按了手印。\n\n三十年后，卷宗被人重新调出。案发地点没有变。'],
+false:['错认','霍夫曼的人带走了弗雷德。狱门一合，最后一个知道怎样打开石匣的人也沉默了。\n\n三日后，约翰的名字出现在玛丽夫人的名册上。字迹是他自己的。'],
+lost:['证词不足','霍夫曼在证词下写道：“尚无物证。”约翰回去取那只酒杯。\n\n庄园刚摆好晚餐。十三把椅子，只有一把还空着。'],
+bell:['末钟','钟声停了。石阶上的水浸过鞋面。约翰迟了一步。\n\n此后每个星期一，伯母仍能收到一封家信。每封信都写到同一句话为止。'],
+eyes:['湖底来信','伯母问我，为什么要对着一盆水念信。\n\n我低头看去。湖底的约翰也低下了头。他把最后一封信贴在水面的另一边。纸上写着我的名字。']
+};
+function end(id){
+let s=state;s.ending=id;s.phase='';s.until=0;s.endDate=id==='eyes'?letters[s.at][0]:['still','echo'].includes(id)?'11.12':['ash','debt'].includes(id)?'11.05':'10.30';
+if(!s.ends.includes(id))s.ends.push(id);
+save();hud();finale();if(id==='eyes')apparition()
+}
+function finale(){
+let [title,body]=endings[state.ending];
+popup(title,'Epilogue · '+pad(state.ends.length)+' / '+pad(Object.keys(endings).length),'<p class="minor">'+dates(state.endDate)+'</p><p id="corrupt">'+body.split('。')[0]+'。</p><p>'+body.slice(body.indexOf('。')+1).trim()+'</p>',[['回看信件',shut],['重新开始',reset,'primary']])
+}
+function reset(){
+popup('重新开始？','New Case','<p>当前进度、线索与批注将被清除。已解锁的结局会保留。</p>',[['取消',()=>{shut();if(state.phase)phase()}],['确认重新开始',()=>{
+state={...fresh(),ends:state.ends};shut();save();showPage(0);board();$('letters').scrollTop=0;toast('卷宗已重启，结局记录保留')
+},'primary']],true)
+}
+$('gear').onclick=()=>{
+let s=state;
+popup('卷宗设置','Case No. 07','<p>一八九六年秋，英国。你是维尔·史考特。伯父约翰是位传记作家。伯母艾拉产后尚未康复，请替她读完这些家信。</p><p><strong>读信</strong>　划选文字或按「标记为线索」。已读信可随时回看。</p><p><strong>查案</strong>　第十封起可查访四地。拖近两卡或点卡配对。核实三组关键关系，并亲自取齐证物，再赴月圆之约。</p><p><strong>月圆</strong>　钟响后有三十秒抉择。灯灭后八秒内须划亮火柴。倒计时在离开页面后仍会继续。见闻满百将封存本局。</p><hr><p>灯火 '+s.oil+' / 100　见闻 '+s.sight+' / 100</p><p class="minor">'+(stored?'进度自动保存于当前浏览器。':'浏览器禁止本地存储，本局仅在页面内保留。')+'</p><p>已解锁结局　'+s.ends.length+' / '+Object.keys(endings).length+'</p><p class="minor">'+(s.ends.map(k=>endings[k][0]).join(' · ')||'尚无结局')+'</p>',[['继续阅读',shut,'primary'],['重新开始',reset]])
+};
+function go(i){
+shut();state.phase='';state.until=0;state.at=i;showPage(i);dove();
+if(i===9)popup('橡树林的来信','Act II · 18 October','<p>伯母哄孩子睡下了。我把地图铺在信旁，沿着伯父的铅笔印，重走他查访的路。</p><p>四处地点已开放。每封新信需要新的查访记录。重要证物会自动收录，日期按事件发生日标注。</p><p class="minor">每次调查耗去 8 至 15 点灯火。重访会增加更多见闻，满百将封卷。</p>',[['展开第十封信',shut,'primary']]);
+}
+function begin(){
+let hits=[0,1,2].filter(ready).length;
+popup('月圆将至','30 October · 1896','<p>庄园的钟就要响了。一旦离开，不能再查访或补写推断。</p><p>木盒上的刻痕已核实 '+hits+' / 3。'+(hits<3?'若想焚骨，请先取齐实物并核对三组连线。推断手记中留有提示。':'弗雷德已将木盒交到你手里。')+'</p><p class="warn">启程后有三十秒选择去路。落子无悔。</p>',[['留在信桌',shut],['启程',()=>{state.phase='choice';state.until=Date.now()+30000;save();hud();phase()},'primary']])
+}
+function choose(r){if(Date.now()>=state.until)return timeout();state.route=r;state.phase='detail';state.until=0;save();phase()}
+function carry(text){state.detail=text;go(15)}
+function detail(){
+let r=state.route;
+let routes={
+burn:['焚骨殖','石匣里，一本是祭司的手稿，一本是血契原件。弗雷德说，真正动火须等十一月五日正午。',[['护住原契，等候正午',()=>carry('我护住原契，从石阶下退了回来。手里握着的木盒，响了三下。')],['先烧掉祭司手稿',()=>end('ash')]]],
+help:['救人','亚瑟站在水里，解开了第一道绳结。他把一头递给你。远处驶来一只小船。',[['托付亚瑟，护送众人登船',()=>end('boat')],['引众人走柴房，与祭司会合',()=>state.visited.includes(3)?carry('亚瑟为我们撑开柴房的门。十二个人都走了出去。他将钥匙留给我。'):end('bell')]]],
+flee:['逃镇','驿车刚好能容一个人。灰灰在车顶等着。你的怀里揣着石匣中的抄件。',[['把抄件系在灰灰脚上',()=>end('home')],['丢下所有行李，徒步越过镇界',()=>end('road')]]],
+police:['报案','警长问：“你要指认谁？”他要一份来自医馆的检单，还要湖边的物证。笔录一旦签署便不能撤回。',[['指认玛丽夫人，呈递物证',()=>end(state.visited.includes(4)&&state.visited.includes(7)?'law':'lost')],['指认世袭祭司弗雷德',()=>end('false')]]]
+};
+let [title,body,actions]=routes[r];
+popup(title,'30 October · The broken rite','<p>劳伦率人闯入，祭祀就此中断。</p><p>'+body+'</p>',actions,true)
+}
+function phase(){
+switch(state.phase){
+case 'night':
+case 'choice':{
+if(Date.now()>=state.until)return timeout();
+let night=state.phase==='night';
+popup(night?'湖邪夜行':'月圆之夜',night?'Strike a match':'30 October · Midnight','<p id="corrupt">'+(night?'灯芯熄了。玻璃里有一双没有眼白的眼睛。':'石板下伸出一只青灰色的手。它从水里站了起来。')+'</p><p>'+(night?'盒底只剩一根火柴。':'第十二声钟响之前，约翰只能选一条路。')+'</p><time id="clock"></time>',night?[['划亮火柴',()=>{
+if(Date.now()>=state.until)return timeout();
+state.oil=46;state.phase='';state.until=0;save();shut();hud();setTimeout(matchSound,Math.max(0,silentUntil-Date.now()+110));toast('灯火复燃 · 最新证物已收入线索板')
+},'primary']]:[['焚骨殖',()=>choose('burn')],['救人',()=>choose('help')],['逃镇',()=>choose('flee')],['报案',()=>choose('police')]],true);
+tick();apparition();break}
+case 'detail':detail();break;
+case 'restart':popup('灯已熄灭','18 October · Reprise','<p>水从桌角滴下。再睁开眼，是十月十八日早晨。</p><p>本幕须从头查起。线索、连线和手记留在桌上，实物需重新取得。</p>',[['重返第二幕',()=>go(9),'primary']],true);break
+}
+}
+function tick(){
+if(!['night','choice'].includes(state.phase))return;
+let left=state.until-Date.now();if(left<=0)return timeout();
+if($('clock'))$('clock').textContent='00 : '+pad(Math.ceil(left/1000))
+}
+setInterval(tick,150);
+function timeout(){
+if(state.phase==='choice')return end('bell');
+if(state.phase!=='night')return;
+Object.assign(state,{at:9,page:9,phase:'restart',oil:100,sight:0,visited:[],until:0,failed:state.failed+1});
+showPage(9);phase()
+}
+function burn(){
+popup('石棺前的正午','05 November · 1896','<p>弗雷德托起棺盖。两只小瓶、一页旧契、半截桃木摆在青石上。水开始沿石阶倒流。</p><p class="minor">木盒的刻痕　'+[0,1,2].filter(ready).length+' / 3</p>',[['合两族直系之血，以桃木真火共焚原契与骨殖',()=>[0,1,2].every(ready)?go(16):end('debt')],['只焚血契，保留骨殖作证',()=>end('ash')],['以祭司的血代替两族的血',()=>end('debt')]])
+}
+function purify(){
+popup('最后一滴水','12 November · 1896','<p>我与伯父重回冷月湖。弗雷德手中托着镇魂玉。日影将尽，伯父衣襟里的东西忽然安静了。</p>',[['趁正午，以约翰三滴血和桃木真火催动镇魂玉',()=>end('still')],['将镇魂玉沉入湖底',()=>end('echo')]])
+}
+$('next').onclick=()=>{
+let s=state;
+if(s.ending)return finale();
+if(s.page<s.at)return showPage(s.at);
+if(act()===1&&s.visited.length<s.at-8)return locations();
+if(s.at===14)return begin();
+if(s.at===15)return burn();
+if(s.at===17)return purify();
+go(s.at+1)
+};
+function size(){paint();paper();overflow()}
+let resizeId;window.addEventListener('resize',()=>{clearTimeout(resizeId);resizeId=setTimeout(size,105)});
+const savedTab=state.tab;showPage(state.page,false);board();if(savedTab===0||savedTab===2)tab(savedTab);paint();setTimeout(()=>requestAnimationFrame(mist),260);
+if(state.ending)finale();else if(state.phase)phase();
+if(!stored)toast('此浏览器无法保留存档');
+document.fonts.ready.then(overflow);
+</script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1011" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; media-src 'none'"
+    />
+    <link rel="icon" href="data:," />
+    <title>汉威克事件簿：冷月湖迷雾 · The Hanwick Casebook</title>
+    <link rel="stylesheet" href="css/desk.css" />
+    <link rel="stylesheet" href="css/game.css" />
+  </head>
+  <body>
+    <canvas id="scene" aria-hidden="true"></canvas><canvas id="mist" aria-hidden="true"></canvas>
+    <div id="shade"></div>
+    <div id="shadow"></div>
+    <div id="lamp"></div>
+    <div id="app">
+      <header>
+        <div class="width">
+          <div class="brand">
+            <div id="crest" style="display: contents"></div>
+            <div>
+              <h1>汉威克事件簿</h1>
+              <small>The Hanwick Casebook</small>
+            </div>
+          </div>
+          <div class="date" id="today"></div>
+          <div class="stats">
+            <div class="meters">
+              <div class="stat">
+                <i data-i="lantern"></i>灯火
+                <div id="oil" role="meter" aria-label="灯火"></div>
+              </div>
+              <div class="stat">
+                <i data-i="heart"></i>理智
+                <div id="san" role="meter" aria-label="理智"></div>
+              </div>
+              <div class="stat">
+                <i data-i="eye"></i>见闻
+                <div id="sight" role="meter" aria-label="见闻"></div>
+              </div>
+            </div>
+            <button id="sound"><i data-i="mute"></i>开启声音</button
+            ><button id="gallery" title="结局收藏馆" aria-label="结局收藏馆">
+              <i data-i="gallery"></i></button
+            ><button id="gear" aria-label="设置与玩法" title="设置与玩法"><i data-i="gear"></i></button>
+          </div>
+        </div>
+      </header>
+      <div id="hint" class="footinfo" hidden></div>
+      <div id="vista">
+        <h2 id="act"></h2>
+        <div class="en" id="sub"></div>
+      </div>
+      <nav class="width" id="tabs">
+        <button>信札目录</button><button>读信</button><button>线索板</button>
+      </nav>
+      <main class="width grid" data-tab="1">
+        <section id="archive" class="panel">
+          <h2><i data-i="mail"></i>信札目录<span id="progress" class="count"></span></h2>
+          <div id="letters" tabindex="0" aria-label="十八封信"></div>
+          <button id="down" title="翻动目录" aria-label="翻动目录"><i data-i="down"></i></button>
+        </section>
+        <article id="paper">
+          <canvas id="texture"></canvas>
+          <div id="seal"></div>
+          <div id="rose"></div>
+          <div id="sheet">
+            <div id="heading">
+              <span id="number"></span>
+              <h2 id="title"></h2>
+            </div>
+            <div id="read" tabindex="0" aria-label="信件正文">
+              <div id="letter"></div>
+              <div id="sign"></div>
+            </div>
+          </div>
+        </article>
+        <section id="clues" class="panel">
+          <h2><i data-i="pin"></i>线索板<span id="total" class="count"></span></h2>
+          <div id="board" tabindex="0" aria-label="线索卡片"></div>
+          <button class="outline" id="notes"><i data-i="book"></i>推断手记</button>
+        </section>
+      </main>
+      <footer class="width grid">
+        <button id="sites" class="outline"></button>
+        <div class="mid">
+          <button id="mark" class="outline"><i data-i="pen"></i>标记为线索</button
+          ><button id="next" class="primary"></button>
+        </div>
+        <button id="family" class="outline"><i data-i="house"></i>史考特家</button>
+      </footer>
+    </div>
+    <canvas id="film" aria-hidden="true"></canvas>
+    <div id="ghost"></div>
+    <button id="pick" hidden class="primary">标记为线索</button>
+    <div id="tip" role="status"></div>
+    <dialog id="dlg">
+      <div class="box">
+        <button id="close" aria-label="关闭"><i data-i="x"></i></button>
+        <div id="inside"></div>
+      </div>
+    </dialog>
+    <section id="stage" hidden></section>
+    <script src="data/story.js"></script>
+    <script src="js/art.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/board.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/story.js"></script>
+    <script src="data/places.js"></script>
+    <script src="js/stage.js"></script>
+    <script src="js/map.js"></script>
+    <script src="js/investigate.js"></script>
+    <script src="js/mind.js"></script>
+    <script src="js/ending.js"></script>
+    <script src="js/start.js"></script>
+  </body>
+</html>
