@@ -7,7 +7,7 @@ const scenery = [
   'wet',
   'inside',
   'inside',
-  'outside',
+  'inside',
   'inside',
   'wet',
   'inside',
@@ -24,7 +24,7 @@ const edgeCuts = [
   '0 70%,22% 89%,58% 94%,100% 85%,100% 100%,0 100%',
   '0 87%,30% 90%,55% 95%,100% 88%,100% 100%,0 100%',
   '75% 75%,100% 64%,100% 100%,72% 100%',
-  '0 95%,52% 91%,100% 93%,100% 100%,0 100%',
+  '39% 82%,48% 88%,68% 91%,82% 87%,100% 81%,100% 100%,40% 100%',
   '0 86%,50% 91%,100% 93%,100% 100%,0 100%',
   '0 0,15% 0,8% 48%,14% 100%,0 100%',
   '0 88%,34% 93%,61% 100%,0 100%',
@@ -195,7 +195,7 @@ function refreshPins() {
   all('.hot').forEach((el) => el.remove());
   let revealed = state.sight >= 20 && !preview && !home;
   let pins = loc.pins.slice();
-  if (revealed) pins.push([49, 35, '重影 · 深入']);
+  if (revealed) pins.push(i === 8 ? [47, 49, '重影 · 深入'] : [49, 35, '重影 · 深入']);
   for (let [j, [x, y, name]] of pins.entries()) {
     let b = document.createElement('button');
     b.className = 'hot' + (state.seen[i + '-' + j] ? ' done' : '');
@@ -280,12 +280,11 @@ function pose(take) {
 }
 function investigate(i, j, probe = false, replay = false) {
   const k = i + '-' + j,
-    [zone, name, req, , rise, title, text] = sites[i],
+    [zone, name, req, , rise] = sites[i],
     loc = places[i],
     deep = j === 3;
   const found = state.seen[k],
-    label = deep ? '重影 · ' + name : j === 0 ? title : loc.pins[j][2];
-  const content = deep ? extraClues[i] : j === 0 ? text : loc.pins[j][3];
+    { title: label, text: content } = clueAt(i, j);
   if (deep && !found && !probe) {
     popup(
       '细看重影',
@@ -324,6 +323,7 @@ function investigate(i, j, probe = false, replay = false) {
       });
     }
     if (settle(drain, deep ? 7 : j === 0 ? rise : 0, deep ? spend(3) : 0)) return;
+    if (i === 8 && j === 1) fx('bell');
     if (deep) fx('whisper');
   }
   if (!replay) pose(true);

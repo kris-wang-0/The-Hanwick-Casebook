@@ -89,7 +89,7 @@ const pins = [
   [861, 382],
   [172, 347],
   [316, 389],
-  [78, 414],
+  [85, 400],
   [806, 101],
   [918, 56],
 ];
@@ -193,9 +193,10 @@ function locations(resume = false) {
     button.innerHTML =
       icon(!canVisit(i) ? 'lock' : state.visited.includes(i) ? 'tick' : 'pin') +
       '<span>' +
-      sites[i][1].replace('橡树林', '') +
+      sites[i][1].replace('橡树林', '').replace(/^废弃的/, '<span class="chapelPrefix">$&</span>') +
       '</span>';
     button.title = sites[i][0] + ' · ' + sites[i][1];
+    if (i === 8) button.setAttribute('aria-label', sites[i][1]);
     button.onclick = () => select(i);
     button.onfocus = () => {
       if (button.matches(':focus-visible') && cam.zoom > 1) {
@@ -217,7 +218,7 @@ function locations(resume = false) {
     [39, 41, 4],
     [20, 69, 9],
     [33, 75, 6],
-    [8, 78, 5],
+    [9, 79, 5],
     [67, 46, 6],
     [52, 34, 5],
     [86, 73, 7],

@@ -183,6 +183,7 @@ body.away {
   z-index: -1;
 }
 #plate {
+  container-type: inline-size;
   position: absolute;
   top: 0;
   left: 0;
@@ -269,6 +270,23 @@ body.away {
 .pin .i {
   color: #f6c77c;
   width: 1.04em;
+}
+@container (max-width: 1000px) {
+  .pin .chapelPrefix {
+    display: none;
+  }
+}
+@container (max-width: 750px) {
+  .pin[data-site="8"] {
+    margin-left: max(0px, 42px - 8.5%);
+    margin-top: max(0px, 36px - 5.3%);
+    padding: 4px 5px;
+    font-size: 13px;
+    letter-spacing: 0;
+  }
+  .pin[data-site="8"] .i {
+    display: none;
+  }
 }
 .pin.locked {
   color: #d4caba;

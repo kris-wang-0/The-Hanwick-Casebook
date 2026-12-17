@@ -62,4 +62,28 @@ with sync_playwright() as p:
     page.reload()
     assert page.is_visible('.collection')
     print('Walk, ferry, reload, family archives, gallery, touch OK')
+
+    # Earlier V2 saves include copies of evidence and excerpts, plus independent user notes.
+    js("""() => {
+      const cards = [
+        {object:'3-0', site:3, title:'桃木真火', text:'桃木真火'},
+        {object:'8-0', site:8, title:'镇魂玉', text:'土地庙'},
+        {object:'8-1', title:'铜炉', text:'旧绢'},
+        {object:'8-3', title:'重影 · 土地庙', text:'真火'},
+        {page:16, text:'桃木真火穿过契纸，族长的骨殖烧成了白灰。'},
+        {page:17, text:'墨玉'}
+      ].map((c,i)=>({id:'c'+i, x:2, y:13+108*i, date:'10.27', ...c}));
+      storage.write(key, {...fresh(), at:17, page:17, cards, visited:[3,8],
+        links:{'c0:c1':'保留批注', 'c4:c5':''}, note:'旧卷宗里的墨玉', ends:['echo']});
+    }""")
+    page.reload()
+    assert js("state.cards[0].title==='紫杉木圣火' && state.cards[1].title==='守湖者的黑曜石圣遗物'")
+    assert js("state.cards[2].title==='守湖旧册' && state.cards[3].title==='重影 · 废弃的守湖礼拜堂'")
+    assert js("state.cards[2].y===229 && state.links['c0:c1']==='保留批注' && state.note==='旧卷宗里的墨玉'")
+    assert js("state.ends.includes('echo') && ready(2) && linked()[1]===2")
+    assert page.inner_text('#letter mark') == '黑曜石'
+    migrated = js('state')
+    page.reload()
+    assert js('state') == migrated
+    print('Chapel, relic, yew, excerpts and links restored from earlier V2 OK')
     assert not errors, errors

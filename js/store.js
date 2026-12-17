@@ -64,6 +64,20 @@ function migrate(data) {
     }
     if (s.ending) s.screen = 'ENDING';
   }
+  // Older editions saved copies of the prose. Keep card IDs, positions and player notes.
+  for (const card of s.cards) {
+    const [i, j] = card.object ? card.object.split('-').map(Number) : [card.site, 0];
+    if ([1, 3, 5, 8].includes(i)) Object.assign(card, clueAt(i, j));
+    if (card.page === 12)
+      card.text = card.text.replace('这家世袭', '这位世袭').replace('祭司', '德鲁伊守秘人');
+    if (card.page === 16)
+      card.text = card.text
+        .replace('桃木真火', '紫杉木上燃起的圣火')
+        .replace('桃木', '紫杉木')
+        .replace('真火', '圣火');
+    if (card.page === 17)
+      card.text = card.text.replace('墨玉', '黑曜石').replaceAll('玉', '石');
+  }
   return s;
 }
 let state = migrate(storage.read(key) || storage.read(legacy)),
