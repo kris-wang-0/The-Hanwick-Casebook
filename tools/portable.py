@@ -7,11 +7,11 @@ from pathlib import Path
 
 
 root = Path(__file__).resolve().parents[1]
-output = Path(sys.argv[1] if len(sys.argv) > 1 else "Hanwick-V2.html").resolve()
+output = Path(sys.argv[1] if len(sys.argv) > 1 else "Hanwick-V3.html").resolve()
 if output in [root / "index.html", root / "backup/index-v1.html"]:
     raise ValueError("Choose a separate destination for the portable copy")
 sources = {}
-for path in (root / "assets").rglob("*.webp"):
+for path in sorted((root / "assets").rglob("*.webp")):
     key = path.relative_to(root / "assets").with_suffix("").as_posix()
     sources[key] = "data:image/webp;base64," + base64.b64encode(path.read_bytes()).decode("ascii")
 
@@ -36,5 +36,6 @@ window.hanwickArt = """ + json.dumps(sources, separators=(',', ':')) + """;
 for(const [name,src] of Object.entries(window.hanwickArt))
  document.documentElement.style.setProperty('--art-'+name.replaceAll('/','-'),'url("'+src+'")')
 </script></head>""")
-output.write_text(page, encoding="utf-8")
+output.parent.mkdir(parents=True, exist_ok=True)
+output.write_bytes(page.encode("utf-8"))
 print(output, len(sources), 'images', output.stat().st_size, 'bytes')

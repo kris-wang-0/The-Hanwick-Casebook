@@ -1,0 +1,131 @@
+[
+  {
+    "task_id": "B-01",
+    "owner": "04-流程与引导体验",
+    "priority": "B",
+    "report_ref": {
+      "page": "06",
+      "section": "地图\"待查 0 处\"但仍有 5 处未取证",
+      "quote": null
+    },
+    "target_files": [
+      "js/map.js",
+      "js/investigate.js",
+      "js/story.js#next"
+    ],
+    "problem": "地图\"待查 0 处\"但仍有 5 处未取证",
+    "in_scope": [
+      "地图\"待查 0 处\"但仍有 5 处未取证"
+    ],
+    "out_of_scope": [
+      "其他角色管辖的判定与文本"
+    ],
+    "constraints": [
+      "不新增场景或角色",
+      "保留立绘与 3cac09b 回滚点",
+      "不提前泄露未获证据"
+    ],
+    "depends_on": [
+      "A-03"
+    ],
+    "acceptance": "三行口径自洽，不出现\"0 处但还有 5 处\"",
+    "deliverable": "实现、可替换文本、复测条件与交叉校验意见"
+  },
+  {
+    "task_id": "B-02",
+    "owner": "04-流程与引导体验",
+    "priority": "B",
+    "report_ref": {
+      "page": "06",
+      "section": "NPC 对话不随进度更新（亚瑟 / 警长 / 维尔）",
+      "quote": null
+    },
+    "target_files": [
+      "js/map.js",
+      "js/investigate.js",
+      "js/story.js#next"
+    ],
+    "problem": "NPC 对话不随进度更新（亚瑟 / 警长 / 维尔）",
+    "in_scope": [
+      "NPC 对话不随进度更新（亚瑟 / 警长 / 维尔）"
+    ],
+    "out_of_scope": [
+      "其他角色管辖的判定与文本"
+    ],
+    "constraints": [
+      "不新增场景或角色",
+      "保留立绘与 3cac09b 回滚点",
+      "不提前泄露未获证据"
+    ],
+    "depends_on": [
+      "A-01",
+      "A-03"
+    ],
+    "acceptance": "交齐物证后台词变化；手记区分\"信中提到\"与\"已核实\"",
+    "deliverable": "实现、可替换文本、复测条件与交叉校验意见"
+  },
+  {
+    "task_id": "C-05",
+    "owner": "04-流程与引导体验",
+    "priority": "C",
+    "report_ref": {
+      "page": "06",
+      "section": "第一幕加一次可靠的圈句 / 标记示范（第 5 封两句）",
+      "quote": null
+    },
+    "target_files": [
+      "js/map.js",
+      "js/investigate.js",
+      "js/story.js#next"
+    ],
+    "problem": "第一幕加一次可靠的圈句 / 标记示范（第 5 封两句）",
+    "in_scope": [
+      "第一幕加一次可靠的圈句 / 标记示范（第 5 封两句）"
+    ],
+    "out_of_scope": [
+      "其他角色管辖的判定与文本"
+    ],
+    "constraints": [
+      "不新增场景或角色",
+      "保留立绘与 3cac09b 回滚点",
+      "不提前泄露未获证据"
+    ],
+    "depends_on": [
+      "A-02"
+    ],
+    "acceptance": "第一幕加一次可靠的圈句 / 标记示范（第 5 封两句），新手上手，按角色用例复测",
+    "deliverable": "实现、可替换文本、复测条件与交叉校验意见"
+  },
+  {
+    "task_id": "C-06",
+    "owner": "04-流程与引导体验",
+    "priority": "C",
+    "report_ref": {
+      "page": "06",
+      "section": "未开放地点只渲染外观，去掉内部陈设",
+      "quote": null
+    },
+    "target_files": [
+      "js/map.js",
+      "js/investigate.js",
+      "js/story.js#next"
+    ],
+    "problem": "未开放地点只渲染外观，去掉内部陈设",
+    "in_scope": [
+      "未开放地点只渲染外观，去掉内部陈设"
+    ],
+    "out_of_scope": [
+      "其他角色管辖的判定与文本"
+    ],
+    "constraints": [
+      "不新增场景或角色",
+      "保留立绘与 3cac09b 回滚点",
+      "不提前泄露未获证据"
+    ],
+    "depends_on": [
+      "B-01"
+    ],
+    "acceptance": "未开放地点只渲染外观，去掉内部陈设，防剧透，按角色用例复测",
+    "deliverable": "实现、可替换文本、复测条件与交叉校验意见"
+  }
+]

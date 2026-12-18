@@ -28,6 +28,11 @@ with sync_playwright() as p:
     page.click('#mapActs .primary')
     page.wait_for_selector('#observe')
     assert js('state.oil===100 && state.screen==="PREVIEW"')
+    assert not page.locator('[data-pin]').count()
+    assert page.locator('#frame .mapart').count()==1
+    page.reload()
+    assert js('state.oil===100 && state.screen==="PREVIEW"')
+    assert not page.locator('[data-pin]').count()
     page.click('#backDesk')
     js("()=>{go(12);locations()}")
     page.click('[data-site="5"]')
@@ -73,14 +78,16 @@ with sync_playwright() as p:
         {page:16, text:'桃木真火穿过契纸，族长的骨殖烧成了白灰。'},
         {page:17, text:'墨玉'}
       ].map((c,i)=>({id:'c'+i, x:2, y:13+108*i, date:'10.27', ...c}));
-      storage.write(key, {...fresh(), at:17, page:17, cards, visited:[3,8],
+      localStorage.removeItem(key);
+      storage.write(previous, {...fresh(), version:2, at:17, page:17, cards, visited:[3,8],
         links:{'c0:c1':'保留批注', 'c4:c5':''}, note:'旧卷宗里的墨玉', ends:['echo']});
     }""")
     page.reload()
     assert js("state.cards[0].title==='紫杉木圣火' && state.cards[1].title==='守湖者的黑曜石圣遗物'")
     assert js("state.cards[2].title==='守湖旧册' && state.cards[3].title==='重影 · 废弃的守湖礼拜堂'")
     assert js("state.cards[2].y===229 && state.links['c0:c1']==='保留批注' && state.note==='旧卷宗里的墨玉'")
-    assert js("state.ends.includes('echo') && ready(2) && linked()[1]===2")
+    assert js("state.ends.includes('echo') && ready(2) && linked()[0]===2 && linked()[1]===-1")
+    assert js("state.version===3 && storage.read(previous).version===2 && storage.read(key).version===3")
     assert page.inner_text('#letter mark') == '黑曜石'
     migrated = js('state')
     page.reload()

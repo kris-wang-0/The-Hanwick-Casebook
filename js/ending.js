@@ -26,6 +26,32 @@ const reels = [
   ['lake', 'water', 'bell', 40, 35],
   ['deep', 'night', 'whisper', 50, 54],
 ];
+// 结案时写下这一次的经过。读档、重开和回看都不再按桌上的新线索重算。
+function epilogue(id, cause) {
+  const [, body, openings] = endings[id];
+  const [opening, closing] = body.split('\n\n');
+  const paragraphs = [openings?.[cause] || opening];
+  if (id === 'debt' && cause !== 'blood') {
+    const { missing, pending } = ritualKit();
+    let marks = '';
+    if (missing.length) marks += '盒底的清单上还缺' + missing.join('、') + '。';
+    if (pending.length) marks += pending.join('、') + '的刻痕没有合拢。相应的证物还没连线核对。';
+    if (marks) paragraphs.push(marks);
+  }
+  if (state.rescued && state.route === 'help')
+    paragraphs.push('从柴房逃出去的十二个人，后来都给史考特家寄了平安信。');
+  if (id === 'law' || id === 'still') {
+    const record = [];
+    if (hasWitness('maid')) record.push('女仆认出十七日晚的七号杯。');
+    if (hasWitness('followup')) record.push('她补述，玛丽夫人跟着里昂出了侧门。');
+    if (hasWitness('register')) record.push('名册首行压着“L. G.”。');
+    if (hasWitness('motive')) record.push('伊芙琳记得改过的祷词，“佑我汉森”。');
+    if (record.length) paragraphs.push('里昂案附记　' + record.join(''));
+    if (id === 'still' && ready(3))
+      paragraphs.push('我把两封私信交还伊芙琳。她把里昂的回信折得很小，收进了手套。');
+  }
+  return [...paragraphs, closing].join('\n\n');
+}
 function gallery() {
   let count = state.ends.length,
     items = roll
@@ -55,7 +81,7 @@ function gallery() {
       items +
       '</div><div class="dock"><p>已解锁 ' +
       count +
-      ' / 12　·　选择已开启的画幅，重温案卷。</p><button id="returnGame" class="primary">继续游戏</button></div>',
+      ' / 12　·　每幅保留最近一次的结局旁白。</p><button id="returnGame" class="primary">继续游戏</button></div>',
   );
   bindHead();
   rememberLayer('GALLERY');
@@ -72,7 +98,8 @@ function finale(id = state.ending, replay = false) {
     save();
   }
   let index = roll.indexOf(id),
-    [title, body] = endings[id],
+    [title, original] = endings[id],
+    body = (replay ? state.variants[id] : state.variant) || original,
     [type, bed, effect, x, y] = reels[index];
   let token = openStage(
     'endScene',
@@ -89,7 +116,7 @@ function finale(id = state.ending, replay = false) {
       '</h2><div class="narration">' +
       body
         .split('\n\n')
-        .map((p, i) => '<p ' + (!i ? 'id="corrupt"' : '') + '>' + p + '</p>')
+        .map((p, i) => '<p ' + (!i ? 'id="corrupt"' : '') + '>' + esc(p) + '</p>')
         .join('') +
       '</div><div id="endActions"></div></div></div><button class="outline" id="skip">跳过演出</button>',
   );

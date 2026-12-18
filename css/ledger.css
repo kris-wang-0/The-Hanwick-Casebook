@@ -1,0 +1,73 @@
+.case-actions {
+  display: grid;
+  grid-template-columns: 1fr 1.17fr;
+  gap: 6px;
+  margin: 6px 5% clamp(16px, 2.6vh, 32px);
+}
+.case-actions button, .case-actions #notes {
+  font-size: 15px;
+  margin: 0;
+  letter-spacing: .03em;
+  white-space: nowrap;
+  padding-inline: 2px;
+  gap: 5px;
+}
+.case-actions #ledger { color: #cfdbce; border-color: #91a8a36b; }
+@media (max-width: 1299px) and (min-width: 981px), (max-width: 340px) {
+  .case-actions .i { display: none; }
+}
+.ledger-dialog { width: min(720px, 96vw); }
+.ledger-dialog .box { padding: 22px clamp(17px, 3vw, 42px); }
+.ledger-dialog h2 { margin: 4px 0 12px; }
+.ledger-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #141d20;
+}
+.ledger-tabs button {
+  border-bottom: 1px solid var(--line);
+  color: #bdc3bf;
+  min-height: 43px;
+}
+.ledger-tabs [aria-pressed="true"] {
+  color: #f5d693;
+  background: linear-gradient(0deg, #c4a46522, transparent);
+  border-color: #e3b669;
+}
+.ledger-summary { margin: 11px 0; font-size: 15px; color: #c0c5be; }
+.ledger-summary div { color: #f0d092; }
+.ledger-pages {
+  padding: 5px clamp(12px,2vw,21px);
+  border: 1px solid #d3b67d;
+  background: repeating-linear-gradient(#8a674307, #8a674307 1px, transparent 1px, transparent 4px),
+    radial-gradient(ellipse at 45% 50%, #eee3c8, #ddcaa9);
+  box-shadow: inset 0 0 25px #543c2554;
+  color: #302c22;
+}
+.ledger-pages .record {
+  display: grid;
+  width: 100%;
+  gap: 14px;
+  padding: 12px 0;
+  font-size: 15px;
+  text-align: left;
+  letter-spacing: .02em;
+  color: #31291f;
+  grid-template-columns: 3.4em 1fr 1.1em;
+  align-items: start;
+  line-height: 1.65;
+}
+.ledger-pages .record + .record { border-top: 1px solid #70533355; }
+.ledger-pages .record:focus-visible { outline: 2px solid #733626; outline-offset:-2px; }
+.ledger-pages .record:hover { color: #20160d; background: #f9f5e948; }
+.record time { color: #772f21; font: 16px/1.4 Georgia,serif; border-bottom: 1px solid #78301c61; }
+.record small { color: #475659; font: 14px/1.5 var(--font); letter-spacing: .06em; }
+.record b { display: block; font-size: 17px; }
+.record .i { width: 15px; align-self: center; color: #6b452a; }
+@media (max-width: 500px) {
+  .ledger-pages .record { grid-template-columns: 2.7em 1fr; gap: 9px; }
+  .record .i { display: none; }
+}

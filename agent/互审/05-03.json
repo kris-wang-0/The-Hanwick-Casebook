@@ -1,0 +1,17 @@
+{
+  "reviewer": "05-分支与结局校验",
+  "reviewed": "03-案件逻辑闭环",
+  "checks": [
+    "A-03、C-03 是否改变结局可达性？对照 data/story.js 的 endings、js/ending.js 的 roll 和 js/story.js、js/mind.js 的结案调用，12 个编号均有入口。js/map.js 的 mainEvidenceLeft 仅计本轮主证，四条新增记录均可跳过。",
+    "报案是否强制深查？js/story.js 的 accuseMary 合并本轮已交与在手的青石符纹、幽莲检单。两件齐全即可制止献祭，缺任一件仍进《证词不足》。没有女仆补述也能获救，补述只到侧门为止，《第七号卷宗》仍留空持刀人。",
+    "名册是否改变撤离成败？js/investigate.js 的 witnessActions 在第 12 封起开放名册。只读名册不触发承诺，出示给亚瑟才置 promise。js/story.js 的 evacuate 还允许只查门缝的人自提门闩。没有两项准备仍可走登船线或触发《末钟》。",
+    "新增配对是否挤占仪式？js/board.js 的 ready 与 js/story.js 的 ritualKit 仍只用前三组主证。第 15 封、启程警告和开棺后的退桌选项一致，动火前可用已取物证补线。四条记录只给《秋尽风平》和《第七号卷宗》追加相应附记。",
+    "旧记录能否跨轮代替取证？js/story.js 的 timeout 在火柴超时后清空 seen、visited、submitted、promise 和 rescued。js/ledger.js 的 hasWitness 查本轮标记。旧卡仍在，须重新取得证言才可出示名册或追加附记。",
+    "临界日期已复核。js/mind.js 的 settle 在赴约、错认时以 moon 标记见闻满百，js/story.js 的 end 记十月三十日。启程前调查满百仍按当前信件日期封卷。以上为源码静态核查，操作路径见 agent/方案/05-结局对照.md。"
+  ],
+  "result": "通过",
+  "conditions": [
+    "AC-06 回归时按先湖岸与先医馆两种顺序分别取两件主证，在不问女仆、只读证言、再补追问三种情况下指认玛丽。都应进入《第七号卷宗》，附记只载本轮查到的细节，持刀人始终留空。",
+    "AC-03 回归时用同一存档只读名册、读后出示、仅查门缝，先不追问祷词。引众人走柴房应依次失败、成功、成功。追加祷词不改变任一结果。"
+  ]
+}

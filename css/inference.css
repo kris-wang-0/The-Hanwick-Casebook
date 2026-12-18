@@ -1,0 +1,40 @@
+#excerptGuide {
+  display: flex;
+  align-items: center;
+  gap: 1.25em;
+  flex: none;
+  align-self: flex-start;
+  margin-top: 0.8em;
+  color: #682d1c;
+  border-top: 1px solid #8c512c6e;
+}
+#excerptGuide button {
+  min-height: 44px;
+  font-size: 15px;
+  letter-spacing: 0.05em;
+}
+#excerptGuide button:hover:enabled,
+#excerptGuide button:focus-visible {
+  color: #5b1a0d;
+  outline-color: #6c2d18;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#excerptGuide #tryPair {
+  font-weight: bold;
+}
+.box .quote {
+  border-left: 2px solid var(--line);
+  padding-left: 1em;
+  overflow-wrap: anywhere;
+}
+.card-note summary {
+  color: #e2bd7b;
+  cursor: pointer;
+  padding: 6px 0;
+}
+#notesLedger,
+.box .editLink {
+  width: 100%;
+  overflow-wrap: anywhere;
+}

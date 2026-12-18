@@ -1,0 +1,31 @@
+[
+  {
+    "task_id": "A-01",
+    "owner": "01-物证与叙事一致性",
+    "priority": "A",
+    "report_ref": {
+      "page": "02-03",
+      "section": "玫瑰丛\"花中私笺\"点信读出手套，并提前确认三年私恋",
+      "quote": null
+    },
+    "target_files": [
+      "data/story.js",
+      "data/places.js"
+    ],
+    "problem": "玫瑰丛\"花中私笺\"点信读出手套，并提前确认三年私恋",
+    "in_scope": [
+      "玫瑰丛\"花中私笺\"点信读出手套，并提前确认三年私恋"
+    ],
+    "out_of_scope": [
+      "其他角色管辖的判定与文本"
+    ],
+    "constraints": [
+      "不新增场景或角色",
+      "保留立绘与 3cac09b 回滚点",
+      "不提前泄露未获证据"
+    ],
+    "depends_on": [],
+    "acceptance": "卡片名/文本/画面/持有人一致；未读第 12 封前不出现\"三年\"",
+    "deliverable": "实现、可替换文本、复测条件与交叉校验意见"
+  }
+]

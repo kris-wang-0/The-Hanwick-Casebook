@@ -1,0 +1,31 @@
+[
+  {
+    "task_id": "A-03",
+    "owner": "03-案件逻辑闭环",
+    "priority": "A",
+    "report_ref": {
+      "page": "04",
+      "section": "两场酒局证言混在一起，无法解释里昂为何是第一个",
+      "quote": null
+    },
+    "target_files": [
+      "data/story.js",
+      "data/places.js"
+    ],
+    "problem": "两场酒局证言混在一起，无法解释里昂为何是第一个",
+    "in_scope": [
+      "两场酒局证言混在一起，无法解释里昂为何是第一个"
+    ],
+    "out_of_scope": [
+      "其他角色管辖的判定与文本"
+    ],
+    "constraints": [
+      "不新增场景或角色",
+      "保留立绘与 3cac09b 回滚点",
+      "不提前泄露未获证据"
+    ],
+    "depends_on": [],
+    "acceptance": "10/4 与 10/17 分列，四个动作（放花/添酒/送杯/下药）各自挂证",
+    "deliverable": "实现、可替换文本、复测条件与交叉校验意见"
+  }
+]

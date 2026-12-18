@@ -1,0 +1,100 @@
+[
+  {
+    "task_id": "A-04",
+    "owner": "05-分支与结局校验",
+    "priority": "A",
+    "report_ref": {
+      "page": "07",
+      "section": "月圆夜警告\"不能再补推断\"与开棺后仍可回书桌冲突",
+      "quote": null
+    },
+    "target_files": [
+      "js/story.js",
+      "data/story.js#endings",
+      "js/ending.js"
+    ],
+    "problem": "月圆夜警告\"不能再补推断\"与开棺后仍可回书桌冲突",
+    "in_scope": [
+      "月圆夜警告\"不能再补推断\"与开棺后仍可回书桌冲突"
+    ],
+    "out_of_scope": [
+      "其他角色管辖的判定与文本"
+    ],
+    "constraints": [
+      "不新增场景或角色",
+      "保留立绘与 3cac09b 回滚点",
+      "不提前泄露未获证据"
+    ],
+    "depends_on": [
+      "A-03"
+    ],
+    "acceptance": "警告文本与实际权限严格一致",
+    "deliverable": "实现、可替换文本、复测条件与交叉校验意见"
+  },
+  {
+    "task_id": "A-05",
+    "owner": "05-分支与结局校验",
+    "priority": "A",
+    "report_ref": {
+      "page": "07",
+      "section": "救人成败取决于拿不拿木束，查门缝无效",
+      "quote": null
+    },
+    "target_files": [
+      "js/story.js",
+      "data/story.js#endings",
+      "js/ending.js"
+    ],
+    "problem": "救人成败取决于拿不拿木束，查门缝无效",
+    "in_scope": [
+      "救人成败取决于拿不拿木束，查门缝无效"
+    ],
+    "out_of_scope": [
+      "其他角色管辖的判定与文本"
+    ],
+    "constraints": [
+      "不新增场景或角色",
+      "保留立绘与 3cac09b 回滚点",
+      "不提前泄露未获证据"
+    ],
+    "depends_on": [
+      "A-03",
+      "B-02"
+    ],
+    "acceptance": "两条路径各能救人；都缺时选前提示\"还没探过门后的路\"",
+    "deliverable": "实现、可替换文本、复测条件与交叉校验意见"
+  },
+  {
+    "task_id": "B-04",
+    "owner": "05-分支与结局校验",
+    "priority": "B",
+    "report_ref": {
+      "page": "08",
+      "section": "结局文本与动作错配、缺物仍照摆",
+      "quote": null
+    },
+    "target_files": [
+      "js/story.js",
+      "data/story.js#endings",
+      "js/ending.js"
+    ],
+    "problem": "结局文本与动作错配、缺物仍照摆",
+    "in_scope": [
+      "结局文本与动作错配、缺物仍照摆"
+    ],
+    "out_of_scope": [
+      "其他角色管辖的判定与文本"
+    ],
+    "constraints": [
+      "不新增场景或角色",
+      "保留立绘与 3cac09b 回滚点",
+      "不提前泄露未获证据"
+    ],
+    "depends_on": [
+      "A-04",
+      "A-05"
+    ],
+    "acceptance": "12 结局逐条动作—文本—画面一致",
+    "deliverable": "实现、可替换文本、复测条件与交叉校验意见"
+  }
+]

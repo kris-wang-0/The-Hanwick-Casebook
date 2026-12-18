@@ -1,0 +1,47 @@
+/* 未开放地点只放大地图的一角。外围仍沿用城镇全图的虚焦背景。 */
+.exterior .mapart {
+  background-repeat: no-repeat;
+  transition: background-position 0.4s, background-size 0.4s;
+}
+.exterior #frame {
+  outline: 1px solid #ac986973;
+}
+.mapProgress p {
+  margin-top: 2px;
+  line-height: 1.45;
+}
+.pin.newSite::after {
+  content: '';
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  top: -4px;
+  right: -3px;
+  transform: rotate(45deg);
+  background: #ffdf9b;
+  box-shadow: 0 0 9px #ffba52;
+}
+.pinGuide,
+.field:has(.reveal) #sentence:has(.pinGuide) p:not(.pinGuide) {
+  display: none;
+}
+.field:has(.reveal) #sentence .pinGuide {
+  display: block;
+  color: #ffe1a2;
+}
+.field:has(.pinGuide) .hot:is([data-pin="1"], [data-pin="2"])::before {
+  border-radius: 50%;
+}
+.field:has(.pinGuide) .hot[data-pin="3"]::before {
+  content: '△';
+  color: #ffc4a7;
+  font-size: 17px;
+  line-height: 1;
+  width: auto;
+  height: auto;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  text-shadow: 0 1px 3px #250701, 0 0 7px #ffa16c;
+  transform: none;
+}

@@ -96,7 +96,7 @@ function hud() {
   $('sub').textContent = ['The Letters', 'The Inquiry', 'The Full Moon'][a];
   $('sites').innerHTML = icon('map') + (a === 1 && !s.ending ? '调查地点' : '汉威克地图');
   $('sites').disabled = false;
-  let left = Math.max(0, s.at - 8 - s.visited.length);
+  let left = mainEvidenceLeft();
   $('next').innerHTML =
     (s.ending
       ? '查看结局'
@@ -134,7 +134,7 @@ function directory() {
         '><span>' +
         pad(i + 1) +
         '</span>' +
-        l[1] +
+        (i > state.at ? '尚未收到' : l[1]) +
         icon(i > state.at ? 'lock' : i === state.page ? 'pen' : 'open') +
         '</button>',
     )
@@ -197,6 +197,7 @@ function renderText() {
     '<time>' +
     dates(l[0]) +
     '</time>';
+  renderInferenceGuide();
   overflow();
 }
 function showPage(i, fade = true) {

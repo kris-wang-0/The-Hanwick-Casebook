@@ -9,9 +9,12 @@
       content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; media-src 'none'"
     />
     <link rel="icon" href="data:," />
-    <title>汉威克事件簿：冷月湖迷雾 · The Hanwick Casebook</title>
+    <title>汉威克事件簿：冷月湖迷雾 · The Hanwick Casebook III</title>
     <link rel="stylesheet" href="css/desk.css" />
     <link rel="stylesheet" href="css/game.css" />
+    <link rel="stylesheet" href="css/inference.css" />
+    <link rel="stylesheet" href="css/flow.css" />
+    <link rel="stylesheet" href="css/ledger.css" />
   </head>
   <body>
     <canvas id="scene" aria-hidden="true"></canvas><canvas id="mist" aria-hidden="true"></canvas>
@@ -83,7 +86,10 @@
         <section id="clues" class="panel">
           <h2><i data-i="pin"></i>线索板<span id="total" class="count"></span></h2>
           <div id="board" tabindex="0" aria-label="线索卡片"></div>
-          <button class="outline" id="notes"><i data-i="book"></i>推断手记</button>
+          <div class="case-actions">
+            <button class="outline" id="ledger"><i data-i="book"></i>查案笔录</button>
+            <button class="outline" id="notes"><i data-i="pen"></i>推断手记</button>
+          </div>
         </section>
       </main>
       <footer class="width grid">
@@ -119,6 +125,7 @@
     <script src="js/investigate.js"></script>
     <script src="js/mind.js"></script>
     <script src="js/ending.js"></script>
+    <script src="js/ledger.js"></script>
     <script src="js/start.js"></script>
   </body>
 </html>

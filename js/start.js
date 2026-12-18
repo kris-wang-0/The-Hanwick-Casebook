@@ -1,4 +1,5 @@
 'use strict';
+state = migrate(storage.read(key) || storage.read(previous) || storage.read(legacy));
 function restore() {
   const layer = state.layer;
   shut();
@@ -26,6 +27,7 @@ function restore() {
   } else if (kind === 'FAMILY') familyItem(j);
   else if (kind === 'INVESTIGATION') investigate(i, j, false, true);
   else if (kind === 'EVIDENCE_BOARD') notes();
+  else if (kind === 'LEDGER') caseLedger(layer.fromNotes ? notes : null, layer.index);
   else if (kind === 'GALLERY') {
     if (id) finale(id, true);
     else gallery();
@@ -43,6 +45,7 @@ window.addEventListener('resize', () => {
 });
 document.body.style.setProperty('--entity', 'url("' + asset('portraits/23') + '")');
 restore();
+setInterval(tick, 150);
 paint();
 setTimeout(() => requestAnimationFrame(mist), 260);
 if (!stored) toast('此浏览器无法保留存档');

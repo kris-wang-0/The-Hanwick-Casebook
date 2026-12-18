@@ -1,0 +1,95 @@
+[
+  {
+    "task_id": "A-02",
+    "owner": "02-推理公平性设计",
+    "priority": "A",
+    "report_ref": {
+      "page": "03",
+      "section": "推理板 A 组误判\"确认\"、B 组正确方向回\"未能相合\"",
+      "quote": null
+    },
+    "target_files": [
+      "js/board.js",
+      "data/story.js#pairs"
+    ],
+    "problem": "推理板 A 组误判\"确认\"、B 组正确方向回\"未能相合\"",
+    "in_scope": [
+      "推理板 A 组误判\"确认\"、B 组正确方向回\"未能相合\""
+    ],
+    "out_of_scope": [
+      "其他角色管辖的判定与文本"
+    ],
+    "constraints": [
+      "不新增场景或角色",
+      "保留立绘与 3cac09b 回滚点",
+      "不提前泄露未获证据"
+    ],
+    "depends_on": [
+      "A-01"
+    ],
+    "acceptance": "A 组只确认事实不确认结论；B 组返回缺佐证并点名缺什么",
+    "deliverable": "实现、可替换文本、复测条件与交叉校验意见"
+  },
+  {
+    "task_id": "C-01",
+    "owner": "02-推理公平性设计",
+    "priority": "C",
+    "report_ref": {
+      "page": "03",
+      "section": "车票、观察卡给出可用配对类别（计划出走 / 存疑 / 行为）",
+      "quote": null
+    },
+    "target_files": [
+      "js/board.js",
+      "data/story.js#pairs"
+    ],
+    "problem": "车票、观察卡给出可用配对类别（计划出走 / 存疑 / 行为）",
+    "in_scope": [
+      "车票、观察卡给出可用配对类别（计划出走 / 存疑 / 行为）"
+    ],
+    "out_of_scope": [
+      "其他角色管辖的判定与文本"
+    ],
+    "constraints": [
+      "不新增场景或角色",
+      "保留立绘与 3cac09b 回滚点",
+      "不提前泄露未获证据"
+    ],
+    "depends_on": [
+      "A-02"
+    ],
+    "acceptance": "车票、观察卡给出可用配对类别（计划出走 / 存疑 / 行为），让额外调查有回报，按角色用例复测",
+    "deliverable": "实现、可替换文本、复测条件与交叉校验意见"
+  },
+  {
+    "task_id": "C-04",
+    "owner": "02-推理公平性设计",
+    "priority": "C",
+    "report_ref": {
+      "page": "03",
+      "section": "关键线索多种查法；合法非必需组合给\"可记入案卷\"的正向反馈",
+      "quote": null
+    },
+    "target_files": [
+      "js/board.js",
+      "data/story.js#pairs"
+    ],
+    "problem": "关键线索多种查法；合法非必需组合给\"可记入案卷\"的正向反馈",
+    "in_scope": [
+      "关键线索多种查法；合法非必需组合给\"可记入案卷\"的正向反馈"
+    ],
+    "out_of_scope": [
+      "其他角色管辖的判定与文本"
+    ],
+    "constraints": [
+      "不新增场景或角色",
+      "保留立绘与 3cac09b 回滚点",
+      "不提前泄露未获证据"
+    ],
+    "depends_on": [
+      "A-02"
+    ],
+    "acceptance": "关键线索多种查法；合法非必需组合给\"可记入案卷\"的正向反馈，降低单路径卡死，按角色用例复测",
+    "deliverable": "实现、可替换文本、复测条件与交叉校验意见"
+  }
+]

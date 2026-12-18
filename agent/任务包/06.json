@@ -1,0 +1,123 @@
+[
+  {
+    "task_id": "B-03",
+    "owner": "06-数值与系统平衡",
+    "priority": "B",
+    "report_ref": {
+      "page": "09",
+      "section": "划火柴灯火反增；理智恢复抵消月圆代价",
+      "quote": null
+    },
+    "target_files": [
+      "js/mind.js"
+    ],
+    "problem": "划火柴灯火反增；理智恢复抵消月圆代价",
+    "in_scope": [
+      "划火柴灯火反增；理智恢复抵消月圆代价"
+    ],
+    "out_of_scope": [
+      "其他角色管辖的判定与文本"
+    ],
+    "constraints": [
+      "不新增场景或角色",
+      "保留立绘与 3cac09b 回滚点",
+      "不提前泄露未获证据"
+    ],
+    "depends_on": [
+      "B-01"
+    ],
+    "acceptance": "三路线复算无倒挂；火柴不产生净增",
+    "deliverable": "实现、可替换文本、复测条件与交叉校验意见"
+  },
+  {
+    "task_id": "C-02",
+    "owner": "06-数值与系统平衡",
+    "priority": "C",
+    "report_ref": {
+      "page": "09",
+      "section": "见闻 97 明示\"继续将到 100，触发不可逆结局\"",
+      "quote": null
+    },
+    "target_files": [
+      "js/mind.js"
+    ],
+    "problem": "见闻 97 明示\"继续将到 100，触发不可逆结局\"",
+    "in_scope": [
+      "见闻 97 明示\"继续将到 100，触发不可逆结局\""
+    ],
+    "out_of_scope": [
+      "其他角色管辖的判定与文本"
+    ],
+    "constraints": [
+      "不新增场景或角色",
+      "保留立绘与 3cac09b 回滚点",
+      "不提前泄露未获证据"
+    ],
+    "depends_on": [
+      "B-03"
+    ],
+    "acceptance": "见闻 97 明示\"继续将到 100，触发不可逆结局\"，不可逆后果透明，按角色用例复测",
+    "deliverable": "实现、可替换文本、复测条件与交叉校验意见"
+  },
+  {
+    "task_id": "C-03",
+    "owner": "06-数值与系统平衡",
+    "priority": "C",
+    "report_ref": {
+      "page": "09",
+      "section": "深查重影换来独立证言（背后的黑袍女人、可追问女仆）",
+      "quote": null
+    },
+    "target_files": [
+      "js/mind.js"
+    ],
+    "problem": "深查重影换来独立证言（背后的黑袍女人、可追问女仆）",
+    "in_scope": [
+      "深查重影换来独立证言（背后的黑袍女人、可追问女仆）"
+    ],
+    "out_of_scope": [
+      "其他角色管辖的判定与文本"
+    ],
+    "constraints": [
+      "不新增场景或角色",
+      "保留立绘与 3cac09b 回滚点",
+      "不提前泄露未获证据"
+    ],
+    "depends_on": [
+      "A-03",
+      "B-03"
+    ],
+    "acceptance": "深查重影换来独立证言（背后的黑袍女人、可追问女仆），冒险有回报，按角色用例复测",
+    "deliverable": "实现、可替换文本、复测条件与交叉校验意见"
+  },
+  {
+    "task_id": "C-07",
+    "owner": "06-数值与系统平衡",
+    "priority": "C",
+    "report_ref": {
+      "page": "09",
+      "section": "已查地点重访消耗减半或不重复收费",
+      "quote": null
+    },
+    "target_files": [
+      "js/mind.js"
+    ],
+    "problem": "已查地点重访消耗减半或不重复收费",
+    "in_scope": [
+      "已查地点重访消耗减半或不重复收费"
+    ],
+    "out_of_scope": [
+      "其他角色管辖的判定与文本"
+    ],
+    "constraints": [
+      "不新增场景或角色",
+      "保留立绘与 3cac09b 回滚点",
+      "不提前泄露未获证据"
+    ],
+    "depends_on": [
+      "B-03"
+    ],
+    "acceptance": "已查地点重访消耗减半或不重复收费，体验 + 重玩，按角色用例复测",
+    "deliverable": "实现、可替换文本、复测条件与交叉校验意见"
+  }
+]

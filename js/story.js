@@ -1,15 +1,17 @@
-function end(id) {
+function end(id, cause = '') {
   let s = state;
   s.ending = id;
+  s.variant = epilogue(id, cause);
+  s.variants[id] = s.variant;
   s.layer = null;
   s.phase = '';
   s.until = 0;
   s.endDate =
-    id === 'eyes'
+    id === 'eyes' && cause !== 'moon'
       ? letters[s.at][0]
       : ['still', 'echo'].includes(id)
         ? '11.12'
-        : ['ash', 'debt'].includes(id)
+        : id === 'debt' || (id === 'ash' && cause === 'contract')
           ? '11.05'
           : '10.30';
   if (!s.ends.includes(id)) s.ends.push(id);
@@ -34,7 +36,13 @@ function reset() {
       [
         '确认重新开始',
         () => {
-          state = { ...fresh(), ends: state.ends, reduce: state.reduce, calm: state.calm };
+          state = {
+            ...fresh(),
+            ends: state.ends,
+            variants: state.variants,
+            reduce: state.reduce,
+            calm: state.calm,
+          };
           clearStage();
           shut();
           save();
@@ -57,7 +65,10 @@ function go(i) {
   state.phase = '';
   state.until = 0;
   state.at = i;
+  updateFold(i);
   showPage(i);
+  if (i === 8) toast('维尔的旁注　再读一遍信头和末尾的称呼。');
+  if (i === 12) toast('禁地侧门、祭坛遗址和守湖礼拜堂现可查访。');
   fx('pigeon');
   if ([6, 8, 9, 17].includes(i) && !state.seen['letter' + i]) {
     state.seen['letter' + i] = true;
@@ -78,22 +89,46 @@ function go(i) {
     popup(
       '橡树林的来信',
       'Act II · 18 October',
-      '<p>伯母哄孩子睡下了。我把地图铺在信旁，沿着伯父的铅笔印，重走他查访的路。</p><p>沿地图点选地点，抵达后举灯寻找实物。每取一件新证物，便能推进来信。线索卡按案件发生日标注。</p><p class="minor">出发前留意灯耗。理智低于四十，灯油会烧得更快。见闻满百将封卷。</p>',
+      '<p>伯母哄孩子睡下了。我把地图铺在信旁，沿着伯父的铅笔印，重走他查访的路。</p><p>点选地图上的地名，取带 ◆ 的主证推进来信。可直接点选，也能举灯看标记或从调查清单查找。线索卡按案件发生日标注。</p><p class="minor">出发前留意灯耗。理智低于四十，灯油会烧得更快。见闻满百将封卷。</p>',
       [['展开第十封信', shut, 'primary']],
     );
 }
+// 主证按本幕实际取回的物件清点。上次迷失前留下的卡片不能替代实物。
+function ritualKit() {
+  const packed = [], missing = [], pending = [];
+  const marks = ['棺纹', '双印', '火纹'];
+  let hits = 0;
+  for (let i = 0; i < marks.length; i++) {
+    const objects = pairs[i].slice(0, 2);
+    for (const n of objects) {
+      (state.visited.includes(n) ? packed : missing).push(sites[n][5]);
+    }
+    if (ready(i)) hits++;
+    else if (objects.every((n) => state.visited.includes(n))) pending.push(marks[i]);
+  }
+  const summary =
+    '<p>木盒的刻痕　' + hits + ' / 3</p>' +
+    (packed.length ? '<p class="minor">已备　' + packed.join('、') + '</p>' : '') +
+    (missing.length ? '<p class="warn">缺物　' + missing.join('、') + '</p>' : '') +
+    (pending.length ? '<p>待连线核对　' + pending.join('、') + '</p>' : '');
+  return { hits, missing, pending, summary };
+}
+function escapeHint() {
+  if (state.promise) return '亚瑟答应在柴房撑门接应。';
+  if (state.seen['3-2']) return '你从柴房门缝看过那条近路，知道门闩在哪儿。';
+  return '还没探过门后的路，也没有人答应接应。';
+}
 function begin() {
-  let hits = [0, 1, 2].filter(ready).length;
+  const kit = ritualKit();
   popup(
     '月圆将至',
     '30 October · 1896',
-    '<p>庄园的钟就要响了。一旦离开，不能再查访或补写推断。</p><p>木盒上的刻痕已核实 ' +
-      hits +
-      ' / 3。' +
-      (hits < 3
-        ? '若想焚骨，请先取齐实物并核对三组连线。推断手记中留有提示。'
-        : '弗雷德已将木盒交到你手里。') +
-      '</p><p class="warn">祭坛与湖邪将使理智下降 37。钟响后有三十秒选择去路。</p>',
+    '<p>钟响后不能再取证。动火前仍可回书桌，用现有证物补全推断。</p>' +
+      kit.summary +
+      (kit.missing.length ? '<p>若要焚骨，请在启程前取齐实物。</p>' : '') +
+      '<p>柴房撤离　' + escapeHint() + '</p>' +
+      '<p class="warn">祭坛与湖邪将使理智下降 37。钟响后有三十秒选择去路。' +
+      riskWarning(0, 37) + '</p>',
     [
       ['留在信桌', shut],
       [
@@ -119,47 +154,69 @@ function carry(text) {
   state.detail = text;
   go(15);
 }
+function evacuate() {
+  const path = state.seen['3-2'];
+  if (!path && !state.promise) return end('bell', 'door');
+  state.rescued = true;
+  carry(
+    (path ? '我领着众人沿门缝后那条近路退到柴房。' : '我循着亚瑟的喊声找到了柴房。') +
+    (state.promise ? '亚瑟果然替我们撑着门。' : '我往上一提门闩，门就开了。') +
+    '十二个人都走了出去。我回头数了两遍。',
+  );
+}
+function accuseMary() {
+  for (const i of [4, 7]) {
+    if (state.visited.includes(i) && !state.submitted.includes(i)) state.submitted.push(i);
+  }
+  const stone = state.submitted.includes(4), test = state.submitted.includes(7);
+  if (!stone || !test) return end('lost', stone ? 'stone' : test ? 'test' : 'neither');
+  state.rescued = true;
+  end('law');
+}
 function detail() {
   let r = state.route;
+  const original = state.visited.includes(2);
+  const evidence = [4, 7].map((i) =>
+    sites[i][5] + (state.submitted.includes(i) ? '已交' : state.visited.includes(i) ? '在手' : '缺失'),
+  );
   let routes = {
     burn: [
       '焚骨殖',
-      '石匣里，一本是守秘人的手稿，一本是血契原件。弗雷德说，真正动火须等十一月五日正午。',
+      '守秘人的手稿摊在石阶上。弗雷德说，动火须等十一月五日正午。' +
+        (original ? '血契原件就在你身上。' : '你只有石匣抄件，不能拿它代替血契原件。'),
       [
-        ['护住原契，等候正午', () => carry('我护住原契，从石阶下退了回来。手里握着的木盒，响了三下。')],
-        ['先烧掉守秘人的手稿', () => end('ash')],
+        [
+          original ? '护住原契，等候正午' : '护住抄件，等候正午',
+          () => carry(original
+            ? '我护住血契原件，从石阶上退了回来。'
+            : '我护住怀里的抄件，退下石阶。血契原件还留在石匣里。'),
+        ],
+        ['先烧掉守秘人的手稿', () => end('ash', 'manuscript')],
       ],
     ],
     help: [
       '救人',
-      '亚瑟站在水里，解开了第一道绳结。他把一头递给你。远处驶来一只小船。',
+      '亚瑟站在水里，解开了第一道绳结。远处驶来一只小船。</p><p>柴房撤离　' + escapeHint(),
       [
         ['托付亚瑟，护送众人登船', () => end('boat')],
-        [
-          '引众人走柴房，与守秘人会合',
-          () =>
-            state.visited.includes(3)
-              ? carry('亚瑟为我们撑开柴房的门。十二个人都走了出去。他将钥匙留给我。')
-              : end('bell'),
-        ],
+        ['引众人走柴房，与守秘人会合', evacuate],
       ],
     ],
     flee: [
       '逃镇',
-      '驿车刚好能容一个人。灰灰在车顶等着。你的怀里揣着石匣中的抄件。',
+      '驿车刚好能容一个人。灰灰在车顶等着。弗雷德给你的石匣抄件还在怀里。',
       [
-        ['把抄件系在灰灰脚上', () => end('home')],
+        ['把抄件系在灰灰脚上，乘驿车离镇', () => end('home')],
         ['丢下所有行李，徒步越过镇界', () => end('road')],
       ],
     ],
     police: [
       '报案',
-      '警长问：“你要指认谁？”他要一份来自医馆的检单，还要湖边的物证。笔录一旦签署便不能撤回。',
+      '霍夫曼问：“你要指认谁？”笔录一旦签署便不能撤回。' +
+        '</p><p>' + evidence.join('，') + '。两件齐备，警长就能先去制止献祭。' +
+        '</p><p class="warn">指认弗雷德将使理智下降 15。' + riskWarning(0, 15),
       [
-        [
-          '指认玛丽夫人，呈递物证',
-          () => end(state.visited.includes(4) && state.visited.includes(7) ? 'law' : 'lost'),
-        ],
+        ['指认玛丽夫人，呈递现有物证', accuseMary],
         [
           '指认德鲁伊守秘人弗雷德',
           () => {
@@ -173,7 +230,7 @@ function detail() {
   popup(
     title,
     '30 October · The broken rite',
-    '<p>劳伦率人闯入，祭祀就此中断。</p><p>' + body + '</p>',
+    '<p>劳伦率人闯上祭坛。钟声盖住了祷词。</p><p>' + body + '</p>',
     actions,
     true,
   );
@@ -196,7 +253,7 @@ function phase() {
             ? '灯芯熄了。玻璃里有一双没有眼白的眼睛。'
             : '石板下伸出一只青灰色的手。它从水里站了起来。') +
           '</p><p>' +
-          (night ? '盒底只剩一根火柴。' : '第十二声钟响之前，约翰只能选一条路。') +
+          (night ? '盒底只剩一根火柴。八秒内划亮它，点燃备用油（灯火 ' + state.matchOil + '）。' : '第十二声钟响之前，约翰只能选一条路。') +
           '</p><time id="clock"></time>',
         night
           ? [
@@ -204,7 +261,7 @@ function phase() {
                 '划亮火柴',
                 () => {
                   if (Date.now() >= state.until) return timeout();
-                  state.oil = 46;
+                  relight();
                   state.phase = '';
                   state.until = 0;
                   save();
@@ -255,9 +312,8 @@ function tick() {
   if (left <= 0) return timeout();
   if ($('clock')) $('clock').textContent = '00 : ' + pad(Math.ceil(left / 1000));
 }
-setInterval(tick, 150);
 function timeout() {
-  if (state.phase === 'choice') return end('bell');
+  if (state.phase === 'choice') return end('bell', 'timeout');
   if (state.phase !== 'night') return;
   Object.assign(state, {
     at: 9,
@@ -276,28 +332,41 @@ function timeout() {
     screen: 'DESK',
     seen: {},
     trips: [],
+    talk: {},
+    submitted: [],
+    promise: false,
+    rescued: false,
+    variant: '',
+    matchOil: 0,
+    route: '',
+    detail: '',
     san: 100,
     breaks: 0,
   });
   clearStage();
+  updateFold(9);
   showPage(9);
   phase();
 }
 function burn() {
+  const kit = ritualKit();
+  const original = state.visited.includes(2);
   backdrop(13);
   popup(
     '石棺前的正午',
     '05 November · 1896',
-    '<p>弗雷德托起棺盖。两只小瓶、一页旧契、半截紫杉木摆在青石上。水开始沿石阶倒流。</p><p class="minor">木盒的刻痕　' +
-      [0, 1, 2].filter(ready).length +
-      ' / 3</p>',
+    (state.rescued ? '<p>从柴房撤出的十二人都已平安。</p>' : '') +
+      '<p>弗雷德在旁举灯。约翰独自移开棺盖。盖上红蜡封着一句告诫：“焚骨须佩黑曜石，照见残魂，留待净化。”</p>' +
+      kit.summary +
+      (kit.missing.length ? '<p>已无法再取证。缺物强行施仪，血契不会解除。</p>' : '') +
+      (kit.pending.length ? '<p>动火前仍可回书桌补齐连线。</p>' : ''),
     [
       [
-        '合两族直系之血，以紫杉木圣火共焚原契与骨殖',
-        () => ([0, 1, 2].every(ready) ? go(16) : end('debt')),
+        kit.hits === 3 ? '合两族直系之血，以紫杉木圣火共焚原契与骨殖' : '用现有物品尝试焚骨',
+        () => (kit.hits === 3 ? go(16) : end('debt')),
       ],
-      ['只焚血契，保留骨殖作证', () => end('ash')],
-      ['以守秘人的血代替两族的血', () => end('debt')],
+      ['只焚血契，保留骨殖作证' + (original ? '' : '（缺原契）'), () => end('ash', 'contract'), 'outline', !original],
+      ['以守秘人的血代替两族的血' + (original ? '' : '（缺原契）'), () => end('debt', 'blood'), 'outline', !original],
       ['返回书桌', desk],
     ],
     true,
@@ -309,10 +378,11 @@ function purify() {
   popup(
     '最后一滴水',
     '12 November · 1896',
-    '<p>我与伯父重回冷月湖。弗雷德手中托着守湖者的黑曜石圣遗物。日影将尽，伯父衣襟里的东西忽然安静了。</p>',
+    '<p>我与伯父重回冷月湖。弗雷德点起留下的那枝紫杉木。我从伯父衣袋里取出的黑曜石，在掌心里发烫。</p>' +
+      '<p>伯父喘不过气来。我把圣遗物往水面一探，他的呼吸竟慢慢平复了。</p>',
     [
       ['趁正午，以约翰的三滴血和紫杉木圣火唤醒圣遗物', () => end('still')],
-      ['将黑曜石圣遗物沉入湖底', () => end('echo')],
+      ['为让伯父喘口气，将黑曜石圣遗物沉入湖底', () => end('echo')],
       ['返回书桌', desk],
     ],
     true,
@@ -323,9 +393,22 @@ $('next').onclick = () => {
   let s = state;
   if (s.ending) return finale();
   if (s.page < s.at) return showPage(s.at);
-  if (act() === 1 && s.visited.length < s.at - 8) return locations();
+  if (act() === 1 && mainEvidenceLeft() > 0) return locations();
   if (s.at === 14) return begin();
   if (s.at === 15) return burn();
+  if (s.at === 16 && !s.seen.letter17) {
+    const warning = riskWarning(0, 2);
+    if (warning)
+      return popup(
+        '第十八封信',
+        '08 November · 1896',
+        '<p class="warn">读信将使理智下降 2。' + warning + '</p>',
+        [
+          ['留在信桌', shut],
+          ['继续读信', () => go(17), 'primary'],
+        ],
+      );
+  }
   if (s.at === 17) return purify();
   go(s.at + 1);
 };
