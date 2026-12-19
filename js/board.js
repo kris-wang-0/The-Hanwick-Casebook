@@ -73,6 +73,9 @@ document.addEventListener('pointerdown', (e) => {
   if (e.target !== $('pick')) $('pick').hidden = true;
 });
 function targetSite() {
+  const focused = priorityThread();
+  if (focused && threadReady(focused) && !held(forks[focused].site) && canVisit(forks[focused].site))
+    return forks[focused].site;
   const i = state.evidenceHint;
   const suggested = [10, 5, 9, 3, 4, 1, 2, 7, 3, 2, 0][i];
   if (suggested != null && canVisit(suggested) && !held(suggested)) return suggested;
@@ -81,29 +84,32 @@ function targetSite() {
 function promptLine() {
   const s = state,
     i = s.evidenceHint;
+  if (s.pendingCharge) return chargeNotice();
+  if (s.at === 14 && s.page === 14)
+    return choice(15) === 1
+      ? '约翰已在驿站。重写第十五封可返回庄园。'
+      : '赴约前，查一遍撤离安排、笔录和仍缺的物件。';
+  const focused = currentFocus();
+  if (focused) return forks[focused].name + '　·　' + forkHint(focused);
+  if (s.at === 0 && s.edits.length) return '那行新字还没干。翻到下一封，看看伯父记得哪一版。';
   if (s.page !== s.at || act() !== 1)
     return s.at === 15 && !held(2) && s.page === 15
       ? '原契未取。回看誓辞，核对封路前留下的证物。'
       : questions[s.page];
-  if (s.at === 14 && choice(15) === 1) return '约翰已在驿站。重写第十五封可返回庄园。';
   if (held(7) && confirmed(0) && confirmed(3) && held('autopsy') && !s.charge && held('register'))
     return '能让治安官追查集会吗？找霍夫曼核对指控范围。';
   if (s.seen.askRoster && !held('motive')) return '首行刮掉了谁？去质询伊芙琳，出示集会名册。';
-  if (held(7) && !held('maid')) return siteQuestions[7];
-  if (held('register') && held('motive') && !confirmed(3))
-    return '谁想改掉旧誓？去动机笔录核对名册和誓词。';
-  if (held('autopsy') && !confirmed(4) && s.at >= 10)
-    return '持刀一栏该写什么？去笔录核对验尸书与刀的来历。';
+  if (held(7) && !held('maid') && !held('v5-cup')) return siteQuestions[7];
+  if (held('register') && held('motive') && !confirmed(3)) return '谁想改掉旧誓？去动机笔录核对名册和誓词。';
+  if (held('autopsy') && !confirmed(4) && s.at >= 10) return '持刀一栏该写什么？去笔录核对验尸书与刀的来历。';
   if (held('autopsy') && confirmed(4) && !held('register') && s.at >= 11)
     return '首行被谁抹去？在质询室向伊芙琳借阅集会名册。';
-  if (held('maid') && !held('autopsy')) return '杯中残留能解释死因吗？请霍夫曼安排验尸。';
+  if ((held('maid') || held('v5-cup')) && !held('autopsy')) return '杯中残留能解释死因吗？请霍夫曼安排验尸。';
   if (s.at === 14 && s.charge && s.submitted.length === 2)
     return '巡警已就位。启程前最后检查木盒，或亲自领人撤离。';
   if (i >= 0 && s.lastAt === s.at) {
     if (i === 4 && confirmed(1))
-      return held(10)
-        ? '查过里昂的房间了。去玫瑰丛核对花下的信。'
-        : '袖纹已核实。去里昂卧房查他的行程。';
+      return held(10) ? '查过里昂的房间了。去玫瑰丛核对花下的信。' : '袖纹已核实。去里昂卧房查他的行程。';
     if (i === 7 && confirmed(0)) return '递酒一栏已签。去柴房查撤离的路。';
     if (i === 4 && s.submitted.includes(4)) return '纹样能认出人吗？在笔录里核对黑布和拓纸。';
     if (i === 7 && held('maid')) return '谁递了酒？将窗外与屋内的证言填进笔录。';
@@ -113,31 +119,82 @@ function promptLine() {
   return questions[s.page];
 }
 function board() {
-  let s = state,
-    arr = available();
-  $('total').textContent = arr.length + ' 件';
+  const s = state,
+    arr = available(),
+    focus = priorityThread(),
+    active = forkIds.filter((id) => s.threads[id]);
+  $('total').textContent = active.length
+    ? active.filter((id) => threadStatus(id) === 'verified').length + ' / ' + active.length + ' 核实'
+    : 'Will Scott';
+  const intro = s.at === 0 && !s.edits.length;
+  const featured = focus || active.at(-1);
+  const invitation = intro
+    ? '伯母叫我念慢一点。她说，最后那一句，伯父从来没写过。'
+    : s.at < 4
+      ? s.edits.length
+        ? '我刚写下的字，已经在伯父的信里干透了。'
+        : '羽毛笔搁在桌上，笔尖朝着我。一点墨也没有。'
+      : s.at === 4
+        ? '回帖压在手套下面。伯父打算赴宴，还是留在书房？'
+        : '先听伯父说完。下一封里，他会再提到那场停电。';
+  const lead = featured
+    ? ''
+    : '<button id="prelude" class="plateLink">' +
+      threadPrint('bell') +
+      '<b>' +
+      (intro ? '墨还没有干' : s.at < 4 ? '纸背的字' : '四日的请柬') +
+      '</b><span>' +
+      invitation +
+      '</span><em>' +
+      (s.at < 5 ? '在信上落笔' : '读第七封') +
+      '　→</em></button>';
   $('board').innerHTML =
-    '<div class="watch"><button id="moon"><i style="--m:' +
-    s.moon +
-    '"></i>' +
-    lunar()[0] +
-    '　' +
-    (s.moon + 1) +
-    '/8</button><div>墨染 ' +
-    s.ink +
-    ' · 暴露 ' +
-    s.exposed +
-    '</div></div>' +
-    '<div class="tools"><button id="lexicon">词库 ' +
-    s.words.length +
-    '</button><button id="hearing">质询室</button><button id="post">鸽房 ' +
-    s.replies.length +
-    '</button><button id="files">证物簿</button></div>' +
-    (tainted() && !s.calm ? '<p class="stray">回去吧。你已经把卷宗交了。</p>' : '') +
-    (arr.length
+    (s.pendingCharge ? '<button id="receipt" class="row">' + chargeNotice() + '</button>' : '') +
+    (s.at >= 9
+      ? '<div class="tools"><button id="hearing">质询室</button><button id="files">证物簿 ' +
+        arr.length +
+        '</button></div>'
+      : '') +
+    lead +
+    active
+      .sort((a, b) => Number(b === featured) - Number(a === featured))
+      .map((id) => {
+        const f = forks[id];
+        return (
+          '<button class="plateLink ' +
+          (id === featured ? '' : 'spine') +
+          '" data-thread="' +
+          id +
+          '">' +
+          (id === featured ? threadPrint(id) : '') +
+          '<b>' +
+          f.no +
+          '　' +
+          f.name +
+          '<em>' +
+          threadStage(id) +
+          '</em></b>' +
+          (id === featured
+            ? '<span>' +
+              (s.ending
+                ? '翻阅私记'
+                : threadStatus(id) === 'noticed' && !twoCopies(id)
+                  ? f.question
+                  : forkHint(id)) +
+              '</span>'
+            : '') +
+          '</button>'
+        );
+      })
+      .join('') +
+    (s.unread?.length
+      ? '<button class="row" id="changed">新墨 · 重读第 ' + pad(s.unread[0] + 1) + ' 封</button>'
+      : '') +
+    ghostMemo() +
+    (s.at >= 9 && arr.length
       ? '<h3>最近归档</h3>' +
         arr
-          .slice(0, 9)
+          .slice(0, 3)
           .map(
             (c, i) =>
               '<button class="slip" data-card="' +
@@ -151,42 +208,91 @@ function board() {
               '</b></button>',
           )
           .join('')
-      : '<div class="invite">' +
-        icon('pen') +
-        '<b>给维尔</b><p>替伯母念信。<br>在页边落一笔，<br>看看伯父会怎么做。</p><small>点信中划线词可收词</small></div>');
-  if (s.unread?.length) {
-    $('board').insertAdjacentHTML(
-      'afterbegin',
-      '<button class="row" id="changed">墨迹未干 · 重看第 ' + (s.unread[0] + 1) + ' 封</button>',
-    );
-    $('changed').onclick = () => showPage(s.unread[0]);
-  }
-  $('moon').onclick = moonBook;
-  $('post').onclick = dovecote;
-  $('files').onclick = files;
-  $('hearing').onclick = bureau;
-  $('lexicon').onclick = lexicon;
+      : '');
+  $('board').scrollTop = 0;
+  $('wetMemo')?.addEventListener('click', traceMemo);
+  const link = $('letter').querySelector('.lookback');
+  if (link && s.threads[link.dataset.fork])
+    link.innerHTML = icon('book') + forks[link.dataset.fork].name + ' · ' + threadStage(link.dataset.fork);
+  $('prelude')?.addEventListener('click', () =>
+    s.ending ? finale() : s.at === 5 ? go(6) : s.at === 4 ? reviseFrom('bell') : annotate(),
+  );
+  $('changed')?.addEventListener('click', () => showPage(s.unread[0]));
+  $('receipt')?.addEventListener('click', () =>
+    chargeReady() && canPursue() ? question('sheriff') : caseLedger(confirmed(0) ? 3 : 0),
+  );
+  $('files')?.addEventListener('click', files);
+  $('hearing')?.addEventListener('click', bureau);
+  all('[data-thread]').forEach((b) => (b.onclick = () => openThread(b.dataset.thread)));
   all('[data-card]').forEach((b) => (b.onclick = () => readCard(arr[b.dataset.card].id)));
+  $('moon').innerHTML =
+    '<i style="--m:' +
+    s.moon +
+    '"></i>' +
+    lunar()[0] +
+    '　墨染 ' +
+    s.ink +
+    (s.replies.length ? '　信 ' + s.replies.length : '');
+  $('moon').onclick = moonBook;
+  $('moon').setAttribute('aria-label', $('moon').textContent + ' · 查看月历');
+}
+function toolkit() {
+  popup(
+    '读信工具',
+    'The writing desk',
+    '<p>按住一段字可以辨认笔迹。点信中虚线收词，划选可摘句。旧稿留在墨迹簿，不能拿去作证。</p>' +
+      '<p class="minor">墨染 ' +
+      state.ink +
+      '　暴露 ' +
+      state.exposed +
+      '　见闻 ' +
+      state.sight +
+      '</p>',
+    [
+      ['墨迹簿 · 辨字与旧稿', notes],
+      ['鸽房 · ' + state.post.length + ' 在途，' + state.replies.length + ' 回音', dovecote],
+      ['词库 · ' + state.words.length + ' 条', () => lexicon()],
+      ['证物簿', files],
+      ['湖上月历', moonBook],
+      ['玩法与数值', guide],
+    ],
+  );
+}
+$('notes').onclick = toolkit;
+function currentFocus() {
+  const s = state;
+  if (!canPursue() || (s.at === 14 && s.page === 14)) return;
+  const id = forkIds.find((k) => s.threads[k] && [forks[k].page, forks[k].read].includes(s.page));
+  if (id && (threadStatus(id) !== 'verified' || s.page !== s.at)) return id;
+  return s.page === s.at && [6, 7, 10, 11, 12, 13, 14].includes(s.at) ? priorityThread() : undefined;
 }
 $('sub').onclick = () =>
   state.ending
     ? finale()
-    : popup(
-        '维尔的疑问',
-        lunar()[0],
-        '<p class="quote">' + esc(promptLine()) + '</p><p>' + lunar()[3] + '</p>',
-        act() === 1
-          ? [
-              ['打开地图', () => locations(), 'primary'],
-              ['质询与交证', bureau],
-              ['核对笔录', () => caseLedger()],
-            ]
-          : [
-              ['合起', shut],
-              ['查笔迹', notes],
-              ['月历', moonBook],
-            ],
-      );
+    : state.pendingCharge
+      ? $('receipt').click()
+      : state.at === 14 && state.page === 14
+        ? begin()
+        : currentFocus()
+          ? openThread(currentFocus())
+          : state.at === 0 && !state.edits.length
+            ? annotate()
+            : popup(
+                '维尔的疑问',
+                lunar()[0],
+                '<p class="quote">' + esc(promptLine()) + '</p><p>' + lunar()[3] + '</p>',
+                act() === 1
+                  ? [
+                      ['打开地图', () => locations(), 'primary'],
+                      ['质询与交证', bureau],
+                      ['核对笔录', () => caseLedger()],
+                    ]
+                  : [
+                      ['合起', shut],
+                      ['查笔迹', notes],
+                      ['月历', moonBook],
+                    ],
+              );
 function files() {
   const arr = available();
   popup(
@@ -241,10 +347,7 @@ function readCard(id) {
 }
 function toastIn(t) {
   $('feedback')?.remove();
-  inside.insertAdjacentHTML(
-    'afterbegin',
-    '<p class="quote" role="status" id="feedback">' + esc(t) + '</p>',
-  );
+  inside.insertAdjacentHTML('afterbegin', '<p class="quote" role="status" id="feedback">' + esc(t) + '</p>');
   inside.scrollTop = 0;
 }
 function lexicon(picked = []) {
@@ -282,11 +385,7 @@ function lexicon(picked = []) {
       (b.onclick = () => {
         let w = words[b.dataset.w];
         lexicon(
-          picked.includes(w)
-            ? picked.filter((v) => v !== w)
-            : picked.length < 3
-              ? [...picked, w]
-              : picked,
+          picked.includes(w) ? picked.filter((v) => v !== w) : picked.length < 3 ? [...picked, w] : picked,
         );
       }),
   );

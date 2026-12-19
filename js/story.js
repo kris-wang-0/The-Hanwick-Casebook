@@ -90,7 +90,7 @@ function go(i) {
   if (i === 9)
     popup(
       '伯父的脚印',
-      '第二幕 · 查案',
+      '第二幕 · 活人的证词',
       '<p>维尔把地图铺在信旁。黑布上的三道弯线，他在第八封见过。</p><p>先去湖岸界石，举灯或打开调查清单。出示拓纸，听霍夫曼怎么说。来信无须收齐物证就能读，满月出发才封路。</p>',
       [
         ['去湖岸查纹样', () => locations(), 'primary'],
@@ -134,11 +134,22 @@ function begin() {
     '30 October · 满月',
     equipment().summary +
       '<p>撤离 · ' +
-      (s.promise
-        ? '亚瑟答应接应'
-        : s.seen['3-2']
-          ? '已经知道门闩的位置'
-          : '尚未探过柴房门缝，也无人接应') +
+      (haveRope()
+        ? '弗雷德已备红绳，可从外提闩'
+        : s.promise
+          ? '亚瑟答应接应'
+          : s.seen['3-2']
+            ? '已经知道门闩的位置'
+            : '尚未探过柴房门缝，也无人接应') +
+      '</p><p>私记 · ' +
+      forkIds.filter((k) => threadStatus(k) === 'verified').length +
+      ' / 3 已核实。' +
+      forkIds
+        .filter((k) => threadStatus(k) !== 'verified')
+        .map((k) => forks[k].name + '（' + threadStage(k) + '）')
+        .join('、') +
+      (watchReady() ? '汤姆已收到口令，可往石室。' : s.watchOrder ? '口令未回，休息后再看。' : '') +
+      (s.pendingCharge ? chargeNotice() : '') +
       '</p><p>治安官 · ' +
       (s.submitted.length === 2
         ? '巡警已就位，可同时赶往石室'
@@ -151,6 +162,9 @@ function begin() {
       '</p><p class="warn">启程后不能取证、质询或改动旧信，仍可用已有材料填笔录。理智 −12，三十秒内选方向。</p>',
     [
       ['留在桌边', shut],
+      ...(priorityThread()
+        ? [['回看私记 · ' + forks[priorityThread()].name, () => openThread(priorityThread())]]
+        : []),
       [
         '启程',
         () =>
@@ -212,40 +226,52 @@ function phase() {
     return;
   }
   const s = state;
-  function carry(rescued) {
+  function carry(rescued, via = '') {
     s.rescued = rescued;
+    s.byTom = via === 'tom';
+    s.byRope = via === 'rope';
     s.detail =
-      s.route === 'help'
-        ? s.promise
-          ? '亚瑟果然替我撑着门。'
-          : '我往上一提，门闩就开了。'
-        : rescued
-          ? '霍夫曼依约带巡警守住了柴房的出口。'
-          : '我离开人群，直奔石室。';
+      via === 'rope'
+        ? '红绳绷直，我推开石门。弗雷德站在木束旁，掌心勒出了一圈红印。'
+        : s.byTom
+          ? '我在石室里听见一声一声的呼名。没有人应。汤姆守住了约定。'
+          : s.route === 'help'
+            ? s.promise
+              ? '亚瑟果然替我撑着门。'
+              : '我往上一提，门闩就开了。'
+            : rescued
+              ? '霍夫曼依约带巡警守住了柴房的出口。'
+              : '我离开人群，直奔石室。';
     go(15);
   }
   const routes = {
     burn: [
       '石室的路',
       '弗雷德把手稿摊在石阶上。开棺要等十一月五日正午。' +
-        (s.submitted.length === 2 ? '巡警已在解绳。' : '湖边没有接应。'),
+        (watchReady() ? '汤姆已记住口令。' : s.submitted.length === 2 ? '巡警已在解绳。' : '湖边没有接应。'),
       [
-        [held(2) ? '护住原契，等到正午' : '先撤回去，等到正午', () => carry(s.submitted.length === 2)],
+        [
+          held(2) ? '护住原契，等到正午' : '先撤回去，等到正午',
+          () => (watchReady() ? carry(true, 'tom') : carry(s.submitted.length === 2)),
+        ],
         ['先烧掉守秘人的手稿', () => end('ash', 'manuscript')],
       ],
     ],
     help: [
       '撤离',
       '河边有人撑来一艘小船。柴房那边，' +
-        (s.promise
-          ? '亚瑟举着灯。'
-          : s.seen['3-2']
-            ? '我知道怎样开门。'
-            : '我还没看过门闩，也没人接应。'),
+        (haveRope()
+          ? '弗雷德试了试拉环，红绳在动。'
+          : s.promise
+            ? '亚瑟举着灯。'
+            : s.seen['3-2']
+              ? '我知道怎样开门。'
+              : '我还没看过门闩，也没人接应。'),
       [
-        ['让亚瑟护送十二人登船', () => end('boat')],
+        ...(haveRope() ? [['拉动红绳 · 与弗雷德接应', () => carry(true, 'rope'), 'primary']] : []),
+        [s.promise ? '让亚瑟护送十二人登船' : '带十二人登船', () => end('boat')],
         [
-          '经柴房撤离，再去石室',
+          haveRope() ? '不用红绳，自行从柴房撤离' : '经柴房撤离，再去石室',
           () => (s.promise || s.seen['3-2'] ? carry(true) : end('bell', 'door')),
         ],
       ],

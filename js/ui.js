@@ -25,13 +25,7 @@ function popup(head, caption, content, actions = [], fixed = false) {
     else if (state.layer) rememberLayer(null);
   };
   inside.innerHTML =
-    '<span class="en">' +
-    caption +
-    '</span><h2>' +
-    head +
-    '</h2>' +
-    content +
-    '<div class="options"></div>';
+    '<span class="en">' + caption + '</span><h2>' + head + '</h2>' + content + '<div class="options"></div>';
   for (let [label, fn, cls = 'outline', disabled = false] of actions) {
     let b = document.createElement('button');
     b.className = cls;
@@ -83,6 +77,7 @@ function meter(id, n) {
 function hud() {
   let a = act(),
     s = state;
+  document.body.classList.toggle('prologue', a === 0 && !s.ending);
   $('today').textContent = dates(
     s.ending ? s.endDate : ['choice', 'detail'].includes(s.phase) ? '10.30' : letters[s.at][0],
   );
@@ -92,7 +87,7 @@ function hud() {
   meter('sight', s.sight);
   conditions();
   $('shadow').className = tainted() && !s.calm ? 'on' : '';
-  $('act').innerHTML = ornament + ['第一幕 · 借笔', '第二幕 · 诘问', '第三幕 · 沉钟'][a] + ornament;
+  $('act').innerHTML = ornament + ['第一幕 · 两份昨日', '第二幕 · 活人的证词', '第三幕 · 沉钟'][a] + ornament;
   $('act').lastChild.style.transform = 'scaleX(-1)';
   $('sub').textContent = s.ending ? '卷宗封存 · 查阅双结算' : promptLine();
   $('sites').innerHTML = icon('map') + (a === 1 && !s.ending ? '提灯调查' : '汉威克地图');
@@ -107,7 +102,10 @@ function hud() {
             ? '开启石棺'
             : '阅读下一封') + icon('arrow');
   $('mark').disabled = !!s.ending || (s.at > 14 && s.page < 15);
-  $('mark').innerHTML = icon('pen') + (s.changes[s.page] != null ? '重写批注' : '落笔批注');
+  $('mark').innerHTML =
+    icon('pen') + (s.changes[s.page] != null ? '重写批注' : s.page === 0 ? '写给伯父' : '落笔批注');
+  $('ledger').hidden = s.at < 9;
+  $('total').textContent = '';
   board();
 }
 function directory() {
@@ -133,7 +131,14 @@ function directory() {
     )
     .join('');
   let rows = all('.entry');
-  rows.forEach((b, i) => (b.onclick = () => showPage(i)));
+  rows.forEach((b, i) => {
+    b.onclick = () => showPage(i);
+    const id = forkAt(i);
+    if (id && state.threads[id]) {
+      b.classList.add('forkEntry');
+      b.title = '两份昨日 · ' + forks[id].name;
+    }
+  });
   let list = $('letters'),
     b = rows[state.page];
   if (list.offsetHeight) {
@@ -156,6 +161,7 @@ function overflow() {
 function showPage(i, fade = true) {
   state.page = i;
   state.unread = state.unread?.filter((n) => n !== i) || [];
+  recordHistory();
   tab(1);
   hud();
   directory();

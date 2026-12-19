@@ -39,10 +39,7 @@ function portrait(n, alt = false) {
     n === 11
       ? ''
       : [-1, 1]
-          .map(
-            (sign) =>
-              '<i class="blink" style="--ex:' + (x + (sign * w) / 2) + '%;--ey:' + y + '%"></i>',
-          )
+          .map((sign) => '<i class="blink" style="--ex:' + (x + (sign * w) / 2) + '%;--ey:' + y + '%"></i>')
           .join('');
   return (
     '<div class="portrait ' +
@@ -63,10 +60,7 @@ function portrait(n, alt = false) {
   );
 }
 function speech(n, line, alt = false, title = '交谈', actions = []) {
-  popup(people[n], title, portrait(n, alt) + '<p>' + esc(line) + '</p>', [
-    ...actions,
-    ['合上记录', shut],
-  ]);
+  popup(people[n], title, portrait(n, alt) + '<p>' + esc(line) + '</p>', [...actions, ['合上记录', shut]]);
   modal.className = 'speech';
   rememberLayer('DIALOGUE', { n, line, alt, title });
 }
@@ -398,6 +392,9 @@ function investigate(i, j) {
           s.sight +
           '</p>',
         [
+          ...forkIds
+            .filter((k) => j === 0 && forks[k].site === i && threadReady(k) && threadStatus(k) !== 'verified')
+            .map((k) => ['重演 · ' + forks[k].name, () => openThread(k), 'primary']),
           ['继续查看', shut],
           ['去质询', bureau],
           ['回到信桌', desk, 'primary'],

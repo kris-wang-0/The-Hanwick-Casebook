@@ -24,11 +24,15 @@ function letterBody(i) {
       ? '第三，汤姆。他说伊芙琳一早便嘱咐他，若停电，别应声。'
       : '第三，伊芙琳。灯灭前她走到我身边，只说：“若停电，别应声。”',
     glove: away ? '我说我不在席上，得问汤姆。' : '我只看清黑手套左手虎口的两针白线。',
-    evac: state.rescued
-      ? '十二个人都过了柴房的门。我反复点了两回。'
-      : '我找到了九个人。另三根绳子垂进水里，拉不上来。',
+    evac: state.byTom
+      ? '汤姆绕到立石圈，领了十二个人出来。回头看，雾里还排着一队人。'
+      : state.rescued
+        ? '十二个人都过了柴房的门。我反复点了两回。'
+        : '我找到了九个人。另三根绳子垂进水里，拉不上来。',
   };
   let body = letters[i].slice(2).map((s) => s.replace(/\{(\w+)\}/g, (_, k) => fragments[k]));
+  if (i === 1 && choice(1) === 0)
+    body.push('维尔，吸墨纸收到了吗？奇怪，你写给我的那行字，落款竟在我动身之后。');
   if (i === 1 && choice(1) === 1) body.push('请照旧誊好再投火。维尔，留意背面的反字。');
   if (i === 2 && choice(2) === 0) body[1] = '一夜过去，门口只剩十三道湿印。' + body[1];
   if (i === 2 && line) body.splice(1, 0, line[1]);
@@ -73,6 +77,16 @@ function letterBody(i) {
     body.splice(at, 0, line?.[1] || margins[i][1]);
   }
   if (i === 8 && line) body.push(line[1]);
+  if (i === 14) {
+    if (watchReady()) body.push('灰灰带回的那张纸已烧了。听到有人叫名字，汤姆知道该怎么做。');
+    if (haveRope()) body.push('柴房门下伸进半寸红线。我用靴尖碰了碰。另一头也碰了我一下。');
+    if (state.pendingCharge) body.push('霍夫曼退了我一张纸。原先写着回执号的地方，一行墨把纸都划破了。');
+  }
+  if (i === 15 && threadStatus('cup') === 'verified')
+    body.push('那姑娘把一只空杯盒放在窗台上。湖里每响一声，她就把盒子扣紧一点。');
+  if (i === 16 && state.byRope) body.push('弗雷德伸手翻过手札。他掌上有一道绳印，和柴房拉环一般宽。');
+  if (i === 17 && threadStatus('bell') === 'verified')
+    body.splice(-1, 0, '四日早晨那一行字，到今晚我才明白。钟没有舌头，只好借人的。');
   return body;
 }
 function renderText() {
@@ -97,14 +111,8 @@ function renderText() {
         w +
         '</button>',
     );
-    if (
-      !cur &&
-      (t === margins[i][1] || (i === 8 && n === 2)) &&
-      !state.ending &&
-      !(state.at > 14 && i < 15)
-    )
-      text +=
-        '<button class="tipInk" title="落笔批注" aria-label="在这段落笔">' + icon('pen') + '</button>';
+    if (!cur && (t === margins[i][1] || (i === 8 && n === 2)) && !state.ending && !(state.at > 14 && i < 15))
+      text += '<button class="tipInk" title="落笔批注" aria-label="在这段落笔">' + icon('pen') + '</button>';
     return (
       '<p data-line="' +
       n +
@@ -119,7 +127,29 @@ function renderText() {
   $('letter').innerHTML =
     pieces.join('') +
     (cur ? '<div class="inknote">维尔批　「' + cur[0] + '」<br>' + cur[2] + '</div>' : '') +
-    (tainted() && cur ? '<div class="stray whisper">我没有叫你这样写。把它交给水。</div>' : '');
+    (tainted() && cur && !state.calm
+      ? '<div class="stray whisper">' +
+        (knowsWetInk() ? '〔湖底的字〕' : '') +
+        '我没有叫你这样写。把它交给水。</div>'
+      : '');
+  const topic = forkIds.find((k) => state.threads[k] && [forks[k].read, forks[k].page].includes(i));
+  if (topic) {
+    const link = document.createElement('button');
+    link.className = 'lookback';
+    link.dataset.fork = topic;
+    link.innerHTML = icon('book') + forks[topic].name + ' · ' + threadStage(topic);
+    link.onclick = () => openThread(topic);
+    $('letter').append(link);
+  }
+  let last = state.edits.length - 1;
+  while (last >= 0 && !state.edits[last].diffs[i]) last--;
+  if (last >= 0) {
+    const lift = document.createElement('button');
+    lift.className = 'carbon';
+    lift.textContent = '揭起旧稿 · 第 ' + pad(last + 1) + ' 笔';
+    lift.onclick = () => revision(last, i);
+    $('letter').append(lift);
+  }
   $('sign').innerHTML = '约翰 · 史考特' + john + '<time>' + dates(l[0]) + '</time>';
   all('.tipInk').forEach((b) => (b.onclick = annotate));
   all('#letter [data-word]').forEach(
@@ -151,23 +181,55 @@ function annotate() {
     i = s.page,
     [title, raw, ...opts] = marginFor(i);
   if (s.ending || (s.at > 14 && i < 15)) return;
+  const id = forkAt(i),
+    thread = s.threads[id],
+    trial = i === 0 && !s.edits.length;
+  const risk =
+    id && threadStatus(id) === 'verified'
+      ? '换位会撤下' + forks[id].title + '，相关安排及签字须重办。'
+      : i === 11 && confirmed(0) && choice(12) === 0
+        ? '离开钢琴旁，依赖约翰目击的签字将失效。'
+        : i === 17 && confirmed(3) && choice(18) === 0
+          ? '换人后，请重新核对动机栏。'
+          : '';
   popup(
     title,
     'MARGINALIA　/　' + pad(i + 1) + '　·　墨染 ' + s.ink,
-    '<p class="quote">' +
+    (id ? '<div class="marginArt">' + threadPrint(id) + '</div>' : '') +
+      '<p class="quote">' +
       (edited(i + 1)?.[1] || raw) +
-      '</p><p>维尔，挑一句写进页边。伯父会在那天读到它。</p><p class="minor">每笔污染 +15。此前批注会沉入旧稿，已付代价不返还。' +
-      (i === 4 ? '第六、七、十一封的叙述将随之改变。' : '') +
-      (i === 15 && held(2) ? '这笔决定将约束正午的选择。' : '') +
+      '</p><p>' +
+      (trial
+        ? '我在伯父出发那天的信上添了一句。墨从纸背渗过去。'
+        : id && thread
+          ? forks[id].question
+          : '维尔，挑一句写进页边。伯父会在那天读到它。') +
+      '</p>' +
+      (risk ? '<p class="warn">' + risk + '</p>' : '') +
+      '<p class="minor">' +
+      (trial
+        ? '首笔试写 · 不耗墨'
+        : '改变过去 · 墨染 +15　' +
+          (s.ink >= 85 ? '会引来敲门' : s.ink < 40 && s.ink >= 25 ? '会出现不可信的旁批' : '重读不扣墨')) +
+      (i === 4 ? '。若改变出席，留意第六、七、十一封的来源。' : '') +
       '</p>',
     [
-      ...opts.map(([t, _, effect], n) => [
-        t + '　·　' + effect,
-        () => rewrite(i, n),
-        n === 0 ? 'primary' : 'outline',
-        s.changes[i] === n,
-      ]),
-      ['保留原文', shut],
+      ...opts.map(([t, _, effect], n) => {
+        const same = i === 4 && (choice(5) ?? 0) === n;
+        return [
+          t + '　·　' + (same ? '维持现状，不耗墨' : effect),
+          same
+            ? () => {
+                shut();
+                toast('赴宴安排不变 · 未耗墨');
+              }
+            : () => rewrite(i, n),
+          same || s.changes[i] === n ? 'outline' : 'primary',
+          !same && s.changes[i] === n,
+        ];
+      }),
+      ...(thread ? [['翻开私记 · ' + threadStage(id), () => openThread(id)]] : []),
+      ['不动笔', shut],
     ],
   );
 }
@@ -177,18 +239,15 @@ function rewrite(i, n) {
     drink = i === 5 && !n,
     solo = i === 12 && !n;
   if (s.ending || s.page !== i || s.changes[i] === n || (i < 15 && s.at > 14)) return;
+  if (i === 4 && (choice(5) ?? 0) === n) return shut();
+  const free = i === 0 && !s.edits.length;
   if (solo && s.oil <= spend(3)) return popup('灯芯太短', 'Oil', '<p>先回史考特家歇一歇再来。</p>');
   const risk = drink ? 6 : solo ? 4 : 0;
   safe(0, risk, () => {
-    const before = letters.map((_, j) => (j <= s.at ? letterBody(j).join('') : ''));
-    const old = edited(i + 1)?.[1] || margins[i][1];
+    const before = letters.map((_, j) => (j <= s.at ? letterBody(j) : null));
+    recordHistory();
+    const old = edited(i + 1)?.[1] || marginFor(i)[1];
     s.changes[i] = n;
-    const changed = before.flatMap((t, j) => (j !== i && t && t !== letterBody(j).join('') ? [j] : []));
-    s.unread = [...new Set([...(s.unread || []), ...changed])];
-    s.edits.push({ i, n, old, now: opt[1], changed });
-    // Retain the earlier source as an archive, not a new independent witness.
-    for (const c of s.cards)
-      if (c.page != null) c.retired = !letterBody(c.page).some((t) => t.includes(c.text));
     if (i === 4 && s.at >= 5) syncDinner();
     if (i === 11 && n === 0) collect('玛丽夫人', '递酒');
     if (i === 17 && n === 0) collect('玛丽夫人', '改誓词');
@@ -207,20 +266,35 @@ function rewrite(i, n) {
       addFact(
         'lock',
         '锁眼的声音',
-        roll.pass
-          ? '有人将银钥匙搁在石门内侧。去查石匣。'
-          : '锁眼灌进冷风，下面有条通柴房的窄道。去找门闩。',
+        roll.pass ? '有人将银钥匙搁在石门内侧。去查石匣。' : '锁眼灌进冷风，下面有条通柴房的窄道。去找门闩。',
         [],
         roll.label,
       );
     }
-    const trace =
-      { 1: [15, 0], 7: [15, 0], 8: [20, 0], 12: [0, 10], 14: [15, 0], 16: [15, 0] }[i]?.[n] || 0;
+    invalidateThread(i);
+    recordHistory();
+    refreshQuotes();
+    const suspended = reconcileCharge();
+    const diffs = {};
+    before.forEach((lines, j) => {
+      if (!lines) return;
+      const next = letterBody(j);
+      const minus = lines.filter((t) => !next.includes(t)),
+        plus = next.filter((t) => !lines.includes(t));
+      if (minus.length || plus.length) diffs[j] = { minus, plus };
+    });
+    const changed = Object.keys(diffs)
+      .map(Number)
+      .filter((j) => j !== i);
+    s.unread = [...new Set([...(s.unread || []), ...changed])];
+    s.edits.push({ i, n, changed, diffs });
+    refreshQuotes();
+    const trace = { 1: [15, 0], 7: [15, 0], 8: [20, 0], 12: [0, 10], 14: [15, 0], 16: [15, 0] }[i]?.[n] || 0;
     shut();
     fx('paper');
     directory();
     if (settle(risk, 0, solo ? spend(3) : 0)) return;
-    changeInk(drink ? 45 : 15, trace);
+    changeInk(free ? 0 : drink ? 45 : 15, trace);
     renderText();
     const p = document.querySelector('.scar');
     if (p) {
@@ -251,7 +325,7 @@ function rewrite(i, n) {
     }
     toast(
       (solo ? s.rolls.lock.label + ' · ' : '') +
-        '过去已改写 · ' +
+        (suspended ? '霍夫曼划销回执 · ' : free ? '维尔，回信收到了。——约翰　' : '过去已改写 · ') +
         (changed.length ? '第 ' + changed.map((j) => j + 1).join('、') + ' 封也变了' : opt[2]),
     );
     save();
@@ -315,26 +389,82 @@ function notes() {
     [['返回书桌', shut]],
   );
   all('[data-n]').forEach((b) => (b.onclick = () => inspectLine(+b.dataset.n)));
+  all('[data-revision]').forEach(
+    (b) => (b.onclick = () => revision(+b.dataset.revision, state.edits[+b.dataset.revision].i)),
+  );
   $('memo').oninput = (e) => {
     state.note = e.target.value;
     save();
   };
 }
+function refreshQuotes() {
+  for (const c of state.cards)
+    if (c.page != null) c.retired = !letterBody(c.page).some((t) => t.includes(c.text));
+}
 function sunk() {
   return (
     state.edits
-      .slice()
+      .map(
+        (e, k) =>
+          '<button class="row" data-revision="' +
+          k +
+          '">' +
+          pad(k + 1) +
+          '　' +
+          letters[e.i][1] +
+          ' · ' +
+          marginFor(e.i)[e.n + 2][0] +
+          '</button>',
+      )
       .reverse()
-      .map((e) => '<p class="minor">' + pad(e.i + 1) + '　<del>' + e.old + '</del> → ' + e.now + '</p>')
       .join('') || '纸上还没有你的字。'
   );
+}
+function revision(k, i) {
+  const e = state.edits[k],
+    d = e.diffs[i];
+  const side = (title, lines) =>
+    '<section class="folio"><small>' +
+    title +
+    '</small><p>' +
+    (lines.map(esc).join('<br>') || '〔此处空白〕') +
+    '</p></section>';
+  popup(
+    letters[i][1],
+    '第 ' + pad(k + 1) + ' 笔　/　当时的两份信',
+    '<p>我在第 ' +
+      pad(e.i + 1) +
+      ' 封写下「' +
+      esc(marginFor(e.i)[e.n + 2][0]) +
+      '」。那一刻，以下字句改变了。</p>' +
+      '<div class="diptych">' +
+      side('落笔前', d.minus) +
+      side('落笔后', d.plus) +
+      '</div>' +
+      '<p class="minor">这里只记当时的变化。今天能用作证词的，以信桌上的现稿为准。</p>',
+    [
+      ...Object.keys(e.diffs)
+        .map(Number)
+        .filter((j) => j !== i)
+        .map((j) => ['看第 ' + pad(j + 1) + ' 封的变化', () => revision(k, j)]),
+      [
+        '翻到现稿',
+        () => {
+          shut();
+          showPage(i);
+        },
+        'primary',
+      ],
+      ['墨迹簿', notes],
+    ],
+  );
+  modal.className = 'dip';
 }
 function inspectLine(n) {
   const i = state.page,
     t = letterBody(i)[n],
     k = i + ':' + n;
-  const name =
-    i === 8 && t.includes('维尔的伯母') ? '湖底' : t === edited(i + 1)?.[1] ? '维尔' : '约翰';
+  const name = i === 8 && t.includes('维尔的伯母') ? '湖底' : t === edited(i + 1)?.[1] ? '维尔' : '约翰';
   const hints = samples[name].split('；');
   popup(
     '辨认笔迹',
@@ -371,6 +501,10 @@ function inspectLine(n) {
           () => {
             if (v !== name) return toastIn('两处笔迹并不相合。');
             state.samples[k] = { text: t, name };
+            if (name === '湖底') {
+              hud();
+              renderText();
+            }
             save();
             popup(
               '墨样已归档',
@@ -393,4 +527,3 @@ function inspectLine(n) {
     ],
   );
 }
-$('notes').onclick = notes;

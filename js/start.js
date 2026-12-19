@@ -17,6 +17,8 @@ function restore() {
   else if (screen === 'FINAL_CHOICE') state.scene === 13 ? burn() : purify();
   if (state.knock && !state.ending) return knocking();
   if (!layer) return;
+  if (layer.kind === 'THREAD') return openThread(layer.id);
+  if (layer.kind === 'DEPOSE') return takeDeposition(layer.id, layer.step);
   if (layer.kind === 'GALLERY') return layer.id ? finale(layer.id, true) : gallery();
   if (layer.kind === 'LEDGER') return caseLedger(layer.id);
   if (layer.kind === 'WITNESS') return question(layer.id, layer.line);

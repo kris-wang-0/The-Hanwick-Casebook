@@ -40,6 +40,10 @@ for i in range(18):
  run(f'go({i});shut();state.oil=99;state.san=90;state.ink=0;state.exposed=0;')
  if i==14:collect(2)
  for j in range(js(f'margins[{i}].length-2')):
+  if i==4 and j==0:
+   run('rewrite(4,0)')
+   assert js('!state.ink && choice(5)==null')
+   continue
   run(f'rewrite({i},{j});shut()')
   assert js(f"choice({i+1})==={j}&&letterBody({i}).includes(edited({i+1})[1])"),(i,j)
   assert js("keyWords[state.at].every(w=>letterBody(state.at).some(t=>t.includes(w)))"),(i,j,js("keyWords[state.at].filter(w=>!letterBody(state.at).some(t=>t.includes(w)))"))

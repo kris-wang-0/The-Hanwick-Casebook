@@ -9,11 +9,14 @@
       content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; media-src 'none'"
     />
     <link rel="icon" href="data:," />
-    <title>汉威克事件簿：冷月湖迷雾 · The Hanwick Casebook IV · 墨痕</title>
+    <title>汉威克事件簿：两份昨日 · The Hanwick Casebook V</title>
     <link rel="stylesheet" href="css/desk.css" />
     <link rel="stylesheet" href="css/game.css" />
     <link rel="stylesheet" href="css/ink.css" />
     <link rel="stylesheet" href="css/flow.css" />
+    <link rel="stylesheet" href="css/yesterday.css" />
+    <link rel="stylesheet" href="css/depositions.css" />
+    <link rel="stylesheet" href="css/v5ending.css" />
   </head>
   <body>
     <canvas id="scene" aria-hidden="true"></canvas><canvas id="mist" aria-hidden="true"></canvas>
@@ -27,7 +30,7 @@
             <div id="crest" style="display: contents"></div>
             <div>
               <h1>汉威克事件簿</h1>
-              <small>The Hanwick Casebook · IV</small>
+              <small>The Hanwick Casebook · V</small>
             </div>
           </div>
           <div class="date" id="today"></div>
@@ -59,7 +62,7 @@
         <button id="sub"></button>
       </div>
       <nav class="width" id="tabs">
-        <button>信札目录</button><button>读信</button><button>案卷</button>
+        <button>信札目录</button><button>读信</button><button>私记与案卷</button>
       </nav>
       <main class="width grid" data-tab="1">
         <section id="archive" class="panel">
@@ -83,11 +86,12 @@
           </div>
         </article>
         <section id="clues" class="panel">
-          <h2><i data-i="pin"></i>案卷<span id="total" class="count"></span></h2>
+          <h2><i data-i="pin"></i>维尔的私记<span id="total" class="count"></span></h2>
           <div id="board" tabindex="0" aria-label="线索卡片"></div>
+          <button id="moon" aria-label="查看月历与墨染"></button>
           <div class="case-actions">
             <button class="outline" id="ledger"><i data-i="book"></i>填笔录</button>
-            <button class="outline" id="notes"><i data-i="pen"></i>墨迹簿</button>
+            <button class="outline" id="notes"><i data-i="pen"></i>读信工具</button>
           </div>
         </section>
       </main>
@@ -127,6 +131,9 @@
     <script src="js/ending.js"></script>
     <script src="js/ledger.js"></script>
     <script src="js/ink.js"></script>
+    <script src="js/prints.js"></script>
+    <script src="js/yesterday.js"></script>
+    <script src="js/depositions.js"></script>
     <script src="js/start.js"></script>
   </body>
 </html>

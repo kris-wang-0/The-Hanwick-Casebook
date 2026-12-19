@@ -8,8 +8,9 @@ q.set_default_timeout(8000)
 errors=[]
 q.on('pageerror',lambda e:(errors.append(e),print('ERROR',e)))
 q.on('console',lambda m:errors.append(m.text[:150]) if m.type=='error' else None)
+entry=Path(os.getenv('HANWICK_GAME','index.html')).resolve()
 q.on('request',lambda r:errors.append(r.url[:80]) if r.url.startswith('http') else None)
-q.goto(Path(os.getenv('HANWICK_GAME','index.html')).resolve().as_uri())
+q.goto(entry.as_uri())
 js=q.evaluate
 c=q.click
 def act(t):q.locator('#inside button').filter(has_text=t).first.click()

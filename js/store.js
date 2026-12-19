@@ -1,5 +1,5 @@
 'use strict';
-const key = 'Hanwick.Casebook.1896.v4';
+const key = 'Hanwick.Casebook.1896.v5';
 const storage = {
   read(name) {
     try {
@@ -19,7 +19,14 @@ const storage = {
 };
 function fresh() {
   return {
-    version: 4,
+    version: 5,
+    threads: {},
+    byTom: false,
+    byRope: false,
+    charge: false,
+    pendingCharge: false,
+    watchOrder: '',
+    focusThread: '',
     changes: {},
     edits: [],
     ink: 0,
@@ -84,7 +91,7 @@ function fresh() {
   };
 }
 function migrate(d) {
-  return d?.version === 4 ? { ...fresh(), ...d } : fresh();
+  return d?.version === 5 ? { ...fresh(), ...d } : fresh();
 }
 let state,
   stored = true;
@@ -96,7 +103,7 @@ function settings() {
   let s = state;
   popup(
     '卷宗设置',
-    'The Hanwick Casebook  ·  IV',
+    'The Hanwick Casebook  ·  V',
     '<p>灯火 ' +
       s.oil +
       '　理智 ' +
@@ -107,9 +114,7 @@ function settings() {
       s.ink +
       '</p>' +
       '<p class="minor">' +
-      (stored
-        ? '自动存档 · 第 ' + pad(s.at + 1) + ' 封 · ' + dates(letters[s.at][0])
-        : '本地存储不可用') +
+      (stored ? '自动存档 · 第 ' + pad(s.at + 1) + ' 封 · ' + dates(letters[s.at][0]) : '本地存储不可用') +
       '</p>' +
       '<label><input type="checkbox" id="reduce"> 减少动态效果</label><label><input type="checkbox" id="calm"> 关闭强烈视觉异常</label>',
     [
@@ -189,7 +194,12 @@ function guide() {
   popup(
     '维尔的读信法',
     'The Annotator',
-    '<p>伯父约翰远赴汉威克。替伯母读信时，你发现写在页边的话，竟能传回写信的那一天。</p><p>点下划线收词。落笔批注会改变一项行动，污染 +15。翻回旧信也能改。长按一段或打开墨迹簿鉴字。</p><p>第十封起可以调查。按标题下的疑问寻找去处，质询时出示实物。填笔录须从已收词句和依据中挑选。可单独救人或查案。</p><p>调查值取见闻，另加月光修正。见闻满百或理智耗尽将封卷。灯灭强制回房，可在家休息。墨染达四十，旁批未必可信，证物与笔录始终不变。</p><p>点月相查看动静。满月启程后无法取证，三十秒选方向，随后可慢读。</p>',
+    '<p>你是维尔。念给伯母听的，是约翰从汉威克寄来的家书。你写进页边的嘱咐，会落到他当时的桌上。只有你记得改动前的事。</p>' +
+      '<h3>两份昨日</h3><p>第七封起，打开私记里的画页。回到岔路，试另一种做法。对读新旧两份信，各圈一句能互相解释的话。旧稿只能引路。去现场拿物证，再请当事人重演。</p>' +
+      '<p>每次改写前可看代价。重新改变岔路会撤回相关证词和安排。补证后须亲自重签。回看与对读免费，不推月相。</p>' +
+      '<h3>走访与封卷</h3><p>第十封起可提灯调查。选地点，举灯看实物。质询时向人出示物件。笔录要求独立出处。可以只查命案、只救人，或一并完成。</p>' +
+      '<p>灯灭回房休息。深查用见闻加月光修正检定。见闻到百或理智归零会封卷。墨染四十起有假旁批，墨染或暴露满百会有人敲门。点月相查看详情。</p>' +
+      '<p>启程前可回看旧信。启程后封路，三十秒内选方向，随后可慢读。收信与改写在本机自动保存。</p>',
     [['回到游戏', shut, 'primary']],
   );
 }

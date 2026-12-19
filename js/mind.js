@@ -10,15 +10,7 @@ function conditions() {
   $('san').title =
     s.san +
     ' · ' +
-    (s.san >= 80
-      ? '清醒'
-      : s.san >= 60
-        ? '不安'
-        : s.san >= 40
-          ? '焦虑'
-          : s.san >= 20
-            ? '恍惚'
-            : '濒临崩溃');
+    (s.san >= 80 ? '清醒' : s.san >= 60 ? '不安' : s.san >= 40 ? '焦虑' : s.san >= 20 ? '恍惚' : '濒临崩溃');
   for (let k of ['calm', 'reduce']) document.body.classList.toggle(k, s[k]);
   document.body.classList.toggle('shaken', s.san < 40 && !s.calm);
   document.body.classList.toggle('critical', s.san < 30);
@@ -29,9 +21,7 @@ function conditions() {
     $('shadow').className = '';
   }
   if ($('metersCopy'))
-    $('metersCopy').innerHTML = document
-      .querySelector('.meters')
-      .innerHTML.replaceAll(' id="', ' data-id="');
+    $('metersCopy').innerHTML = document.querySelector('.meters').innerHTML.replaceAll(' id="', ' data-id="');
 }
 function recover(key, n) {
   if (state.rewards[key] || state.ending) return false;
@@ -72,6 +62,10 @@ function advanceTime(major = true) {
   if (major) s.moon = Math.min(s.at >= 14 ? 7 : 6, s.moon + 1);
   s.time++;
   for (const msg of s.post.filter((m) => m.due <= s.time)) {
+    if (msg.watch) {
+      s.watchOrder = 'ready';
+      refreshQuotes();
+    }
     s.replies.push(msg);
     fx('pigeon');
     toast(msg.bird + '回来了 · 查看鸽房');
@@ -171,13 +165,7 @@ function knocking() {
     s.knock = false;
     if (listen) {
       s.san -= 8;
-      addFact(
-        'knock',
-        '门缝下的湿纸',
-        '字向左倒。每一笔末端都有细砂。请比对第九封。',
-        ['湖底'],
-        '夜访',
-      );
+      addFact('knock', '门缝下的湿纸', '字向左倒。每一笔末端都有细砂。请比对第九封。', ['湖底'], '夜访');
     } else s.oil = Math.ceil(s.oil / 2);
     desk();
     renderText();
@@ -188,7 +176,13 @@ function moonBook() {
   popup(
     '湖上月历',
     'Lunar Watch',
-    '<p>读到关键来信、休息或蹲守会推进月相。满月由第十五封引来，启程才封路。手动读档退一相。重访不收路费。</p><p>灵视 ' +
+    '<p>墨染 ' +
+      state.ink +
+      '　暴露 ' +
+      state.exposed +
+      '　见闻 ' +
+      state.sight +
+      '</p><p>读到关键来信、休息或蹲守会推进月相。满月由第十五封引来，启程才封路。手动读档退一相。重访不收路费。</p><p>灵视 ' +
       lunar()[1] +
       '　深查暴露 +' +
       lunar()[1] +
@@ -207,7 +201,7 @@ function moonBook() {
             '</p>',
         )
         .join(''),
-    [['合起', shut]],
+    [...(state.replies.length ? [['查看回信', dovecote]] : []), ['合起', shut]],
   );
 }
 const pigeonNames = ['灰灰', '白白', '小黑'];
@@ -244,6 +238,9 @@ function dovecote() {
         .map((m) => '<p class="quote">' + m.bird + '　' + m.q + '<br>' + m.text + '</p>')
         .join(''),
     [
+      ...(threadStatus('bell') === 'verified' && !s.watchOrder && canPursue()
+        ? [['寄出避险口令', sendWarning]]
+        : []),
       ...mail
         .map(([q], i) => [
           q,
@@ -272,8 +269,7 @@ function dispatchBird(q) {
         let text = mail[q][i + 1],
           due = s.time + 1;
         if (i === 1 && s.ink >= 40) due++;
-        if (i === 1 && choice(2) === 1 && q === 0)
-          text = '汤姆认出小孩的鞋印了。去看第四封楼梯边的声音。';
+        if (i === 1 && choice(2) === 1 && q === 0) text = '汤姆认出小孩的鞋印了。去看第四封楼梯边的声音。';
         if (i === 1 && s.exposed >= 45) text = '封蜡已破，信纸一片空白。';
         if (i === 2 && s.ink >= 40) text += '　〔淡墨后添〕别让维尔读。';
         s.post.push({ bird, text, due, q: mail[q][0] });

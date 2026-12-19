@@ -1,0 +1,109 @@
+#dlg.deposition {
+  width: min(680px, 95vw);
+}
+.deposition .box {
+  padding: clamp(16px, 2.5vh, 26px) clamp(16px, 3vw, 36px);
+}
+.deposition #inside {
+  line-height: 1.65;
+}
+.deposition h2 {
+  margin-bottom: 14px;
+  font-size: clamp(19px, 3vw, 23px);
+}
+.dep-testimony {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 16px;
+}
+.dep-testimony .portrait {
+  width: 86px;
+}
+.dep-testimony p {
+  margin: 3px 0;
+}
+.dep-wax {
+  place-self: center;
+  display: grid;
+  place-items: center;
+  width: 74px;
+  aspect-ratio: 1;
+  border-radius: 51% 47% 45% 46%;
+  background: radial-gradient(
+    ellipse at 56% 45%,
+    #8c3427,
+    #551910 58%,
+    #34100a 59%,
+    #973927 62%,
+    #3d110d 71%
+  );
+  border: 1px solid #ca885855;
+  color: #e9ad7a;
+  text-shadow: 1px 2px 1px #340d0c;
+  box-shadow: 2px 4px 5px #0007;
+  font:
+    25px Georgia,
+    serif;
+  transform: rotate(-9deg);
+}
+.dep-sheet {
+  margin-top: 15px;
+  padding: 12px 16px;
+  color: #322015;
+  border: 1px solid #66502f;
+  outline: 1px solid #64391770;
+  outline-offset: -5px;
+  background: linear-gradient(107deg, #c6aa79, #e7d8b6 22%, #dbc499 66%, #cab385);
+  box-shadow: inset 0 0 20px #73361340;
+}
+.dep-sheet b {
+  display: block;
+  color: #68241a;
+  margin-bottom: 3px;
+}
+.dep-line {
+  border-top: 1px solid #7b582955;
+  padding-block: 3px;
+  display: grid;
+  grid-template-columns: 3.4em 1fr;
+}
+.dep-line i {
+  font-style: normal;
+  color: #664323;
+}
+.dep-latch {
+  margin: auto;
+  display: block;
+  width: min(100%, 330px);
+}
+.dep-feedback:not(:empty) {
+  border-left: 2px solid #b98e58;
+  padding: 6px 10px;
+  color: #edce9e;
+  background: #cba26812;
+}
+.deposition .options {
+  margin-top: 12px;
+  gap: 7px;
+}
+.deposition .options button {
+  font-size: 16px;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+  min-height: 44px;
+  padding: 7px 10px;
+}
+@media (max-width: 500px) {
+  .dep-testimony {
+    gap: 10px;
+    align-items: start;
+  }
+  .dep-testimony .portrait,
+  .dep-wax {
+    width: 58px;
+  }
+  .dep-sheet {
+    padding: 10px 12px;
+  }
+}

@@ -37,6 +37,7 @@ function desk() {
   hud();
   board();
   tab(1);
+  renderText();
   directory();
   save();
 }

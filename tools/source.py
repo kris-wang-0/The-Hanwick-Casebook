@@ -4,7 +4,7 @@ import sys
 import zipfile
 
 root = Path(__file__).resolve().parents[1]
-output = Path(sys.argv[1] if len(sys.argv) > 1 else 'Hanwick-V4-source.zip').resolve()
+output = Path(sys.argv[1] if len(sys.argv) > 1 else 'Hanwick-V5-source.zip').resolve()
 sources = [root / name for name in ('index.html', 'README.md', 'TESTS.md')]
 for directory in ('assets', 'css', 'data', 'js', 'tools', 'tests', 'agent', '测评报告'):
     sources.extend(p for p in (root / directory).rglob('*')
