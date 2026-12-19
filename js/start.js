@@ -1,5 +1,5 @@
 'use strict';
-state = migrate(storage.read(key) || storage.read(previous) || storage.read(legacy));
+state = migrate(storage.read(key));
 function restore() {
   const layer = state.layer;
   shut();
@@ -10,28 +10,18 @@ function restore() {
   showPage(state.page, false);
   board();
   if (t === 0 || t === 2) tab(t);
-  if (state.phase && state.phase !== 'night') return phase();
+  if (state.phase) return phase();
   if (screen === 'MAP' || screen === 'TRAVEL') locations(true);
   else if (screen === 'SCENE' || screen === 'PREVIEW') enterScene(state.scene, screen === 'PREVIEW');
   else if (screen === 'ENDING' && state.ending) finale();
-  else if (screen === 'FINAL_CHOICE') {
-    if (state.scene === 13) burn();
-    else purify();
-  }
-  if (state.phase === 'night') return phase();
+  else if (screen === 'FINAL_CHOICE') state.scene === 13 ? burn() : purify();
+  if (state.knock && !state.ending) return knocking();
   if (!layer) return;
-  const { kind, i, j, id } = layer;
-  if (kind === 'DIALOGUE') {
-    if (i != null) converse(i, layer.second);
-    else speech(layer.n, layer.line, layer.alt, layer.title);
-  } else if (kind === 'FAMILY') familyItem(j);
-  else if (kind === 'INVESTIGATION') investigate(i, j, false, true);
-  else if (kind === 'EVIDENCE_BOARD') notes();
-  else if (kind === 'LEDGER') caseLedger(layer.fromNotes ? notes : null, layer.index);
-  else if (kind === 'GALLERY') {
-    if (id) finale(id, true);
-    else gallery();
-  }
+  if (layer.kind === 'GALLERY') return layer.id ? finale(layer.id, true) : gallery();
+  if (layer.kind === 'LEDGER') return caseLedger(layer.id);
+  if (layer.kind === 'WITNESS') return question(layer.id, layer.line);
+  if (layer.kind === 'INQUIRY') return bureau();
+  if (layer.kind === 'CARD') return readCard(layer.id);
 }
 function size() {
   paint();

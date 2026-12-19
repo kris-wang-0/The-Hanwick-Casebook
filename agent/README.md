@@ -1,3 +1,21 @@
+# 汉威克事件簿 · 墨痕工作台
+
+[V4 执行手册](V4重构/执行手册.md) 记录改写规则、证据边界、取舍和复测。开发材料含剧透。给玩家测试只需独立 HTML 和主持人保管的 [盲测单](V4重构/盲测单.md)。
+
+[注册表](agents.yaml) 使用 YAML 1.2 兼容的 JSON。总控与六个专项角色按 [协作编排](V4重构/04-协作编排.md) 交接，雾、骨、疯分别提供氛围、规则与反向验证。九份设计稿均按原样保存在 V4重构 下。角色说明从用户提供的提示词提取，冲突以执行手册为准。
+
+从项目根目录用 Python 3.9 以上版本运行。无参数列角色，00 输出所有任务，专项编号输出对应任务和上游依赖。导出操作只读本地材料，不会自行调用模型或上传源码。校验只查材料完整性，游戏行为另见 [测试记录](../TESTS.md)。
+
+```sh
+python agent/dispatch.py
+python agent/dispatch.py --check
+python agent/dispatch.py 00 > team.json
+python agent/dispatch.py 03 > case.json
+python agent/dispatch.py A > mist.json
+```
+
+---
+
 # 汉威克事件簿 · V3 智能体工作台
 
 **内含剧透。** 本轮由总控与六个专项角色共同处理 [V2 试玩报告](../测评报告/Hanwick-V2-Playtest.pdf)。下表的评分全部来自原报告。V3 已完成代码复测，尚无真人盲测评分。
@@ -16,7 +34,7 @@
 
 ## 本轮交付
 
-- [协作协议](00-协作协议.md) 与 [角色注册表](agents.yaml) 定义权限和交接。涉及同一份数据时，按 [接口约定](接口.md) 指定到信件、下标或函数。
+- [协作协议](00-协作协议.md) 与 [角色注册表](agents-v3.yaml) 定义权限和交接。涉及同一份数据时，按 [接口约定](接口.md) 指定到信件、下标或函数。
 - [任务包](任务包/) 共 16 项，分为 5 项 A、4 项 B、7 项 C。[方案](方案/) 记录 17 份专项意见。C-05 由 04 负责流程，02 实现试连，合计一项。状态 `landed` 表示已合入本地 V3 并复测。
 - [互审](互审/) 分为 01 与 02、03 与 05、04 与 06 三组，文件名前两位表示审阅人，后两位表示被审人。复核记录保留了容易复发的边界条件。
 - [首轮切片](执行手册/01-首轮切片-第5封信到首次提交物证.md) 是初始范围。本次由第 5 封延伸到全部结局。以 [V3 优化执行手册](执行手册/02-V3优化执行手册.md) 和 [验收结果](../TESTS.md) 为准。真实玩家反馈请另用 [盲测记录单](执行手册/03-无提示盲测.md)。
@@ -26,10 +44,10 @@
 可以直接打开 `roles/` 中的角色说明，配合对应报告页、任务包和源文件交给智能体。也可以在项目根目录运行以下命令。辅助脚本需要 Python 3 和 PyYAML，只在本地读取文件，不连接模型服务，不运行后台进程。游玩和打包都无需 PyYAML。
 
 ```sh
-python agent/dispatch.py
-python agent/dispatch.py 02 > reasoning.json
-python agent/dispatch.py orchestrator > team.json
-python agent/dispatch.py --check
+python agent/dispatch_v3.py
+python agent/dispatch_v3.py 02 > reasoning.json
+python agent/dispatch_v3.py orchestrator > team.json
+python agent/dispatch_v3.py --check
 ```
 
 导出的 JSON 包含角色说明、协作协议、接口、对应任务与方案、互审记录及执行手册。总控可查全组记录。报告和代码由路径引用，使用时需保留源码目录。`--check` 核对 V3.0.0 的登记、分工、落地状态和互审文件。游戏行为须另跑浏览器用例。

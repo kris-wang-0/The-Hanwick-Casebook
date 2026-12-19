@@ -1,116 +1,600 @@
-'use strict';
-// The letter belongs to the bedroom, including when it is found before the fold is legible.
-function currentClue(i, j, s = state) {
-  const clue = clueAt(i, j);
-  if (i === 10 && j === 0 && (s.at < 11 || !s.visited.includes(10))) {
-    clue.text = clue.text.split('两道折痕')[0] + '两道折痕叠在一起，底下的字辨不清。';
-  }
-  return clue;
-}
-function updateFold(index) {
-  const card = state.cards.find((c) => c.site === 10);
-  if (!card || ![9, 11].includes(index)) return;
-  Object.assign(card, currentClue(10, 0));
-  normalizeOrigin(card);
-  board();
-  if (index === 11 && state.visited.includes(10))
-    toast('摊平信纸，折痕下还有一行小字。请重读「伊芙琳的来信」。');
-}
-
-// An old note survives a failed night. Access to a witness in this attempt does not.
-function hasWitness(id) {
-  return !!state.seen['witness-' + id];
-}
-function recordWitness(id, title, text, date = letters[state.at][0]) {
-  state.seen['witness-' + id] = true;
-  let card = state.cards.find((c) => c.witness === id);
-  if (!card) {
-    addCard({ witness: id, title, text, date });
-    return state.cards.find((c) => c.witness === id);
-  }
-  save();
-  board();
-  return card;
-}
-
-// Each entry returns to a primary source. Never list unopened chapters or missing evidence by name.
-function caseLedger(back = null, index = 0) {
+// The source list on each line is a whitelist: repetitions and visions do not add a witness.
+const witnesses = {
+  maid: [
+    '送酒女仆',
+    '那一晚？您得告诉我，是哪一晚。',
+    '她把杯盒转过来，指尖停在七字上。',
+    '四日高脚杯破了。十七日，我端七号矮脚杯进去，玛丽夫人递给里昂。我看他喝完，才替他开侧门。杯子我收了，次晨送检。',
+    '里昂先走。我给夫人披袍，右袖上的青线是我补的。她跟了出去，我落了闩。门外的事，我看不见。',
+    ['7', '4', 'cloth', 'window', '4-3', '7-3', '10', 'writ'],
+  ],
+  drug: [
+    '药剂师',
+    '送来的只是一只杯子。',
+    '他用放大镜检查蜡封，没去碰酒。',
+    '七号杯底的叶毛属洋地黄。检单只管这只杯，不管一个人的死因。',
+    '柜台收件簿上，女仆在十八日早晨签了名。她没带高脚杯。',
+    ['7', '7-1', '4', 'm5', 'maid', 'flower'],
+  ],
+  arthur: [
+    '亚瑟',
+    '报失之后，我再没见过那把刀，直到……',
+    '他把拇指按在首行的刮痕上，又挪开了。',
+    '十月三日，我亲自去报的失。半个月里谁碰过刀，我不知道。',
+    '刀匣有两格。母亲说第二柄从没出过门。去看林恩那一柄的花瓣。',
+    ['register', 'report', 'knife', 'mirror', 'm10', '3', '3-2'],
+  ],
+  eve: [
+    '伊芙琳',
+    '我去老地方等到天亮。他没来。',
+    '她写到两家并列的地方，留下一段长长的空白。',
+    '十七日午后，我看见母亲刮去黑鸦印，叫我把“两姓同受”改成“独佑汉森”。她问我，劳伦还有别的儿子吗？',
+    '我只看见母亲递了矮脚杯。别叫我作证说他喝完了。隔着窗，我看不到。',
+    ['register', '0', '10', '10-1', 'window', 'm17'],
+  ],
+  mary: [
+    '玛丽夫人',
+    '酒是我亲手斟的。别的事，我想不起来了。',
+    '“斟”比两边淡，底下还有半个“递”字。',
+    '我只说我递过酒。谁添的，你应当问送托盘的人。',
+    '一张名册能换来多少年好日子，你问问格雷。',
+    ['window', 'maid', '7', 'register', 'm11'],
+  ],
+  fred: [
+    '弗雷德',
+    '我替汉森家管门，只管门。',
+    '他把字条翻过来，空白面向着门口。',
+    '空棺上的字，要和书房残页并排读。',
+    '我没说过三年以后就会好。沉钟若响，不要把黑石留给水。',
+    ['1', '2', '5', '8', '3', 'm6', 'm2'],
+  ],
+  sheriff: [
+    '霍夫曼',
+    '拿证物来。你要我先保人，还是断案？',
+    '他把“在场”和“持刀”分作两栏。',
+    '我把断口描在拓纸旁。两家长袍都绣这三道弯线。',
+    '检单只能说杯底有什么。验尸官的名字值得等。',
+    ['4', '7', 'cloth', 'report', 'register', 'autopsy', 'm9', 'knife'],
+  ],
+};
+const trustOf = (id) =>
+  clamp(
+    (state.trust[id] ?? 30) +
+      (id === 'maid'
+        ? 20 * Number(choice(10) === 1) + 20 * Number(choice(12) === 1)
+        : id === 'arthur' && choice(11) === 1
+          ? -15
+          : 0),
+  );
+function bureau() {
   const s = state;
-  const rows = [];
-  function entry(date, tag, title, body, action) {
-    rows.push({ date, tag, title, body, action });
+  if (s.ending || s.at < 9 || s.at > 14 || choice(15) === 1)
+    return popup(
+      '质询室',
+      'Statements',
+      '<p>' +
+        (s.at < 9 ? '第十封送到后，可在这里依据伯父的走访记录质询证人。' : '此时不能再取新证。') +
+        '</p>',
+      [
+        ['查阅已获证物', files],
+        ['关闭', shut],
+      ],
+    );
+  popup(
+    '质询室',
+    'Statements · ' + letters[s.at][0],
+    '<p>维尔把伯父的访谈重新铺开。追问免费，观察笔迹和动作，再出示证物。信任达到 70 可解开深问。</p>',
+    [
+      ...Object.entries(witnesses)
+        .filter(([k]) => s.at >= ({ drug: 11, maid: 11, eve: 11, arthur: 10 }[k] || 9))
+        .map(([k, w]) => [w[0] + '　信任 ' + trustOf(k), () => question(k)]),
+      ...(s.at >= 11 ? [['查阅集会名册 · 伊芙琳', roster]] : []),
+      ['回到笔录', () => caseLedger()],
+      ['合上', shut],
+    ],
+  );
+  rememberLayer('INQUIRY');
+}
+function roster() {
+  let detail =
+    state.sight + (choice(1) === 1 ? 5 : 0) >= 45 && lunar()[1]
+      ? '斜光下，L.G. 后还有十月十七日的压印。'
+      : '刮痕下还压着两个字母，挤得很紧。';
+  if (!held('register')) {
+    addFact(
+      'register',
+      '集会名册',
+      '旧册两家并列。今年黑鸦印被刮，首行有玛丽私印，一道斜杠。还余十二行。' + detail,
+      ['玛丽夫人', '改誓词', '集会名册'],
+      '原册',
+    );
+    state.seen.askRoster = true;
+    hud();
+    save();
   }
-  function letterEntry(page, paragraph, title, date) {
-    if (s.at < page) return;
-    const l = letters[page];
-    entry(date || l[0], '信中提及 · 第 ' + (page + 1) + ' 封', title, l[paragraph], () => {
-      shut();
-      showPage(page);
-    });
+  popup('集会名册', 'Roster', '<p>' + card('register').text + '</p><p>首行刮掉了谁？谁改过誓词？</p>', [
+    ['问伊芙琳', () => question('eve')],
+    ['问亚瑟', () => question('arthur')],
+    ['收好', shut],
+  ]);
+}
+function question(id, say = '') {
+  const s = state,
+    w = witnesses[id],
+    h = (s.hearings[id] ??= { shown: [] });
+  const high = trustOf(id) >= 70,
+    t = !!h.trap && !h.broken;
+  const intro = t
+    ? '这是汉森家的账本，和格雷没关系。'
+    : h.asked && !['arthur', 'eve', 'sheriff', 'mary', 'drug'].includes(id)
+      ? w[3]
+      : w[1];
+  let actions = [
+    [
+      '追问 · 不耗费',
+      () => {
+        if (!h.asked) {
+          h.asked = true;
+          s.trust[id] = clamp((s.trust[id] ?? 30) + 10);
+        }
+        if (id === 'maid')
+          addFact('maid', '女仆口供', w[3], ['玛丽夫人', '递酒', '喝完', '里昂', '七号杯'], '女仆');
+        if (id === 'drug' && held(7)) addFact('analysis', '药剂师说明', w[3], ['洋地黄'], '药剂师');
+        if (id === 'arthur' && h.broken)
+          addFact('arthur', '报失人签字', w[3], ['亚瑟', '报失'], '亚瑟');
+        question(
+          id,
+          id === 'sheriff' && !held(4)
+            ? '我得先看看湖岸界石的拓纹。'
+            : id === 'mary' && !held('mary')
+              ? '我说了，酒是我斟的。请把当晚在场者的话拿来。'
+              : id === 'arthur' && !h.broken
+                ? t
+                  ? intro
+                  : '那把刀……报失之后，我没再见过。'
+                : id === 'eve' && !held('motive')
+                  ? '我替母亲抄过一页纸。给我看过原册才能说。'
+                  : w[3],
+        );
+      },
+    ],
+    [
+      '观察 · 看动作与笔迹',
+      () => {
+        h.observed = true;
+        question(id, w[2]);
+      },
+    ],
+    [
+      '深问 · ' + (high ? '锁已开' : '信任需 70'),
+      () => {
+        addFact('deep' + id, w[0] + ' · 补述', w[4], [], w[0]);
+        question(id, w[4]);
+      },
+      'outline',
+      !high,
+    ],
+  ];
+  if (id === 'sheriff') {
+    if (!s.charge && confirmed(0) && confirmed(3) && held(7) && held('autopsy') && held('register'))
+      actions.push([
+        '签署指控 · 组织集会，不指控持刀',
+        () => {
+          s.charge = true;
+          addFact(
+            'charge',
+            '指控回执',
+            '附签字复验书、名册、检单及在场人笔录。调查玛丽主持集会一事，杀人案另立。',
+            [],
+            '霍夫曼',
+          );
+          question(id, '我会申请搜查庄园。持刀人那一栏不能拿动机填。');
+        },
+      ]);
+    for (const i of [4, 7])
+      if (held(i) && !s.submitted.includes(i)) actions.push(['移交' + sites[i][5], () => fileClue(i)]);
+    if (!held('autopsy'))
+      actions.push([
+        '请验尸官复验',
+        () => {
+          if (!held(7) && choice(7) !== 0 && choice(10) !== 0)
+            return question(id, '请拿来药剂铺的检单。若现场封过袋或留有我的收条，也可以先开函。');
+          addFact(
+            'autopsy',
+            '验尸官签署的复验书',
+            '胸前有创，衣上血量与创口不称。甲下青泥，靴面净。不能排除死后刺入。未能据现有检材确定致死毒量或持刀者。',
+            ['验尸', '不详', '持刀', '死因待定'],
+            '验尸官',
+          );
+          question(id, card('autopsy').text);
+        },
+      ]);
   }
-  if (index === 0) {
-    letterEntry(0, 4, '一封邀请函');
-    letterEntry(3, 4, '肖像上的黑鸦');
-    letterEntry(4, 4, '廊下所见');
-    letterEntry(5, 4, '欢迎宴');
-    letterEntry(6, 3, '托尔金的手稿');
-    letterEntry(7, 3, '渔民的话');
-    letterEntry(8, 5, '信末的称呼');
-    letterEntry(11, 4, '十七日晚 · 事后追述', '10.17');
-    letterEntry(9, 3, '西岸橡树下');
-    letterEntry(10, 3, '警长问询');
-    letterEntry(11, 5, '两本名册');
-    letterEntry(12, 4, '门槛上的钥匙');
-    letterEntry(13, 3, '弗雷德的石匣抄件');
-    letterEntry(14, 3, '月圆前夜');
-    letterEntry(15, 3, '中断的仪式');
-    letterEntry(16, 3, '十一月的正午');
-    letterEntry(17, 3, '维尔记');
-    rows.reverse();
-  } else {
-    for (const c of [...s.cards].reverse()) {
-      if (c.page != null || (!c.object && !c.witness)) continue;
-      const i = c.object ? Number(c.object.split('-')[0]) : null;
-      const filed = s.submitted.includes(c.site);
-      const present = c.witness ? hasWitness(c.witness) : !!s.seen[c.object];
-      let tag = c.witness ? '笔录' : sites[i][1];
-      if (!present) tag += ' · 上轮留存';
-      else if (filed) tag += ' · 已交警长';
-      else if (c.site != null) tag += ' · 已取主证';
-      else if (c.object?.endsWith('-3')) tag += ' · 异象待证';
-      else if (!c.witness) tag += ' · 现场观察';
-      entry(c.date, tag, c.title, c.text, () => inspect(c));
+  if (id === 'maid' && held('4-3') && held('maid'))
+    actions.push([
+      '追问 · 是谁补过青线？',
+      () => {
+        addFact(
+          'seam',
+          '女仆 · 针线',
+          '青线是厨房领的，两家都从那个篮子取线。你看见水里的影子，别指着它让人坐牢。',
+          [],
+          '女仆',
+        );
+        question(id, card('seam').text);
+      },
+    ]);
+  if (id === 'drug' && held('7-3'))
+    actions.push([
+      '追问 · 核对杯盒',
+      () => question(id, '杯盒上刻着七。碎掉的高脚杯根本进不了这只盒子。'),
+    ]);
+  if (id === 'arthur' && held('register') && !s.promise && h.shown.includes('register'))
+    actions.push([
+      '请他在柴房接应',
+      () => {
+        s.promise = true;
+        question(id, '我会在柴房替你撑门。到时领他们往这边走。');
+      },
+    ]);
+  const pool = available().filter(
+    (c) => !c.id.startsWith('file') && !c.id.startsWith('voice') && !c.id.startsWith('deep'),
+  );
+  popup(
+    w[0],
+    '信任 ' + trustOf(id) + ' / 100 · 证物可拖到口供上',
+    '<div class="interview"><div class="pool">' +
+      pool
+        .map(
+          (c, i) =>
+            '<button draggable="true" data-show="' +
+            i +
+            '" class="row">' +
+            (h.shown.includes(c.id) ? '已示 · ' : '') +
+            esc(c.title) +
+            '</button>',
+        )
+        .join('') +
+      '</div><div id="mouth">' +
+      (id === 'maid' || id === 'drug'
+        ? ''
+        : portrait({ arthur: 4, mary: 3, eve: 5, fred: 8, sheriff: 9 }[id])) +
+      '<p>' +
+      esc(say || intro).replace('亲手斟', '亲手<span class="faint">斟</span>') +
+      '</p><small>点左栏出示。相合 +20，错证 −10，戳穿 −5。重复不刷信任。</small></div></div>',
+    [...actions, ['换人质询', bureau], ['合上记录', shut]],
+  );
+  modal.className = 'wide';
+  rememberLayer('WITNESS', { id, line: say });
+  function present(c) {
+    const e = c.id,
+      trap = id === 'arthur' && t && ['report', 'm10'].includes(e) && (e !== 'm10' || choice(11) === 0);
+    if (trap) {
+      h.broken = true;
+      s.trust[id] = Math.max(0, (s.trust[id] ?? 30) - 5);
+      addFact('arthur', '亚瑟签认', w[3], ['亚瑟', '报失'], '亚瑟');
+      return question(id, '刀是我报失的，可我没杀人。登记图上是我签的字。');
     }
+    const ok =
+      w[5].includes(e) &&
+      !(e === 'm10' && choice(11) !== 0) &&
+      !(e === 'm17' && choice(18) !== 0) &&
+      !(e === 'm11' && choice(12) !== 0) &&
+      !(e === 'm9' && choice(10) !== 0);
+    if (id === 'maid' && e === 'm5')
+      return question(
+        id,
+        choice(6) === 1 ? '那是您自己的十一号杯。我收走的是七号。' : '您也喝过了？去找药剂师。',
+      );
+    const showKey = e.startsWith('m') && /^m\d+$/.test(e) ? e + '-' + choice(+e.slice(1) + 1) : e;
+    if (!h.shown.includes(showKey)) {
+      h.shown.push(showKey);
+      s.trust[id] = clamp((s.trust[id] ?? 30) + (ok ? 20 : -10));
+    }
+    if (id === 'arthur' && e === 'mirror')
+      return question(id, '林恩那柄花瓣齐全，报失的却少一瓣。你看见登记图了吗？');
+    if (id === 'maid' && e === '4-3')
+      return question(
+        id,
+        s.rolls['4-3']?.pass
+          ? '别拿水中人影作证。您问我当晚替谁披过袍子？等我把门关上再说。'
+          : '咳嗽的是我。侧门落了闩以后，外头的脚步我还听得见。',
+      );
+    if (id === 'fred' && e === 'm2' && choice(3) === 1)
+      return question(id, '是我把纸条放在茶盘下的。窗格上压着十三个名字。');
+    if (!ok) return question(id, '“这份东西我无法作证。”纸被推回桌子中央。');
+    if (id === 'arthur' && e === 'register' && !h.broken) {
+      h.trap = true;
+      return question(id);
+    }
+    if (id === 'eve' && e === 'register')
+      addFact('motive', '伊芙琳 · 誓词', w[3], ['玛丽夫人', '改誓词'], '伊芙琳');
+    if (id === 'maid')
+      addFact('maid', '女仆口供', w[3], ['玛丽夫人', '递酒', '喝完', '里昂', '七号杯'], '女仆');
+    if (id === 'mary' && ['maid', 'window'].includes(e))
+      addFact('mary', '夫人的改口', w[3], ['玛丽夫人', '递酒'], '玛丽');
+    if (id === 'drug' && e === 'm5')
+      return question(
+        id,
+        choice(6) === 1
+          ? '十一号杯封口完整。送检的七号杯并非这一只。'
+          : '您也喝过酒？今天起别信那些自己长出来的字。',
+      );
+    if (id === 'sheriff' && ['4', '7'].includes(e) && !s.submitted.includes(+e)) return fileClue(+e);
+    question(
+      id,
+      id === 'eve' && !held('motive')
+        ? '原先说五月走。那一夜，我从月升等到天亮。'
+        : id === 'arthur' && !h.broken
+          ? '请把刀柄的登记图拿给我看。'
+          : id === 'sheriff' && e !== '4'
+            ? '我把这项记在簿子上。能否调人，还要看拓纸与检单。'
+            : w[3],
+    );
   }
-  const tabs = ['家书纪事', '现场与证言'];
-  const receipt = s.submitted.length ? '霍夫曼已收　' + s.submitted.map((i) => sites[i][5]).join('、') : '';
-  const routes = [
-    s.seen['3-2'] && '已查过柴房门闩',
-    s.promise && '亚瑟答应撑门',
-    s.rescued && '十二人已撤离',
-  ].filter(Boolean);
-  const status = [receipt, routes.join('　·　')].filter(Boolean);
-  const source = index ? '卡片沿用案发或证言日期。点一条记录，可在板上核对。' : '依事情发生的先后排列。点一条记录，翻回原信。';
-  popup('查案笔录', 'Hanwick  ·  Register  No. 07',
-    '<div class="ledger-tabs">' +
-      tabs.map((t,i) => '<button aria-pressed="' + (i === index) + '">' + t + '</button>').join('') +
-    '</div><div class="ledger-summary">' +
-      status.map((t) => '<div>' + esc(t) + '</div>').join('') + source +
-    '</div><div class="ledger-pages">' +
-    (rows.length ? rows.map((r) =>
-      '<button class="record"><time>' + esc(r.date) + '</time><span><small>' + esc(r.tag) +
-      '</small><b>' + esc(r.title) + '</b><span>' + esc(r.body) + '</span></span>' + icon('arrow') + '</button>'
-    ).join('') : '<p>纸袋里只有一张空白的证物收据。待有实物或证词，再来翻查。</p>') +
-    '</div>', back ? [['返回推断手记', back]] : [['合上笔录', shut]]);
-  modal.className = 'ledger-dialog';
-  rememberLayer('LEDGER', { index, fromNotes: !!back });
-  all('.ledger-tabs button').forEach((b, i) => b.onclick = () => {
-    caseLedger(back, i);
-    all('.ledger-tabs button')[i].focus({preventScroll:true});
+  all('[data-show]').forEach((b) => {
+    b.onclick = () => present(pool[b.dataset.show]);
+    b.ondragstart = (e) => e.dataTransfer.setData('text/plain', b.dataset.show);
   });
-  all('.ledger-pages .record').forEach((b, i) => b.onclick = () => {
-    rememberLayer(null);
-    rows[i].action();
+  $('mouth').ondragover = (e) => e.preventDefault();
+  $('mouth').ondrop = (e) => {
+    e.preventDefault();
+    const c = pool[e.dataTransfer.getData('text/plain')];
+    if (c?.id) present(c);
+  };
+  hud();
+  save();
+}
+function fileClue(i) {
+  let s = state;
+  s.submitted.push(i);
+  const msg =
+    s.submitted.length === 2
+      ? '两份物证都到了。我的人会守住西岸。钟响时，你可以走另一条路。'
+      : i === 4
+        ? '我叫巡警去查两家长袍。还缺能交给验尸官的杯底检单。'
+        : '我派人保护送检的女仆。还缺湖岸袖纹的拓纸。';
+  addFact('file' + i, '收据 · ' + sites[i][5], msg, [], '治安官');
+  question('sheriff', msg);
+}
+// Each pair [source, identity] refers to the original observer, not the number of retellings.
+const records = [
+  [
+    '酒杯',
+    '10.17 · 小客厅 · 里昂、女仆',
+    '玛丽夫人',
+    '递酒',
+    { window: '伊芙琳', maid: '女仆', m11: '约翰', mary: '玛丽' },
+    '两名不同的在场人。收杯和递杯要分开。',
+    '目击',
+  ],
+  [
+    '黑布',
+    '10.18 · 橡树林与湖岸 · 约翰、霍夫曼',
+    '两家',
+    '共用袖纹',
+    { cloth: '现场', 4: '拓印' },
+    '核对死者手中原物与带有两家记录的拓纸。',
+    '事实',
+  ],
+  [
+    '失刀',
+    '10.03 至 18 · 报失处与橡树林 · 亚瑟、约翰',
+    '亚瑟',
+    '报失',
+    { report: '登记', knife: '现场', arthur: '亚瑟' },
+    '要有登记图，再核对刀柄或报失人的签认。',
+    '事实',
+  ],
+  [
+    '动机',
+    '10.17 · 庄园 · 伊芙琳、名册执笔人',
+    '玛丽夫人',
+    '改誓词',
+    { register: '名册', motive: '伊芙琳', m17: '改稿' },
+    '原册之外，还需誓词改动的出处。不能凭动机指认持刀人。',
+    '推断',
+  ],
+  [
+    '持刀',
+    '10.18 · 橡树林 · 死者里昂，目击者待查',
+    '不详',
+    '持刀',
+    { autopsy: '验尸', knife: '现场', report: '登记', cloth: '现场', mirror: '林恩案' },
+    '核对验尸官签字、现场和报失记录。在证据尽头可以保留空白。',
+    '审慎保留',
+  ],
+];
+const subjects = ['玛丽夫人', '里昂', '伊芙琳', '女仆', '亚瑟', '弗雷德', '劳伦', '两家', '不详'];
+const verbs = ['递酒', '喝完', '报失', '持刀', '改誓词', '共用袖纹', '死因待定'];
+// A quotation is an alias of its original source; copying it cannot create a second witness.
+function sourceKey(i, id) {
+  const c = proof(id);
+  if (!c || c.page == null) return id;
+  if (c.page === 9 && i === 1 && c.text.includes('布上三道弯线，向同一个圆心收拢')) return 'cloth';
+  if (c.page === 9 && [2, 4].includes(i) && c.text.includes('刀柄刻着玫瑰，最底下缺了一瓣'))
+    return 'knife';
+  if (c.page === 10 && c.text.includes('亚瑟·汉森报失玫瑰刀')) return 'report';
+  if (c.page === 11 && c.text.includes('我隔窗看见母亲递酒')) return 'window';
+  if (c.page === 11 && c.text.includes('亲眼看见玛丽将矮脚杯递给里昂')) return 'm11';
+  return id;
+}
+function recordValid(i, d) {
+  if (!d) return false;
+  const [, , who, what, allowed] = records[i];
+  const ids = d.proofs.map((k) => sourceKey(i, k));
+  if (d.who !== who || d.what !== what || !ids.every((id) => proof(id) && allowed[id])) return false;
+  if ((ids.includes('m11') && choice(12) !== 0) || (ids.includes('m17') && choice(18) !== 0))
+    return false;
+  return (
+    new Set(ids.map((id) => allowed[id])).size >= (i === 4 ? 3 : 2) &&
+    (i !== 4 || (ids.includes('autopsy') && ids.includes('report') && ids.includes('knife'))) &&
+    (i !== 2 || ids.includes('report')) &&
+    (i !== 3 || ids.includes('register'))
+  );
+}
+const confirmed = (i) => recordValid(i, state.signed[i]);
+function caseLedger(i = 1, message = '') {
+  const s = state;
+  if (s.at < 9)
+    return popup(
+      '维尔的笔录',
+      'Reading desk',
+      '<p>第十封出现命案后才可立卷。现在请在信上点划线收词，或打开墨迹簿摘录。</p>',
+      [
+        ['查阅证物', files],
+        ['墨迹簿', notes],
+      ],
+    );
+  const d = (s.drafts[i] ??= { who: '', what: '', proofs: [] });
+  const [title, where, , , , hint, level] = records[i];
+  const missingGuide = [
+    !held('maid') && '先从药剂铺问收杯人，或重读第十二封。',
+    !held(4) && '去湖岸拓下界石上的纹路。',
+    !held('report') && '等治安官带来报失记录。',
+    !held('register') && '请伊芙琳取来原册。',
+    !held('autopsy') && '向霍夫曼申请复验。',
+  ][i];
+  const pool = available().filter(
+    (c) =>
+      !c.id.startsWith('file') && !c.id.startsWith('voice') && !c.id.endsWith('-3') && c.id !== 'knock',
+  );
+  const tokens = (arr, k) =>
+    arr
+      .map(
+        (v, n) =>
+          '<button draggable="true" class="' +
+          ((k === 'proofs' ? d.proofs.includes(v.id) : d[k] === v) ? 'chosen' : '') +
+          '" data-slot="' +
+          k +
+          '" data-index="' +
+          n +
+          '">' +
+          esc(v.title || v) +
+          '</button>',
+      )
+      .join('');
+  const rows = {
+    who: s.words.filter((v) => subjects.includes(v)),
+    what: s.words.filter((v) => verbs.includes(v)),
+    proofs: pool,
+  };
+  const fields = ['谁', '做了什么', '依据 · ' + (i === 4 ? '三份含验尸' : '两个独立来源')];
+  let status = confirmed(i) ? '已签 · ' + level : s.signed[i] ? '旧稿 · 出处已变' : '草稿';
+  popup(
+    '询问笔录 · ' + status,
+    'Case 07　/　' + title,
+    '<div class="chips">' +
+      records
+        .map(
+          ([t], n) =>
+            '<button data-rec="' +
+            n +
+            '" class="' +
+            (n === i ? 'chosen' : '') +
+            '">' +
+            (confirmed(n) ? '✓ ' : '') +
+            t +
+            '</button>',
+        )
+        .join('') +
+      '</div><p>' +
+      (i === 0 && s.at < 11
+        ? '十月 · 酒杯的去向尚待后信'
+        : i === 2 && s.at < 10
+          ? '十月 · 尚未查阅报失簿'
+          : i === 3 && s.at < 11
+            ? '十月 · 未取得集会记录'
+            : where) +
+      '</p><p class="minor">点词或拖到同栏空格，重按依据可撤下。候选词均待证。</p>' +
+      (message ? '<p class="quote">' + esc(message) + '</p>' : '') +
+      Object.keys(rows)
+        .map(
+          (k, n) =>
+            '<div class="slot" data-drop="' +
+            k +
+            '"><small>' +
+            fields[n] +
+            '</small>　' +
+            esc(
+              (k === 'proofs' ? d.proofs.map((id) => proof(id)?.title || '旧稿').join('、') : d[k]) ||
+                '________',
+            ) +
+            '</div><div class="chips">' +
+            (tokens(rows[k], k) || '还没有词，去信中收词或质询。') +
+            '</div>',
+        )
+        .join('') +
+      '<p class="minor">' +
+      (missingGuide || hint) +
+      '</p>',
+    [
+      [
+        '核验并签字',
+        () => {
+          if (!recordValid(i, d))
+            return caseLedger(
+              i,
+              '仍作草稿。来源、动作或在场范围还不能互证。' +
+                (d.what === '持刀' ? '谁亲眼见过刀被拿起？' : ''),
+            );
+          s.signed[i] = JSON.parse(JSON.stringify(d));
+          recover('sign' + i, 3);
+          fx('paper');
+          caseLedger(
+            i,
+            '已签署 · ' +
+              level +
+              '。' +
+              [
+                '递杯不能证明投药。',
+                '同纹不能认人。',
+                '报失后的十五天仍然空白。',
+                '独占利益属于动机假说。',
+                '现有证据不足以指认持刀人。',
+              ][i],
+          );
+        },
+        'primary',
+        !!s.ending || confirmed(i),
+      ],
+      [
+        '清空草稿',
+        () => {
+          delete s.drafts[i];
+          caseLedger(i);
+        },
+        'outline',
+        !!s.ending || confirmed(i),
+      ],
+      ['质询室', bureau],
+      ['合起', shut],
+    ],
+  );
+  modal.className = 'wide';
+  all('[data-rec]').forEach((b) => (b.onclick = () => caseLedger(+b.dataset.rec)));
+  function fill(k, j) {
+    if (s.ending || confirmed(i) || !rows[k]?.[j]) return;
+    const v = rows[k][j];
+    if (k === 'proofs')
+      d.proofs = d.proofs.includes(v.id) ? d.proofs.filter((id) => id !== v.id) : d.proofs.concat(v.id);
+    else d[k] = v;
+    const y = inside.scrollTop;
+    caseLedger(i);
+    inside.scrollTop = y;
+  }
+  all('[data-slot]').forEach((b) => {
+    b.onclick = () => fill(b.dataset.slot, +b.dataset.index);
+    b.ondragstart = (e) => e.dataTransfer.setData('text/plain', b.dataset.slot + ':' + b.dataset.index);
   });
+  all('[data-drop]').forEach((b) => {
+    b.ondragover = (e) => e.preventDefault();
+    b.ondrop = (e) => {
+      e.preventDefault();
+      const [k, j] = e.dataTransfer.getData('text/plain').split(':');
+      if (k === b.dataset.drop) fill(k, +j);
+    };
+  });
+  rememberLayer('LEDGER', { id: i });
 }
 $('ledger').onclick = () => caseLedger();

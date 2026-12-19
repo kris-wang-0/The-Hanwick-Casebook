@@ -95,18 +95,22 @@ const pins = [
 ];
 let camera, tripDone;
 function canVisit(i) {
-  return !state.ending && act() === 1 && state.at >= sites[i][2];
-}
-// A letter needs one more main exhibit than its predecessor. Unsearched sites
-// are a separate count, and only the last invitation mentions the ritual.
-function mainEvidenceLeft() {
-  return Math.max(0, state.at - 8 - state.visited.length);
+  return !state.ending && act() === 1 && choice(15) !== 1 && state.at >= sites[i][2];
 }
 // Preview crops use the same outdoor painting as the atlas. Do not load the
 // scene, actor, clue names or inspection controls until the visit is unlocked.
 const viewpoints = [
-  [30, 35], [17, 20], [9, 31], [37, 23], [55, 80], [86, 73],
-  [16, 62], [34, 69], [8, 77], [83, 17], [91, 13],
+  [30, 35],
+  [17, 20],
+  [9, 31],
+  [37, 23],
+  [55, 80],
+  [86, 73],
+  [16, 62],
+  [34, 69],
+  [8, 77],
+  [83, 17],
+  [91, 13],
 ];
 function previewLocation(i, title) {
   const date = letters[sites[i][2]][0];
@@ -140,34 +144,18 @@ function previewLocation(i, title) {
   save();
 }
 function mapProgress() {
-  const left = mainEvidenceLeft();
-  const waiting = sites.filter((_, i) => canVisit(i) && !state.visited.includes(i)).length;
-  const locked = sites.length - state.visited.length - waiting;
-  const eve = state.at === 14;
-  const goal = eve ? '赴约' : '推进来信';
-  const next = left ? '再取 ' + left + ' 件主证' + goal : eve ? '可赴约' : '可回书桌收信';
   return (
-    '<div class="mapProgress"><strong>已取证 ' + state.visited.length + ' / ' + sites.length +
-    '</strong><p>' + next +
-    (eve ? ' · 焚骨 ' + [0, 1, 2].filter(ready).length + ' / 3' : '') +
-    '</p><p>剩余可查 ' + waiting + ' 处' +
-    (locked ? ' · 未开放 ' + locked + ' 处' : '') +
+    '<div class="mapProgress"><strong>' +
+    lunar()[0] +
+    ' · ' +
+    state.trips.length +
+    ' 处足迹</strong><p>' +
+    esc(promptLine()) +
     '</p></div>'
   );
 }
 function mapHint(i) {
-  if (i === 0 && state.at >= 11) {
-    if (!hasWitness('register')) return '伊芙琳带来了名册。';
-    if (!hasWitness('motive')) return '还可向伊芙琳追问名册上的人。';
-  }
-  if (i === 3 && hasWitness('register') && !state.promise) return '可给亚瑟看看名册。';
-  if (i === 7 && state.visited.includes(7)) {
-    if (!hasWitness('maid')) return '找霍夫曼查看女仆证言。';
-    if (state.seen['4-3'] && !hasWitness('followup')) return '可向女仆追问湖边的身影。';
-  }
-  if ((i === 4 || i === 7) && exhibits.some((n) => state.visited.includes(n) && !state.submitted.includes(n)))
-    return '可向霍夫曼提交物证。';
-  return places[i].hint;
+  return state.visited.includes(i) ? siteQuestions[i] : places[i].hint;
 }
 function locations(resume = false) {
   const active = act() === 1 && !state.ending;
@@ -340,10 +328,10 @@ function locations(resume = false) {
       name +
       '</strong><p>' +
       (ok
-        ? (state.visited.includes(i) ? '已取证' : '未取证') +
-          ' · ' + fareLabel(i) +
-          '　' + mapHint(i)
-        : state.ending || act() === 2 ? '卷宗已封存' : dates(letters[req][0]) + ' 开放') +
+        ? (state.visited.includes(i) ? '已取证' : '未取证') + ' · ' + fareLabel(i) + '　' + mapHint(i)
+        : state.ending || act() === 2
+          ? '卷宗已封存'
+          : dates(letters[req][0]) + ' 开放') +
       '</p>';
     $('trail').setAttribute(
       'points',
@@ -353,17 +341,34 @@ function locations(resume = false) {
     );
     actionBar('mapActs', [
       ['地点索引', directoryMap],
-      [ok ? '提灯前往' : '预览外景', () => {
-        const ruin = i === 5 && !state.seen.ruin ? 8 : 0;
-        const extra = state.oil > fare(i) && state.sight > 22 && !state.seen['whisper' + i] ? 5 : 0;
-        const warning = ok && fare(i) && riskWarning(0, ruin + extra);
-        if (!warning) return travel(i, !ok);
-        popup('行前提醒', name, '<p class="warn">' +
-          (riskWarning(0, ruin) ? '' : '若遇异象，理智还会降低 5。') + esc(warning) + '</p>', [
-          ['留在地图', shut],
-          ['仍要前往', () => { shut(); travel(i, false); }],
-        ]);
-      }, 'primary'],
+      [
+        ok ? '提灯前往' : '预览外景',
+        () => {
+          const ruin = i === 5 && !state.seen.ruin ? 8 : 0;
+          const extra = 0;
+          const warning = ok && fare(i) && riskWarning(0, ruin + extra);
+          if (!warning) return travel(i, !ok);
+          popup(
+            '行前提醒',
+            name,
+            '<p class="warn">' +
+              (riskWarning(0, ruin) ? '' : '若遇异象，理智还会降低 5。') +
+              esc(warning) +
+              '</p>',
+            [
+              ['留在地图', shut],
+              [
+                '仍要前往',
+                () => {
+                  shut();
+                  travel(i, false);
+                },
+              ],
+            ],
+          );
+        },
+        'primary',
+      ],
     ]);
     if (focus || cam.zoom > 1) {
       [cam.x, cam.y] = pins[i];
@@ -383,7 +388,9 @@ function locations(resume = false) {
           '　' +
           (canVisit(i)
             ? (state.visited.includes(i) ? '已取证 · ' : isNew(i) ? '新开放 · ' : '') + fareLabel(i)
-            : active || act() === 0 ? letters[req][0] + ' 开放' : '已封存'),
+            : active || act() === 0
+              ? letters[req][0] + ' 开放'
+              : '已封存'),
         () => {
           shut();
           select(i, true);
@@ -392,13 +399,10 @@ function locations(resume = false) {
     );
   }
   function locate() {
-    const i = sites.findIndex((_, i) => canVisit(i) && !state.visited.includes(i));
-    if (i >= 0) return select(i, true);
+    const i = targetSite();
+    if (i >= 0 && canVisit(i)) return select(i, true);
     desk();
-    if (state.visited.length === sites.length) {
-      tab(2);
-      notes();
-    }
+    bureau();
   }
   function travel(i, preview) {
     const cost = preview ? 0 : fare(i);
@@ -491,7 +495,7 @@ function locations(resume = false) {
       '</p>';
   actionBar('mapActs', [
     ['地点索引', directoryMap],
-    active ? ['定位目标', locate, 'primary'] : ['回到书桌', desk, 'primary'],
+    active ? ['循疑问', locate, 'primary'] : ['回到书桌', desk, 'primary'],
   ]);
   if (start !== null) {
     select(start);

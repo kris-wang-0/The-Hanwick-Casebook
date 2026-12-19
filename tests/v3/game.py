@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 import os
 import json
 
-game=Path(os.environ['HANWICK_GAME']).resolve().as_uri() if 'HANWICK_GAME' in os.environ else (Path(__file__).resolve().parents[1]/'index.html').as_uri()
+game=Path(os.environ['HANWICK_GAME']).resolve().as_uri() if 'HANWICK_GAME' in os.environ else (Path(__file__).resolve().parents[2]/'dist/Hanwick-V3.html').as_uri()
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.getenv('HANWICK_BROWSER') or None)
  q=b.new_page(offline=True,viewport={'width':1280,'height':800},has_touch=True)

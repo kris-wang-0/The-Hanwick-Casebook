@@ -1,0 +1,166 @@
+# 汉威克事件簿 · 优化智能体注册表
+# 说明：prompt_file 里的「系统提示词」代码块可直接作为 agent 的 system prompt；
+# inputs / outputs 描述交接契约；depends_on 表示必须先完成的上游角色。
+project: 汉威克事件簿
+version: v3.0.0
+protocol: 00-协作协议.md
+report: ../测评报告/Hanwick-V2-Playtest.pdf
+baseline_score:
+  overall: 6.5
+  atmosphere: 8.5
+  guidance: 7.5
+  reasoning_fairness: 5.0
+  evidence_consistency: 5.5
+  choice_consequence: 6.0
+  resource_tradeoff: 6.5
+
+agents:
+  - id: orchestrator
+    name: 优化总控总监
+    prompt_file: roles/00-总控总监.md
+    priority: 1
+    can_approve: true
+    can_edit_code: false
+    inputs:
+      - 试玩报告全文
+      - 项目源文件清单
+      - 各专项方案与校验意见
+    outputs:
+      - 任务包（templates/任务包模板.md）
+      - 冲突裁定记录
+      - 优化执行手册
+      - 盲测三问清单
+    depends_on: []
+
+  - id: evidence-auditor
+    name: 物证与叙事一致性
+    prompt_file: roles/01-物证与叙事一致性.md
+    priority: 2
+    can_edit_code: true
+    own_files: [data/places.js, data/story.js]
+    inputs:
+      - 任务包 A-01 / A-04 片段
+      - 报告 02-03 页、05 页
+      - data/places.js、data/story.js
+    outputs:
+      - 物证五元组台账
+      - 逐条修改方案与可替换文本
+      - 称谓一致性表
+    depends_on: [orchestrator]
+
+  - id: reasoning-designer
+    name: 推理公平性设计
+    prompt_file: roles/02-推理公平性设计.md
+    priority: 2
+    can_edit_code: true
+    own_files: [js/board.js, data/story.js#pairs]
+    inputs:
+      - 任务包 A-02
+      - 报告 03 页
+      - js/board.js
+      - evidence-auditor 的物证"可证明范围"
+    outputs:
+      - 摘句字段规范
+      - 配对分类表
+      - 分级反馈文案表
+      - 前置证据表
+      - 测试用例（A 组 / B 组）
+    depends_on: [evidence-auditor]
+
+  - id: case-logic
+    name: 案件逻辑闭环
+    prompt_file: roles/03-案件逻辑闭环.md
+    priority: 2
+    can_edit_code: true
+    own_files: [data/story.js#witness, data/places.js#testimony]
+    inputs:
+      - 任务包 A-03
+      - 报告 04 页
+      - 原稿第十二章
+      - 第 6/10/11/12/15 封信、医馆与名册
+    outputs:
+      - 时间线对照表
+      - 新增证言与物证文本
+      - 两条独立来源表
+    depends_on: [orchestrator]
+
+  - id: level-flow
+    name: 流程与引导体验
+    prompt_file: roles/04-流程与引导体验.md
+    priority: 3
+    can_edit_code: true
+    own_files: [js/map.js, js/investigate.js, js/story.js#next]
+    inputs:
+      - 任务包 B-01 / B-02
+      - 报告 06 页
+      - 案例时间线（case-logic）
+    outputs:
+      - 地图口径规范
+      - NPC 对话状态表
+      - 三幕节奏表
+    depends_on: [case-logic]
+
+  - id: branch-ending
+    name: 分支与结局校验
+    prompt_file: roles/05-分支与结局校验.md
+    priority: 3
+    can_edit_code: true
+    own_files: [data/story.js#endings, js/story.js#begin/detail/burn]
+    inputs:
+      - 任务包 A-04 / A-05 / B-04
+      - 报告 07-08 页
+      - 时间线对照表（case-logic）
+    outputs:
+      - 12 结局对照表
+      - 关键分支前置条件表
+      - 权限一致性方案
+      - 修正后结局文本
+    depends_on: [case-logic]
+
+  - id: system-balance
+    name: 数值与系统平衡
+    prompt_file: roles/06-数值与系统平衡.md
+    priority: 3
+    can_edit_code: true
+    own_files: [js/mind.js, js/mind.js#settle, js/mind.js#spend]
+    inputs:
+      - 任务包 B-03
+      - 报告 09 页
+      - 三路线实测基线（灯火 23 / 理智 26 / 见闻 83 起）
+    outputs:
+      - 数值 bug 修复清单
+      - 风险收益调整表
+      - 三路线复算表
+      - 不可逆预警触发点
+    depends_on: [level-flow]
+
+workflow:
+  - stage: 拆解
+    actor: orchestrator
+    output: task_packages
+  - stage: 专项设计
+    actors: [evidence-auditor, reasoning-designer, case-logic, level-flow, branch-ending, system-balance]
+    parallel: true
+  - stage: 交叉校验
+    channels:
+      - { reviewer: evidence-auditor, reviewed: reasoning-designer, checks: 配对是否超出物证可证明的范围 }
+      - { reviewer: reasoning-designer, reviewed: evidence-auditor, checks: 物证是否仍支撑配对 }
+      - { reviewer: case-logic, reviewed: branch-ending, checks: 结局是否违背时间线 }
+      - { reviewer: branch-ending, reviewed: case-logic, checks: 新证言是否让结局不可达 }
+      - { reviewer: system-balance, reviewed: level-flow, checks: 节奏调整后数值是否够用 }
+      - { reviewer: level-flow, reviewed: system-balance, checks: 数值变化是否让某段无解 }
+  - stage: 整合
+    actor: orchestrator
+    output: 优化执行手册
+  - stage: 验收
+    actor: orchestrator
+    gates: [G1一致性, G2公平性, G3因果性]
+    blind_test: [读完第5封信, 拿到幽莲检单, 月圆前夜]
+
+conflict_priority:
+  - 案件逻辑闭环
+  - 推理公平性
+  - 物证一致性
+  - 分支与结局因果
+  - 流程引导
+  - 数值平衡

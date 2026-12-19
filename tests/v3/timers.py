@@ -3,8 +3,8 @@ import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-root = Path(__file__).resolve().parents[1]
-url = Path(os.environ.get('HANWICK_GAME', root / 'index.html')).resolve().as_uri()
+root = Path(__file__).resolve().parents[2]
+url = Path(os.environ.get('HANWICK_GAME', root / 'dist/Hanwick-V3.html')).resolve().as_uri()
 
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=os.getenv('HANWICK_BROWSER') or None)

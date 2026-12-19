@@ -5,8 +5,8 @@ import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-root = Path(__file__).resolve().parents[1]
-game = Path(os.environ.get('HANWICK_GAME', root / 'index.html')).resolve().as_uri()
+root = Path(__file__).resolve().parents[2]
+game = Path(os.environ.get('HANWICK_GAME', root / 'dist/Hanwick-V3.html')).resolve().as_uri()
 output = os.getenv('HANWICK_SHOTS')
 
 

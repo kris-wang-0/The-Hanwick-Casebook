@@ -3,8 +3,8 @@ from pathlib import Path
 import os
 from playwright.sync_api import sync_playwright
 
-ROOT = Path(__file__).resolve().parents[1]
-URL = Path(os.environ.get('HANWICK_GAME', ROOT / 'index.html')).resolve().as_uri()
+ROOT = Path(__file__).resolve().parents[2]
+URL = Path(os.environ.get('HANWICK_GAME', ROOT / 'dist/Hanwick-V3.html')).resolve().as_uri()
 shots = os.environ.get('HANWICK_SHOTS')
 
 

@@ -7,7 +7,7 @@ from pathlib import Path
 
 
 root = Path(__file__).resolve().parents[1]
-output = Path(sys.argv[1] if len(sys.argv) > 1 else "Hanwick-V3.html").resolve()
+output = Path(sys.argv[1] if len(sys.argv) > 1 else "Hanwick-V4.html").resolve()
 if output in [root / "index.html", root / "backup/index-v1.html"]:
     raise ValueError("Choose a separate destination for the portable copy")
 sources = {}

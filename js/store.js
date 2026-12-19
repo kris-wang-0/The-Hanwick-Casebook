@@ -1,7 +1,5 @@
 'use strict';
-const key = 'Hanwick.Casebook.1896.v3',
-  previous = 'Hanwick.Casebook.1896.v2',
-  legacy = 'Hanwick.Casebook.1896.v1';
+const key = 'Hanwick.Casebook.1896.v4';
 const storage = {
   read(name) {
     try {
@@ -21,7 +19,30 @@ const storage = {
 };
 function fresh() {
   return {
-    version: 3,
+    version: 4,
+    changes: {},
+    edits: [],
+    ink: 0,
+    exposed: 0,
+    moon: 0,
+    time: 0,
+    post: [],
+    replies: [],
+    words: [],
+    trust: {},
+    hearings: {},
+    rolls: {},
+    drafts: {},
+    signed: {},
+    samples: {},
+    suspicions: {},
+    conclusions: {},
+    result: null,
+    shadowInk: false,
+    knock: false,
+    seals: [],
+    rumor: '',
+    evidenceHint: -1,
     promise: false,
     rescued: false,
     submitted: [],
@@ -32,8 +53,8 @@ function fresh() {
     page: 0,
     tab: 1,
     oil: 100,
-    san: 100,
-    sight: 0,
+    san: 60,
+    sight: 30,
     breaks: 0,
     cards: [],
     links: {},
@@ -62,64 +83,9 @@ function fresh() {
     target: null,
   };
 }
-function migrate(data) {
-  const s = Object.assign(fresh(), data);
-  if (!data?.version) {
-    for (let id of s.visited) {
-      s.seen[id + '-0'] = true;
-      s.trips.push(id);
-    }
-    if (s.ending) s.screen = 'ENDING';
-  }
-  const upgrading = data && (data.version || 1) < 3;
-  if (upgrading) {
-    if (!s.oil && ['sanity', 'night'].includes(s.phase)) s.matchOil = 1;
-    // A second-edition conversation stored a copy of the former script.
-    if (s.layer?.kind === 'DIALOGUE') s.layer = null;
-    if (s.route === 'help' && s.at >= 15) s.rescued = true;
-    s.version = 3;
-  }
-  // Older editions saved copies of the prose. Keep card IDs, positions and player notes.
-  for (const card of s.cards) {
-    const [i, j] = card.object ? card.object.split('-').map(Number) : [card.site, 0];
-    if (sites[i] && (j === 3 || places[i].pins[j])) {
-      card.object = i + '-' + j;
-      Object.assign(card, currentClue(i, j, s));
-    }
-    if (card.page === 12)
-      card.text = card.text.replace('这家世袭', '这位世袭').replace('祭司', '德鲁伊守秘人');
-    if (card.page === 16)
-      card.text = card.text
-        .replace('桃木真火', '紫杉木上燃起的圣火')
-        .replace('桃木', '紫杉木')
-        .replace('真火', '圣火');
-    if (card.page === 17)
-      card.text = card.text.replace('墨玉', '黑曜石').replaceAll('玉', '石');
-    // Superseded testimony must not appear as a quotation from the revised letter.
-    // Retain the original extract privately alongside its unchanged ID, position and notes.
-    if (upgrading && card.page != null && [5, 9, 10, 11, 13, 14, 15].includes(card.page) &&
-        !letters[card.page].slice(2).join('').includes(card.text.replace(/\n/g, ''))) {
-      card.archivedText = card.text;
-      card.title = '旧版摘录 · 第 ' + (card.page + 1) + ' 封';
-      card.text = '原段已校订。请重读第 ' + (card.page + 1) + ' 封，另圈原句。';
-    }
-    normalizeOrigin(card);
-  }
-  if (upgrading) {
-    for (const i of s.visited) {
-      s.seen[i + '-0'] = true;
-      if (!s.cards.some((card) => card.site === i)) {
-        const n = s.cards.length;
-        s.cards.push(normalizeOrigin({
-          ...currentClue(i, 0, s), site: i, object: i + '-0', date: letters[sites[i][2]][0],
-          id: 'c' + n, x: n % 2 ? 53 : 2, y: 13 + Math.floor(n / 2) * 108,
-        }));
-      }
-    }
-  }
-  return s;
+function migrate(d) {
+  return d?.version === 4 ? { ...fresh(), ...d } : fresh();
 }
-// Read once all evidence and inference descriptors have loaded.
 let state,
   stored = true;
 function save() {
@@ -130,16 +96,16 @@ function settings() {
   let s = state;
   popup(
     '卷宗设置',
-    'The Hanwick Casebook  ·  III',
+    'The Hanwick Casebook  ·  IV',
     '<p>灯火 ' +
       s.oil +
       '　理智 ' +
       s.san +
       '　见闻 ' +
       s.sight +
-      '　崩溃 ' +
-      s.breaks +
-      ' 次</p>' +
+      '　墨染 ' +
+      s.ink +
+      '</p>' +
       '<p class="minor">' +
       (stored
         ? '自动存档 · 第 ' + pad(s.at + 1) + ' 封 · ' + dates(letters[s.at][0])
@@ -167,7 +133,7 @@ function slots() {
   let buttons = [];
   for (let i = 1; i <= 3; i++) {
     let name = key + '.' + i,
-      d = storage.read(name) || storage.read(previous + '.' + i);
+      d = storage.read(name);
     buttons.push([
       '存入 ' + pad(i) + '　' + (d ? '第 ' + pad(d.at + 1) + ' 封 · ' + letters[d.at][1] : '空白卷宗'),
       () => {
@@ -187,33 +153,44 @@ function slots() {
       buttons.push([
         '读取 ' + pad(i) + '　灯火 ' + d.oil + ' · 理智 ' + d.san,
         () =>
-          popup('载入卷宗？', 'Load', '<p>当前自动进度将被替换，已解锁的结局会保留。</p>', [
-            ['取消', slots],
+          popup(
+            '载入卷宗？',
+            'Load',
+            '<p>当前自动进度将被替换，已解锁的结局会保留。立石记录回退一相，家书日期不变。</p>',
             [
-              '确认读取',
-              () => {
-                let ends = [...new Set([...state.ends, ...d.ends])];
-                state = migrate({ ...d, ends, variants: { ...d.variants, ...state.variants } });
-                restore();
-              },
-              'primary',
+              ['取消', slots],
+              [
+                '确认读取',
+                () => {
+                  let ends = [...new Set([...state.ends, ...d.ends])];
+                  state = migrate({
+                    ...d,
+                    moon: Math.max(0, d.moon - 1),
+                    conclusions: { ...d.conclusions, ...state.conclusions },
+                    ends,
+                    variants: { ...d.variants, ...state.variants },
+                  });
+                  restore();
+                },
+                'primary',
+              ],
             ],
-          ]),
+          ),
       ]);
   }
   popup(
     '存档与读档',
     'Local archives',
-    '<p class="minor">每次操作都会更新自动存档。手动卷宗独立保留。</p>',
+    '<p class="minor">每次操作都会更新自动存档。手动卷宗是立石印记，载入会退一相，不影响日期。</p>',
     [...buttons, ['返回设置', settings]],
   );
 }
 function guide() {
   popup(
-    '查阅须知',
-    'Field guide',
-    '<p>你是维尔·史考特。伯父约翰受邀前往汉威克，为玛丽夫人写自传。请替产后的伯母艾拉读完家书。</p><p>划选文字，或按「标记为线索」。拖近两卡或点卡配对。金线表示两张卡上的事实相合，批注仅作记录。</p><p>查案笔录按日期整理家书和现场记录。第十封起，沿地图走访。举灯寻找线索，调查带菱形标记的实物来推进信件。可从医馆或湖岸向警长递交物证。</p><p>「史考特家」可恢复理智。连线每组最多恢复 3 点，至多六组。理智低于 40 / 20，灯耗分别增加两成 / 四成。崩溃会损失 25 / 35 / 40 灯火。重访本幕已抵达的地点免收路费。灯灭后八秒内划亮火柴，只能点燃少量备用油。见闻越高，异象越多，满百立即封卷。</p><p>月圆时有三十秒选择。离开页面不会暂停倒计时。</p>',
-    [['返回设置', settings]],
+    '维尔的读信法',
+    'The Annotator',
+    '<p>伯父约翰远赴汉威克。替伯母读信时，你发现写在页边的话，竟能传回写信的那一天。</p><p>点下划线收词。落笔批注会改变一项行动，污染 +15。翻回旧信也能改。长按一段或打开墨迹簿鉴字。</p><p>第十封起可以调查。按标题下的疑问寻找去处，质询时出示实物。填笔录须从已收词句和依据中挑选。可单独救人或查案。</p><p>调查值取见闻，另加月光修正。见闻满百或理智耗尽将封卷。灯灭强制回房，可在家休息。墨染达四十，旁批未必可信，证物与笔录始终不变。</p><p>点月相查看动静。满月启程后无法取证，三十秒选方向，随后可慢读。</p>',
+    [['回到游戏', shut, 'primary']],
   );
 }
 $('gear').onclick = settings;

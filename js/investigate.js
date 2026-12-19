@@ -70,143 +70,6 @@ function speech(n, line, alt = false, title = '交谈', actions = []) {
   modal.className = 'speech';
   rememberLayer('DIALOGUE', { n, line, alt, title });
 }
-// The police log is separate from the player's inventory. Showing a document
-// leaves it on the board and never commits the player to a final accusation.
-const exhibits = [4, 7, 0, 10];
-const witnessTitles = {
-  register: '名册首行',
-  motive: '伊芙琳的证言',
-  maid: '送酒女仆的证言',
-  followup: '女仆的补述',
-};
-function sheriffDialogue(i, filing) {
-  const held = (id) => state.visited.includes(id);
-  const filed = (id) => state.submitted.includes(id);
-  const pending = exhibits.filter((id) => held(id) && !filed(id));
-  const logged = exhibits.filter(filed).map((id) => sites[id][5]);
-  const lines = [];
-  if (logged.length) lines.push('已收' + logged.join('、') + '。');
-  if (filed(0) && !filed(10) && !held(10)) lines.push('想核对回信，还要去里昂卧房找来信。');
-  if (filed(10) && !filed(0) && !held(0)) lines.push('若有回信，去庄园的玫瑰丛找找。');
-  if (filed(4) && filed(7)) {
-    if (!hasWitness('maid'))
-      lines.push('十月四日打翻了杯子。十七日晚，谁见过里昂把酒喝下去？医馆还有女仆的口供。');
-    else if (state.seen['4-3'] && !hasWitness('followup'))
-      lines.push('你在湖边看到的那个身影，回医馆找女仆再问一句。');
-    else lines.push('四日和十七日的两只杯子，得分开记。喝完到遇害之间，还有一段时间没人说得清。');
-  } else {
-    if (!held(i) && !logged.length) lines.push(places[i].line);
-    if (!held(4) && (i !== 4 || logged.length)) lines.push('还缺拓纹，去冷月湖岸查刻符石头。');
-    if (!held(7) && (i !== 7 || logged.length))
-      lines.push(canVisit(7) ? '还缺检单，去医馆查看桌上的图谱。' : '检单要到十月二十四日才能去医馆取。');
-    if (held(7) && !hasWitness('maid'))
-      lines.push(places[7].later + (i === 4 ? '去医馆就能查阅。' : ''));
-  }
-  if (pending.length)
-    lines.push((filing ? '待登记的还有' : '请交给我登记的有') + pending.map((id) => sites[id][5]).join('、') + '。');
-  return lines.join('');
-}
-function witnessActions(i) {
-  const choices = [];
-  const offer = (id, label) => {
-    const known = hasWitness(id);
-    choices.push([
-      known ? '重读' + witnessTitles[id] : label,
-      () => {
-        if (!known)
-          recordWitness(id, witnessTitles[id], caseTestimony[id], id === 'followup' ? letters[state.at][0] : '10.24');
-        converse(i, id);
-      },
-    ]);
-  };
-  if (i === 0 && state.at >= 11) {
-    offer('register', '查看名册首行');
-    if (hasWitness('register')) offer('motive', '追问名册上的人');
-  }
-  if (i === 7 && state.visited.includes(7)) {
-    offer('maid', '查看女仆证言');
-    if (state.seen['4-3'] && hasWitness('maid')) offer('followup', '追问湖边的身影');
-  }
-  return choices;
-}
-function converse(i, repeat = null) {
-  if (state.screen !== 'SCENE' || state.scene !== i || (i !== 11 && !canVisit(i))) return;
-  const loc = places[i];
-  let second = repeat ?? !!state.talk[i];
-  if (repeat === null) state.talk[i] = (state.talk[i] || 0) + 1;
-  let title = i === 11 ? '史考特家' : '证言 · ' + sites[i][1];
-  let more = [];
-  let line;
-  if (Object.hasOwn(witnessTitles, repeat) && hasWitness(repeat)) {
-    const next = witnessActions(i).filter(([label]) => !label.startsWith('重读'));
-    popup(
-      witnessTitles[repeat],
-      sites[i][1] + ' · 已收录至线索板',
-      '<p>' + esc(caseTestimony[repeat]) + '</p>',
-      [...next, ['返回交谈', () => converse(i)], ['合上记录', shut]],
-    );
-    rememberLayer('DIALOGUE', { i, second: repeat });
-    return;
-  }
-  if (i === 4 || i === 7) {
-    second = repeat === 'file' ? 'file' : false;
-    line = sheriffDialogue(i, second === 'file');
-    if (second === 'file') {
-      title = '提交物证 · 只作登记';
-      for (const id of exhibits) {
-        if (!state.visited.includes(id)) continue;
-        const logged = state.submitted.includes(id);
-        more.push([
-          (logged ? '已交 · ' : '提交 · ') + sites[id][5],
-          () => {
-            if (!state.submitted.includes(id)) state.submitted.push(id);
-            converse(i, 'file');
-          },
-          logged ? 'outline' : 'primary',
-          logged,
-        ]);
-      }
-      more.push(['返回交谈', () => converse(i, false)]);
-    } else more.push(['提交物证', () => converse(i, 'file'), 'primary']);
-    more.push(...witnessActions(i));
-  } else if (i === 10) {
-    second = repeat === true;
-    title = second ? '给发现者的附言' : '未寄的信稿';
-    more.push([second ? '翻回正面' : '翻到背面', () => converse(i, !second), 'primary']);
-  } else if (i === 3) {
-    second = state.promise;
-    if (!second && hasWitness('register'))
-      more.push([
-        '出示名册',
-        () => {
-          state.promise = true;
-          converse(i, true);
-        },
-        'primary',
-      ]);
-  } else if (i === 0) {
-    const dateKnown = state.seen['10-1'] || state.at >= 11;
-    second = !!(second && dateKnown);
-    if (dateKnown && !second) more.push(['核对会合日期', () => converse(i, true)]);
-    more.push(...witnessActions(i));
-  } else {
-    const canAsk = i === 11 || state.visited.includes(i);
-    second = !!(second && canAsk);
-    if (canAsk && !second) more.push(['继续询问', () => converse(i, true), 'primary']);
-  }
-  if (i === 1 || i === 8)
-    more.push([
-      '请管家点一盏灯',
-      () => {
-        shut();
-        if (!recover('fred', 10)) toast('管家已经离开，灯还亮着。');
-      },
-      'outline',
-      !!state.rewards.fred || state.san === 100,
-    ]);
-  speech(loc.actor, line ?? (second ? loc.later : loc.line), second === true, title, more);
-  rememberLayer('DIALOGUE', { i, second });
-}
 function family() {
   enterScene(11, false, 0);
 }
@@ -215,7 +78,7 @@ function familyItem(j) {
   const id = ['photo', 'dove', 'reply', 'rest'][j],
     key = id === 'reply' ? 'reply' : daily(id),
     gain = [10, 5, 8, 15][j];
-  if (j === 1) fx('pigeon');
+  if (j === 1) return dovecote();
   let a = [
     '相纸边上有半枚指印。艾拉在背面写道：“今天，她已经会朝着你的椅子笑了。”',
     '灰灰缩起一只脚。白白挨了过来。小黑侧着头，听楼上的摇篮声。',
@@ -227,12 +90,13 @@ function familyItem(j) {
       '理智 +' + gain + (j === 3 ? ' · 休息一小时' : ''),
       () => {
         shut();
-        if (recover(key, gain) && j === 3) state.clock += 60;
+        if (j === 3) return rest();
+        recover(key, gain);
         save();
         refreshPins();
       },
       'primary',
-      state.san === 100 || state.rewards[key] || state.ending,
+      (j !== 3 && (state.san === 100 || state.rewards[key])) || state.ending,
     ],
   ]);
   rememberLayer('FAMILY', { j });
@@ -281,13 +145,7 @@ function enterScene(i, preview = false, cost = 0) {
     let trace = i === 5 && !state.seen['ruin'] ? 8 : 0;
     if (trace) state.seen.ruin = true;
     if (settle(trace, 0, cost)) return;
-    let anomaly = state.sight > 22 && Math.random() < (state.sight - 12) / 160;
-    if (anomaly && !state.seen['whisper' + i]) {
-      state.seen['whisper' + i] = true;
-      if (settle(5)) return;
-      toast('背后有人念出你的姓氏。理智 −5');
-      fx('whisper');
-    } else toast('灯火 −' + cost + (trace ? '　理智 −8' : ''));
+    toast('灯火 −' + cost + (trace ? '　理智 −8' : ''));
   }
   save();
 }
@@ -299,11 +157,11 @@ function refreshPins() {
     frame = $('frame');
   if (!frame || !loc || state.screen !== 'SCENE') return;
   all('.hot').forEach((el) => el.remove());
-  const revealed = state.sight >= 20 && !home;
+  const revealed = !home && (lunar()[1] > 0 || state.seen[i + '-3']);
   const pins = loc.pins.slice();
   if (revealed) pins.push(i === 8 ? [47, 49, '重影 · 深入'] : [49, 35, '重影 · 深入']);
-  const label = (j) => (home ? '' : j === 0 ? '◆ ' : j === 3 ? '△ ' : '○ ') + pins[j][2];
-  const inspectPin = (j) => home ? familyItem(j) : investigate(i, j);
+  const label = (j) => (home ? '' : j === 3 ? '△ ' : '○ ') + pins[j][2];
+  const inspectPin = (j) => (home ? familyItem(j) : investigate(i, j));
   for (const [j, [x, y]] of pins.entries()) {
     const b = document.createElement('button');
     b.className = 'hot' + (state.seen[i + '-' + j] ? ' done' : '');
@@ -315,19 +173,17 @@ function refreshPins() {
     frame.append(b);
   }
   const known = state.visited.includes(i);
-  const guide = '◆ 主证推进来信　○ 观察　△ 重影有风险';
+  const guide = lunar()[0] + ' · ' + (revealed ? '重影可深查' : '暗相仅见实物');
   $('sentence').innerHTML =
     '<strong>' +
-    (home ? '艾拉与维尔' : known ? '已取证 · ' + sites[i][5] : '寻物 · ' + loc.pins[0][2]) +
-    '</strong><p>' + loc.hint +
+    (home ? '艾拉与维尔' : known ? '已取证 · ' + sites[i][5] : '走访 · ' + sites[i][1]) +
+    '</strong><p>' +
+    (known ? siteQuestions[i] : loc.hint) +
     (revealed && !state.seen[i + '-3'] ? '　灯下有一处重影。' : '') +
     '</p>' +
     (home ? '' : '<p class="pinGuide">' + guide + '</p>');
   actionBar('choices', [
-    [
-      home ? '与艾拉交谈' : i === 10 ? '读未寄的信稿' : '询问' + people[loc.actor].split('·')[0],
-      () => converse(i),
-    ],
+    [home ? '与艾拉交谈' : '质询与行动', () => converse(i)],
     [
       '调查清单',
       () =>
@@ -370,114 +226,200 @@ function pose(take) {
   $('frame').append(man);
   setTimeout(() => man.remove(), take ? 900 : 2200);
 }
-function investigate(i, j, probe = false, replay = false) {
-  if (state.screen !== 'SCENE' || state.scene !== i || !canVisit(i)) return;
-  const k = i + '-' + j,
-    [zone, name, req, , rise] = sites[i],
-    loc = places[i],
-    deep = j === 3;
-  const found = state.seen[k];
-  const drain = deep ? 15 : j === 0 && [1, 2].includes(i) ? 8 : loc.pins[j]?.[4] || 0;
-  const gain = deep ? 7 : j === 0 ? rise : 0;
-  const warning = !found && riskWarning(gain, drain);
-  if (!probe && !found && (deep || warning)) {
-    popup(
-      deep ? '细看重影' : '继续调查？',
-      name,
-      (deep ? '<p>灯下有一张脸。再走近些，便能看清它的嘴形。</p>' : '') +
-        '<p class="minor">' +
-        (deep ? '灯火 −' + spend(3) + '　' : '') +
-        '理智 −' + drain + '　见闻 +' + gain + '</p>' +
-        (warning ? '<p class="warn">' + esc(warning) + '</p>' : ''),
+function converse(i) {
+  if (i === 11) return speech(2, state.at >= 9 ? places[11].later : places[11].line);
+  const actions = [
+    ['进入质询室', bureau],
+    ['蹲守 · 观察月相', () => watch(i)],
+  ];
+  if ([0, 1, 4].includes(i)) actions.unshift(['放飞信鸽', dovecote]);
+  if (i === 5) actions.unshift(['立石存档', slots]);
+  if (i === 0 && state.at >= 11) actions.unshift(['借阅集会名册', roster]);
+  if (i === 3 && held('register') && !state.promise)
+    actions.unshift(['请求亚瑟接应', () => question('arthur')]);
+  if (i === 10) {
+    addFact('draft', '信稿两面', places[i].line + '\n' + places[i].later, ['里昂'], '卧房 · 未寄');
+    hud();
+  }
+  const second = !!state.talk[i];
+  state.talk[i] = true;
+  const loc = places[i];
+  let t = second ? loc.later : loc.line;
+  if (i === 3 && !state.promise && second) t = '把那本册子给我看看。我得先知道里面都有谁。';
+  if (i === 7 && !held('maid') && second) t = '送检人还在。把检单给她看，她才肯认杯子。';
+  if (i === 2 && held(2)) t = '蜡封已经打开。别把原契当成抄件寄出去。';
+  if (i === 4 && held(4)) t = '袖边两家都用。要让我的人出发，把物证交给我。';
+  speech(loc.actor, t, second, i === 10 ? '信稿 · 未寄' : sites[i][1], actions);
+}
+function watch(i) {
+  if (state.seen['watch' + i]) return readCard('watch' + i);
+  popup(
+    '蹲守 · ' + sites[i][1],
+    'Stakeout',
+    '<p>推进一格，灯火 −5。观察来往的人，也让信鸽有时间飞回来。</p>',
+    [
       [
-        ['移开目光', shut],
-        [
-          deep ? '举灯凑近' : '继续调查',
-          () => {
-            shut();
-            investigate(i, j, true);
-          },
-          'primary',
-        ],
+        '留下',
+        () => {
+          shut();
+          advanceTime();
+          state.seen['watch' + i] = true;
+          addFact(
+            'watch' + i,
+            lunar()[0] + ' · 蹲守',
+            lunar()[3] +
+              [
+                '有人从玫瑰丛取走一张空信封。',
+                '汤姆在窗格上呵气。',
+                '门后有人试银钥匙。',
+                '一只手从门缝里探出来，往上摸。',
+                '有人把袖口反卷起来。',
+                '黑影逐一试过绳套。',
+                '酒馆后门送出十三份冷餐。',
+                '女仆捧着杯盒走过。',
+                '钟楼下没有绳。',
+                '仆人把两瓶血分开放。',
+                '有人向温特伯里的方向看。',
+              ][i],
+            [],
+            sites[i][1],
+          );
+          if (!settle(0, 0, 5)) readCard('watch' + i);
+        },
+        'primary',
       ],
-    );
+      ['离开', shut],
+    ],
+  );
+}
+const fallbacks = [
+  '白线在风里飘向卧房。查那只手套。',
+  '窗纸被吹开，逆光能看清一个姓氏。',
+  '钥匙落在石阶。问弗雷德内匣的开法。',
+  '木头倒下，露出门缝。往上看。',
+  '只听见女仆房里一声咳嗽。去问她最后替谁开过门。',
+  '听见空洞的回声，试拓棺侧。',
+  '表走慢了。查告示上的年份。',
+  '杯盒摔开。问药剂师谁曾签收。',
+  '隔水传来没有钟舌的钟声，去查旧册。',
+  '炉台上只有两块碎蜡。去看印章。',
+  '纸在风中翻面，末行藏在折痕里。',
+];
+function investigate(i, j) {
+  if (state.screen !== 'SCENE' || state.scene !== i || !canVisit(i)) return;
+  let s = state,
+    k = i + '-' + j,
+    id = j ? k : String(i),
+    deep = j === 3;
+  if (i === 6 && j === 2) {
+    if (!recover(daily('tea'), 8)) toast('热茶已经凉了。');
     return;
   }
-  if (!replay && i === 6 && j === 2) {
-    if (!recover(daily('tea'), 8)) toast('杯中只剩一点茶渍。');
-  }
-  if (!found) {
-    state.seen[k] = true;
-    if (!j && !state.visited.includes(i)) state.visited.push(i);
-  }
-  // Only reveal the fold once this visit is confirmed and the player holds the original.
-  const { title: label, text: content } = currentClue(i, j);
-  if (!found) {
-    const kept = state.cards.find((c) => c.object === k || (!j && c.site === i));
-    if (kept) {
-      normalizeOrigin(Object.assign(kept, { title: label, text: content }));
-      board();
-    } else if (i !== 6 || j !== 2) {
-      addCard({
-        date: letters[req][0],
-        object: k,
-        ...(!j ? { site: i } : {}),
-        title: label,
-        text: content,
-      });
-    }
-    if (settle(drain, gain, deep ? spend(3) : 0, deep ? 'observation' : '')) return;
-    if (i === 8 && j !== 1 && state.seen['8-1'] && !state.seen.chapelBell) {
-      state.seen.chapelBell = true;
-      fx('bell');
-      toast('石板下传来一声钟响。');
-    }
-    if (deep) fx('whisper');
-  }
-  if (!replay) pose(true);
-  refreshPins();
-  fx('paper');
-  let buttons = [
-    ['继续查看', shut],
-    ['回到信桌', desk, 'primary'],
-  ];
+  if (s.seen[k]) return readCard(id);
+  const gain = deep ? 5 : j === 0 ? Math.ceil(sites[i][4] / 2) : 1,
+    loss = deep ? 7 : places[i].pins[j]?.[4] || 0,
+    cost = deep ? spend(3) : 0;
+  const take = () =>
+    safe(gain, loss, () => {
+      shut();
+      let { title, text } = clueAt(i, j);
+      let source = sites[i][1];
+      if (deep) {
+        let roll = rollCheck(k);
+        source = roll.label;
+        if (!roll.pass) text = fallbacks[i];
+        else
+          text +=
+            ' ' +
+            [
+              '追问伊芙琳那两个首字母。',
+              '问管家木束的用处。',
+              '核对外乡人的身份。',
+              '去查修道院的烛台。',
+              '可找女仆追问黑袍。',
+              '问管家立石下的人。',
+              '查一查旧报的间隔。',
+              '向女仆追问收杯。',
+              '把木束带到石室。',
+              '去查原契上的印。',
+              '向管家问书房的窗。',
+            ][i];
+        fx('whisper');
+      }
+      if (!j) {
+        s.visited.push(i);
+        s.evidenceHint = i;
+        s.lastAt = s.at;
+      }
+      if (i === 10 && !j && s.at < 11)
+        text = text.split('两道折痕')[0] + '两道折痕叠在一起，底下的字辨不清。';
+      const words = !j
+        ? [
+            ['里昂', '伊芙琳'],
+            ['守秘人'],
+            ['血誓契书'],
+            ['紫杉木'],
+            ['三重螺旋', '两家', '共用袖纹'],
+            ['湖底'],
+            ['十三人'],
+            ['洋地黄', '七号杯', '女仆', '喝完'],
+            ['黑曜石'],
+            ['劳伦'],
+            ['伊芙琳', '里昂'],
+          ][i]
+        : [];
+      s.seen[k] = true;
+      addFact(id, title, text, words, source);
+      if (i === 8 && s.seen['8-1'] && s.seen['8-0'] && !s.seen.bell) {
+        s.seen.bell = true;
+        fx('bell');
+        addFact('bell', '沉钟', '钟舌拆去七十年。水下刚敲了一声。', ['沉钟'], '修道院');
+      }
+      if (settle(loss, gain, cost)) return;
+      if (deep) {
+        changeInk(0, lunar()[1]);
+        if (s.knock) return;
+      }
+      pose(true);
+      refreshPins();
+      fx('paper');
+      popup(
+        title,
+        source,
+        '<p class="quote">' +
+          esc(text) +
+          '</p><p>' +
+          (j === 0 ? siteQuestions[i] : '') +
+          '</p><p class="minor">灯火 ' +
+          s.oil +
+          '　理智 ' +
+          s.san +
+          '　见闻 ' +
+          s.sight +
+          '</p>',
+        [
+          ['继续查看', shut],
+          ['去质询', bureau],
+          ['回到信桌', desk, 'primary'],
+        ],
+      );
+      rememberLayer('CARD', { id });
+    });
   if (deep)
-    buttons.unshift([
-      '再看一眼 · 见闻 +8　理智 −15　灯火 −' + spend(3),
-      () => {
-        rememberLayer(null);
-        if (!settle(15, 8, spend(3))) {
-          shut();
-          apparition();
-          toast('理智 −15　见闻 +8');
-        }
-      },
-    ]);
-  const repeatRisk = deep && riskWarning(8);
-  popup(
-    label,
-    (j === 0 ? 'Physical evidence' : 'Observation') + ' · ' + letters[req][0],
-    '<p class="minor">' +
-      zone +
-      ' · ' +
-      name +
-      '</p><p id="corrupt">' +
-      esc(content) +
-      '</p><p class="minor">' +
-      (found ? '已查阅' : i === 6 && j === 2 ? '热气正散去。' : '已收录至线索板') +
-      '　灯火 ' +
-      state.oil +
-      '　理智 ' +
-      state.san +
-      '　见闻 ' +
-      state.sight +
-      '</p>' +
-      (i === 4 && deep && !hasWitness('followup')
-        ? '<p>重影里的身影，或许有人认得。去医馆问问女仆。</p>'
-        : '') +
-      (repeatRisk ? '<p class="warn">再看一眼　' + esc(repeatRisk) + '</p>' : ''),
-    buttons,
-  );
-  rememberLayer('INVESTIGATION', { i, j });
-  if (!replay && deep) apparition();
+    return popup(
+      '灯下重影',
+      'd100',
+      '<p>掷出不高于 ' +
+        clamp(s.sight + lunar()[2]) +
+        ' 的点数。失手也能听见动静。异象不能作为人证。</p><p>灯火 −' +
+        cost +
+        '　理智 −7　见闻 +5　暴露 +' +
+        lunar()[1] +
+        '</p>',
+      [
+        ['掷骰深查', take, 'primary'],
+        ['移开目光', shut],
+      ],
+    );
+  take();
 }

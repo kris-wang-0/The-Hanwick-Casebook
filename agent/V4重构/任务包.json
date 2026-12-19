@@ -1,0 +1,264 @@
+[
+  {
+    "task_id": "V4-00",
+    "owner": "00-剧本与玩法重构总监",
+    "report_ref": {
+      "source": "00-重构总纲.md",
+      "section": "三、重构决策",
+      "quote": "批注改写过去"
+    },
+    "target_files": [
+      "README.md",
+      "TESTS.md"
+    ],
+    "problem": "冻结 V3 物证、折痕与撤离规则，裁定文稿冲突",
+    "change_plan": "三线复测，真人三问另记",
+    "replace_text": "详见 README.md, TESTS.md 的实现及执行手册",
+    "player_visibility": "三线复测，真人三问另记",
+    "acceptance": "三线复测，真人三问另记",
+    "depends_on": [],
+    "priority": "A",
+    "status": "已实现，真人盲测待验",
+    "annotatable": "data/ink.js · margins，按信号索引",
+    "locked_fact": "里昂死亡、三日报失、杯中洋地黄、共用袖纹。持刀人未证。",
+    "rewrite_effect": "js/ink.js · letterBody 与 rewrite。每笔 +15，沉底旧证，保留原始证词。"
+  },
+  {
+    "task_id": "V4-01",
+    "owner": "01-剧本重构师（英伦哥特化 + 去 AI 味）",
+    "report_ref": {
+      "source": "00-重构总纲.md",
+      "section": "三、重构决策",
+      "quote": "批注改写过去"
+    },
+    "target_files": [
+      "data/story.js",
+      "data/places.js",
+      "data/ink.js"
+    ],
+    "problem": "短家书与黑湖女巫团，改写第 1 至 18 封",
+    "change_plan": "第五封分清手套，第十五封分清两把刀",
+    "replace_text": "详见 data/story.js, data/places.js, data/ink.js 的实现及执行手册",
+    "player_visibility": "第五封分清手套，第十五封分清两把刀",
+    "acceptance": "第五封分清手套，第十五封分清两把刀",
+    "depends_on": [
+      "03"
+    ],
+    "priority": "A",
+    "status": "已实现，真人盲测待验",
+    "annotatable": "data/ink.js · margins，按信号索引",
+    "locked_fact": "里昂死亡、三日报失、杯中洋地黄、共用袖纹。持刀人未证。",
+    "rewrite_effect": "js/ink.js · letterBody 与 rewrite。每笔 +15，沉底旧证，保留原始证词。"
+  },
+  {
+    "task_id": "V4-02",
+    "owner": "02-玩法系统设计师（墨痕系统 · 批注改写为轴）",
+    "report_ref": {
+      "source": "00-重构总纲.md",
+      "section": "三、重构决策",
+      "quote": "批注改写过去"
+    },
+    "target_files": [
+      "js/ink.js",
+      "js/ledger.js",
+      "js/board.js"
+    ],
+    "problem": "批注、笔迹、词库和三栏笔录",
+    "change_plan": "改第五封重读第六、七、十一封，未获词不出现",
+    "replace_text": "详见 js/ink.js, js/ledger.js, js/board.js 的实现及执行手册",
+    "player_visibility": "改第五封重读第六、七、十一封，未获词不出现",
+    "acceptance": "改第五封重读第六、七、十一封，未获词不出现",
+    "depends_on": [
+      "03",
+      "01",
+      "04"
+    ],
+    "priority": "A",
+    "status": "已实现，真人盲测待验",
+    "annotatable": "data/ink.js · margins，按信号索引",
+    "locked_fact": "里昂死亡、三日报失、杯中洋地黄、共用袖纹。持刀人未证。",
+    "rewrite_effect": "js/ink.js · letterBody 与 rewrite。每笔 +15，沉底旧证，保留原始证词。"
+  },
+  {
+    "task_id": "V4-03",
+    "owner": "03-案件诡计设计师（递酒 ≠ 持刀）",
+    "report_ref": {
+      "source": "00-重构总纲.md",
+      "section": "三、重构决策",
+      "quote": "批注改写过去"
+    },
+    "target_files": [
+      "js/ledger.js",
+      "data/story.js"
+    ],
+    "problem": "分开递酒、下药、持刀和动机，核实证据来源",
+    "change_plan": "同源抄两次不能签字，拓纹不能认人",
+    "replace_text": "详见 js/ledger.js, data/story.js 的实现及执行手册",
+    "player_visibility": "同源抄两次不能签字，拓纹不能认人",
+    "acceptance": "同源抄两次不能签字，拓纹不能认人",
+    "depends_on": [],
+    "priority": "A",
+    "status": "已实现，真人盲测待验",
+    "annotatable": "data/ink.js · margins，按信号索引",
+    "locked_fact": "里昂死亡、三日报失、杯中洋地黄、共用袖纹。持刀人未证。",
+    "rewrite_effect": "js/ink.js · letterBody 与 rewrite。每笔 +15，沉底旧证，保留原始证词。"
+  },
+  {
+    "task_id": "V4-04",
+    "owner": "04-引导与节奏设计师（疑问引导条 + 月相时间轴）",
+    "report_ref": {
+      "source": "00-重构总纲.md",
+      "section": "三、重构决策",
+      "quote": "批注改写过去"
+    },
+    "target_files": [
+      "js/ui.js",
+      "js/map.js",
+      "js/story.js"
+    ],
+    "problem": "疑问指路、三鸽回信、月历和整段摘录",
+    "change_plan": "检单指向收杯人，白白可延迟一格",
+    "replace_text": "详见 js/ui.js, js/map.js, js/story.js 的实现及执行手册",
+    "player_visibility": "检单指向收杯人，白白可延迟一格",
+    "acceptance": "检单指向收杯人，白白可延迟一格",
+    "depends_on": [],
+    "priority": "A",
+    "status": "已实现，真人盲测待验",
+    "annotatable": "data/ink.js · margins，按信号索引",
+    "locked_fact": "里昂死亡、三日报失、杯中洋地黄、共用袖纹。持刀人未证。",
+    "rewrite_effect": "js/ink.js · letterBody 与 rewrite。每笔 +15，沉底旧证，保留原始证词。"
+  },
+  {
+    "task_id": "V4-05",
+    "owner": "05-结局与后果设计师（双结算 + 12 结局改两栏）",
+    "report_ref": {
+      "source": "00-重构总纲.md",
+      "section": "三、重构决策",
+      "quote": "批注改写过去"
+    },
+    "target_files": [
+      "js/story.js",
+      "js/ending.js"
+    ],
+    "problem": "分别记录仪式结果和命案结果",
+    "change_plan": "只撤离、只查案、双线通关、两线未完",
+    "replace_text": "详见 js/story.js, js/ending.js 的实现及执行手册",
+    "player_visibility": "只撤离、只查案、双线通关、两线未完",
+    "acceptance": "只撤离、只查案、双线通关、两线未完",
+    "depends_on": [
+      "01",
+      "03",
+      "02"
+    ],
+    "priority": "A",
+    "status": "已实现，真人盲测待验",
+    "annotatable": "data/ink.js · margins，按信号索引",
+    "locked_fact": "里昂死亡、三日报失、杯中洋地黄、共用袖纹。持刀人未证。",
+    "rewrite_effect": "js/ink.js · letterBody 与 rewrite。每笔 +15，沉底旧证，保留原始证词。"
+  },
+  {
+    "task_id": "V4-06",
+    "owner": "06-检定与信任度平衡师（COC 检定 + 信任度）",
+    "report_ref": {
+      "source": "00-重构总纲.md",
+      "section": "三、重构决策",
+      "quote": "批注改写过去"
+    },
+    "target_files": [
+      "js/mind.js",
+      "js/investigate.js"
+    ],
+    "problem": "信任、墨染、明暗检定和资源边界",
+    "change_plan": "污染100能继续，见闻100不可逆，取消不扣费",
+    "replace_text": "详见 js/mind.js, js/investigate.js 的实现及执行手册",
+    "player_visibility": "污染100能继续，见闻100不可逆，取消不扣费",
+    "acceptance": "污染100能继续，见闻100不可逆，取消不扣费",
+    "depends_on": [
+      "02",
+      "04"
+    ],
+    "priority": "A",
+    "status": "已实现，真人盲测待验",
+    "annotatable": "data/ink.js · margins，按信号索引",
+    "locked_fact": "里昂死亡、三日报失、杯中洋地黄、共用袖纹。持刀人未证。",
+    "rewrite_effect": "js/ink.js · letterBody 与 rewrite。每笔 +15，沉底旧证，保留原始证词。"
+  },
+  {
+    "task_id": "V4-A",
+    "owner": "A-雾",
+    "report_ref": {
+      "source": "00-重构总纲.md",
+      "section": "三、重构决策",
+      "quote": "批注改写过去"
+    },
+    "target_files": [
+      "js/ink.js",
+      "css/ink.css"
+    ],
+    "problem": "文字洇开，旧句留下划痕",
+    "change_plan": "关闭强动态后仍能辨别改写",
+    "replace_text": "详见 js/ink.js, css/ink.css 的实现及执行手册",
+    "player_visibility": "关闭强动态后仍能辨别改写",
+    "acceptance": "关闭强动态后仍能辨别改写",
+    "depends_on": [
+      "01"
+    ],
+    "priority": "B",
+    "status": "已实现，真人盲测待验",
+    "annotatable": "data/ink.js · margins，按信号索引",
+    "locked_fact": "里昂死亡、三日报失、杯中洋地黄、共用袖纹。持刀人未证。",
+    "rewrite_effect": "js/ink.js · letterBody 与 rewrite。每笔 +15，沉底旧证，保留原始证词。"
+  },
+  {
+    "task_id": "V4-B",
+    "owner": "B-骨",
+    "report_ref": {
+      "source": "00-重构总纲.md",
+      "section": "三、重构决策",
+      "quote": "批注改写过去"
+    },
+    "target_files": [
+      "js/mind.js",
+      "js/ledger.js"
+    ],
+    "problem": "投骰失败提供可追问的去向",
+    "change_plan": "同一地点不可重复掷骰刷信任",
+    "replace_text": "详见 js/mind.js, js/ledger.js 的实现及执行手册",
+    "player_visibility": "同一地点不可重复掷骰刷信任",
+    "acceptance": "同一地点不可重复掷骰刷信任",
+    "depends_on": [
+      "A"
+    ],
+    "priority": "B",
+    "status": "已实现，真人盲测待验",
+    "annotatable": "data/ink.js · margins，按信号索引",
+    "locked_fact": "里昂死亡、三日报失、杯中洋地黄、共用袖纹。持刀人未证。",
+    "rewrite_effect": "js/ink.js · letterBody 与 rewrite。每笔 +15，沉底旧证，保留原始证词。"
+  },
+  {
+    "task_id": "V4-C",
+    "owner": "C-疯",
+    "report_ref": {
+      "source": "00-重构总纲.md",
+      "section": "三、重构决策",
+      "quote": "批注改写过去"
+    },
+    "target_files": [
+      "js/board.js",
+      "js/mind.js"
+    ],
+    "problem": "湖底可以改旁批，不能改定稿",
+    "change_plan": "对照污染前后的证物和签字笔录",
+    "replace_text": "详见 js/board.js, js/mind.js 的实现及执行手册",
+    "player_visibility": "对照污染前后的证物和签字笔录",
+    "acceptance": "对照污染前后的证物和签字笔录",
+    "depends_on": [
+      "B"
+    ],
+    "priority": "B",
+    "status": "已实现，真人盲测待验",
+    "annotatable": "data/ink.js · margins，按信号索引",
+    "locked_fact": "里昂死亡、三日报失、杯中洋地黄、共用袖纹。持刀人未证。",
+    "rewrite_effect": "js/ink.js · letterBody 与 rewrite。每笔 +15，沉底旧证，保留原始证词。"
+  }
+]

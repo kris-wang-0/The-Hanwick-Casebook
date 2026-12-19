@@ -22,7 +22,7 @@ function conditions() {
   for (let k of ['calm', 'reduce']) document.body.classList.toggle(k, s[k]);
   document.body.classList.toggle('shaken', s.san < 40 && !s.calm);
   document.body.classList.toggle('critical', s.san < 30);
-  document.body.classList.toggle('visions', s.sight >= 40 && !s.calm);
+  document.body.classList.toggle('visions', lunar()[1] > 0 && !s.calm);
   document.body.classList.toggle('delirious', s.breaks >= 3 && !s.calm);
   if (s.calm) {
     document.body.classList.remove('haunt');
@@ -37,12 +37,6 @@ function recover(key, n) {
   if (state.rewards[key] || state.ending) return false;
   let before = state.san;
   if (before === 100) return false;
-  // 旁证和主证共用六次恢复。按已获奖励计数，删线、读旧档都不重置。
-  const pair = /^pair\d+$/;
-  if (pair.test(key)) {
-    if (Object.keys(state.rewards).filter((k) => pair.test(k)).length >= 6) return false;
-    n = Math.min(n, 3);
-  }
   state.san = clamp(before + n);
   state.rewards[key] = true;
   hud();
@@ -60,115 +54,236 @@ function fare(i) {
   if (state.trips.includes(i) || state.visited.includes(i)) return 0;
   return spend(Math.ceil(sites[i][3] * 0.59));
 }
-const fractureOil = [0, 25, 35, 40];
-// 预警与结算共用同一计算。见闻直接满百时，不再结算昏迷。
-function exposure(loss, gain) {
-  const san = clamp(state.san - loss),
-    sight = clamp(state.sight + gain),
-    severity = !san && sight < 100 ? Math.min(state.breaks + 1, 3) : 0;
-  return {
-    severity,
-    san: severity ? [0, 25, 20, 15][severity] : san,
-    sight: severity === 2 ? clamp(sight + 5) : sight,
-  };
-}
-function riskWarning(gain, loss = 15) {
-  const { severity, sight } = exposure(loss, gain);
-  if (sight < 100) return '';
-  return (
-    '见闻 ' + state.sight + '。' +
-    (severity === 2 ? '第二次昏迷还会增加 5 点见闻。' : '') +
-    '继续将到 100，触发不可逆结局。'
-  );
-}
-function relight() {
-  if (state.phase !== 'night' || state.oil) return 0;
-  state.oil = state.matchOil;
-  state.matchOil = 0;
-  return state.oil;
-}
-function settle(sanLoss = 0, sightGain = 0, cost = 0, after = '') {
-  const s = state,
-    before = s.oil,
-    { san, sight, severity } = exposure(sanLoss, sightGain);
-  s.san = san;
-  s.sight = sight;
-  s.oil = clamp(before - cost - fractureOil[severity]);
-  if (severity) s.breaks++;
-  if (s.sight === 100) {
-    end('eyes', ['ritual', 'false'].includes(after) ? 'moon' : '');
-    return true;
+// Eight positions on the way to the Black Loch's full moon, independent of wall time.
+const phases = [
+  ['新月', 0, 0, '一辆遮了车徽的马车在站外等人。'],
+  ['微光', 0, 0, '有人取走了门房的第二把钥匙。'],
+  ['蛾眉', 0, 0, '仆人在客房北窗钉了一颗钉子。'],
+  ['上弦', 30, 5, '湖边多了一排赤足的脚印。'],
+  ['盈月', 30, 5, '黑袍人用灯照过每一扇窗。'],
+  ['盈凸', 30, 5, '有人把十三根绳索运过浅滩。'],
+  ['望前', 30, 5, '集会名册被拆开，重新排了次序。'],
+  ['满月', 100, 15, '女巫团封住了湖西的车道。'],
+];
+const lunar = () => phases[state.moon];
+const tainted = () => state.ink >= 40 || state.shadowInk;
+function advanceTime(major = true) {
+  const s = state;
+  if (major) s.moon = Math.min(s.at >= 14 ? 7 : 6, s.moon + 1);
+  s.time++;
+  for (const msg of s.post.filter((m) => m.due <= s.time)) {
+    s.replies.push(msg);
+    fx('pigeon');
+    toast(msg.bird + '回来了 · 查看鸽房');
   }
-  // 只在灯刚熄灭时保留备用油。昏迷后查看提灯会再次进入此处。
-  if (!s.oil && before) s.matchOil = Math.min(10, Math.ceil(before / 2));
-  if (severity) {
-    s.layer = null;
-    s.phase = 'sanity';
-    s.position = 11;
-    s.after = after;
-    s.screen = 'DESK';
-    s.scene = -1;
-    clearStage();
-    hud();
-    save();
-    phase();
-    return true;
-  }
-  if (!s.oil) {
-    s.layer = null;
-    s.phase = 'night';
-    s.after = after;
-    s.until = Date.now() + 8000;
-    save();
-    hud();
-    phase();
+  s.post = s.post.filter((m) => m.due > s.time);
+  hud();
+  save();
+}
+function riskWarning(gain, loss = 0) {
+  return state.sight + gain >= 100 || state.san <= loss
+    ? '见闻 ' + state.sight + '，理智 ' + state.san + '。继续会触发不可逆结局《湖底来信》。'
+    : '';
+}
+function safe(gain, loss, fn) {
+  const warning = riskWarning(gain, loss);
+  if (!warning) return fn();
+  popup('封卷警告', 'No return', '<p class="warn">' + warning + '</p>', [
+    ['取消，不作变动', shut],
+    ['确认继续', fn],
+  ]);
+}
+function settle(loss = 0, gain = 0, cost = 0) {
+  let s = state;
+  s.san = clamp(s.san - loss);
+  s.sight = clamp(s.sight + gain);
+  s.oil = clamp(s.oil - cost);
+  if (!s.san || s.sight === 100) {
+    end('eyes', s.san ? 'sight' : 'san');
     return true;
   }
   hud();
   save();
+  if (!s.oil && cost) {
+    s.position = 11;
+    s.phase = 'out';
+    desk();
+    popup(
+      '灯灭了',
+      'Home',
+      '<p>约翰摸黑回房。今夜的记录已经收好。歇到换班，补油后再出门。</p>',
+      [['回房休息', rest, 'primary']],
+      true,
+    );
+    return true;
+  }
   return false;
 }
-function sanityEvent() {
-  let n = Math.min(3, state.breaks);
+function rest() {
+  shut();
+  const s = state;
+  if (s.ending) return;
+  s.phase = '';
+  s.oil = clamp(s.oil + 40);
+  if (!s.rewards[daily('sleep')]) {
+    s.san = clamp(s.san + 15);
+    s.rewards[daily('sleep')] = 1;
+  }
+  s.clock += 60;
+  advanceTime();
+  desk();
+  toast('换班 · 灯火 ' + s.oil + '　理智 ' + s.san);
+}
+function rollCheck(id) {
+  const target = clamp(state.sight + lunar()[2]),
+    d = 1 + Math.floor(Math.random() * 100);
+  return (state.rolls[id] = {
+    target,
+    d,
+    pass: d <= target,
+    label: 'd100 · ' + d + ' / ' + target + (d <= target ? ' 成功' : ' 失手'),
+  });
+}
+function changeInk(ink, exposure) {
+  const s = state;
+  s.ink = clamp(s.ink + ink);
+  s.exposed = clamp(s.exposed + exposure);
+  if (s.ink === 100 || s.exposed === 100) s.knock = true;
+  hud();
+  save();
+  if (s.knock) knocking();
+}
+function knocking() {
+  const s = state;
   popup(
-    '迷失 · 第 ' + state.breaks + ' 次',
-    'Sanity fracture',
-    '<p>' +
-      [
-        '',
-        '你在镇口醒来。提灯横卧在鞋旁，煤油淌了一地。',
-        '井底传来维尔读信的声音。你睁开眼，已经坐在镇口的石阶上。',
-        '镇口的路牌写着你的名字。你在口袋里摸到一张回家的车票，日期是一百年前。',
-      ][n] +
-      '</p><p>' +
-      (state.oil ? '灯火 −' + fractureOil[n] : '灯火耗尽') +
-      '　昏迷醒来，理智剩余 ' +
-      state.san +
-      (n === 2 ? '　见闻 +5' : '') +
-      '</p><p class="minor">已退回安全地点。证物与推断全部保留。</p>',
+    '有人在敲门',
+    'Three knocks',
+    '<p>门外的人用你的声音问：“这一笔，算谁写的？”</p><p>门铃不响。门缝里流进一线黑水。旧案卷还在桌上。</p>',
     [
-      [
-        state.oil ? '稳住呼吸' : '查看提灯',
-        () => {
-          state.phase = '';
-          shut();
-          if (!state.oil) settle(0, 0, 0, state.after);
-          else resumeAfter();
-        },
-        'primary',
-      ],
+      ['关灯躲过 · 回房，灯火减半', () => finish(false)],
+      ['隔门听完 · 理智 −8', () => finish(true), 'outline', s.san <= 8],
     ],
     true,
   );
+  function finish(listen) {
+    s.ink = Math.min(65, s.ink);
+    s.exposed = Math.min(30, s.exposed);
+    s.knock = false;
+    if (listen) {
+      s.san -= 8;
+      addFact(
+        'knock',
+        '门缝下的湿纸',
+        '字向左倒。每一笔末端都有细砂。请比对第九封。',
+        ['湖底'],
+        '夜访',
+      );
+    } else s.oil = Math.ceil(s.oil / 2);
+    desk();
+    renderText();
+    advanceTime();
+  }
 }
-function resumeAfter() {
-  let task = state.after;
-  state.after = '';
-  save();
-  if (task === 'ritual') ritual();
-  else if (task === 'false') end('false');
-  else if (task === 'observation' && state.screen === 'SCENE') {
-    // The card was already recorded and charged before the flame went out.
-    investigate(state.scene, 3, false, true);
-  } else if (state.screen === 'DESK') desk();
+function moonBook() {
+  popup(
+    '湖上月历',
+    'Lunar Watch',
+    '<p>读到关键来信、休息或蹲守会推进月相。满月由第十五封引来，启程才封路。手动读档退一相。重访不收路费。</p><p>灵视 ' +
+      lunar()[1] +
+      '　深查暴露 +' +
+      lunar()[1] +
+      '　检定修正 +' +
+      lunar()[2] +
+      '</p>' +
+      phases
+        .map(
+          ([n, _, __, t], i) =>
+            '<p class="' +
+            (i === state.moon ? 'quote' : 'minor') +
+            '">' +
+            n +
+            '　' +
+            (i <= state.moon ? t : '雾未散') +
+            '</p>',
+        )
+        .join(''),
+    [['合起', shut]],
+  );
+}
+const pigeonNames = ['灰灰', '白白', '小黑'];
+const mail = [
+  [
+    '纸上的痕迹是谁留的？',
+    '管家借过一张吸墨纸。回看第一封。',
+    '汤姆说第三封里的茶盘有夹层。',
+    '有砂的墨是从湖底灌的。再看第九封。',
+  ],
+  [
+    '黑布的绣法有几家在用？',
+    '问霍夫曼要封袋，拿去比湖岸的石头。',
+    '里昂的来信在玫瑰丛，手套在卧房。',
+    '衣服不认主人。去问落闩的那个人，别问水。',
+  ],
+  [
+    '七号杯经了谁的手？',
+    '药剂铺另留了送检人的签名。',
+    '伊芙琳想叫你再看第十二封。她站在窗外。',
+    '别再看杯子。把笔放回十七日晚那架钢琴上。',
+  ],
+];
+function dovecote() {
+  const s = state;
+  popup(
+    '鸽房',
+    'Pigeon Post',
+    '<p>在家中、玫瑰丛、书房或湖岸发信。收新信、蹲守或休息后查看回信。墨染高时私信会迟到，暴露会招来截信。</p>' +
+      s.post.map((m) => '<p>' + m.bird + ' · 在途，余 ' + (m.due - s.time) + ' 步</p>').join('') +
+      s.replies
+        .slice()
+        .reverse()
+        .map((m) => '<p class="quote">' + m.bird + '　' + m.q + '<br>' + m.text + '</p>')
+        .join(''),
+    [
+      ...mail
+        .map(([q], i) => [
+          q,
+          () => dispatchBird(i),
+          'outline',
+          s.ending ||
+            s.at > 14 ||
+            (![0, 1, 4, 11].includes(s.scene) && s.screen === 'SCENE') ||
+            (i === 1 && s.at < 9) ||
+            (i === 2 && !held(7)),
+        ])
+        .filter((_, i) => i === 0 || (i === 1 && s.at >= 9) || (i === 2 && held(7))),
+      ['关闭', shut],
+    ],
+  );
+}
+function dispatchBird(q) {
+  const s = state;
+  popup(
+    mail[q][0],
+    'Choose a bird',
+    '<p>灰灰送公函，白白走私宅，小黑飞进雾里。每只鸽子一次只能捎一个问题。</p>',
+    pigeonNames.map((bird, i) => [
+      bird + [' · 公开', ' · 私下', ' · 禁忌，暴露 +30'][i],
+      () => {
+        let text = mail[q][i + 1],
+          due = s.time + 1;
+        if (i === 1 && s.ink >= 40) due++;
+        if (i === 1 && choice(2) === 1 && q === 0)
+          text = '汤姆认出小孩的鞋印了。去看第四封楼梯边的声音。';
+        if (i === 1 && s.exposed >= 45) text = '封蜡已破，信纸一片空白。';
+        if (i === 2 && s.ink >= 40) text += '　〔淡墨后添〕别让维尔读。';
+        s.post.push({ bird, text, due, q: mail[q][0] });
+        shut();
+        fx('pigeon');
+        changeInk(0, i === 2 ? 30 : 0);
+        toast(bird + '已飞离窗台');
+      },
+      'outline',
+      s.post.some((m) => m.bird === bird) || (i === 0 && choice(14) === 0 && s.at >= 13),
+    ]),
+  );
 }

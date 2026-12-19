@@ -17,6 +17,7 @@ function shut() {
   modal.close();
 }
 function popup(head, caption, content, actions = [], fixed = false) {
+  if (state.layer) rememberLayer(null);
   $('close').hidden = fixed;
   modal.className = '';
   modal.oncancel = (e) => {
@@ -90,45 +91,37 @@ function hud() {
   meter('san', s.san);
   meter('sight', s.sight);
   conditions();
-  $('shadow').className = s.sight >= 42 ? 'on' : '';
-  $('act').innerHTML = ornament + ['第一幕 · 读信', '第二幕 · 查案', '第三幕 · 月圆'][a] + ornament;
+  $('shadow').className = tainted() && !s.calm ? 'on' : '';
+  $('act').innerHTML = ornament + ['第一幕 · 借笔', '第二幕 · 诘问', '第三幕 · 沉钟'][a] + ornament;
   $('act').lastChild.style.transform = 'scaleX(-1)';
-  $('sub').textContent = ['The Letters', 'The Inquiry', 'The Full Moon'][a];
-  $('sites').innerHTML = icon('map') + (a === 1 && !s.ending ? '调查地点' : '汉威克地图');
-  $('sites').disabled = false;
-  let left = mainEvidenceLeft();
+  $('sub').textContent = s.ending ? '卷宗封存 · 查阅双结算' : promptLine();
+  $('sites').innerHTML = icon('map') + (a === 1 && !s.ending ? '提灯调查' : '汉威克地图');
   $('next').innerHTML =
     (s.ending
       ? '查看结局'
       : s.page < s.at
         ? '返回最新信札'
-        : a === 1 && left
-          ? '前往调查'
-          : s.at === 14
-            ? '赴月圆之约'
-            : s.at === 15
-              ? '开启石棺'
-              : s.at === 17
-                ? '重临冷月湖'
-                : '阅读下一封') + icon('arrow');
-  $('hint').innerHTML =
-    icon('hour') +
-    (s.ending
-      ? '卷宗已封存'
-      : a === 0
-        ? '替伯母读信，留意异样'
-        : a === 1
-          ? left
-            ? '再查 ' + left + ' 处，等候来信'
-            : '整理线索，核对推断'
-          : '月圆之后，雾锁全镇');
+        : s.at === 14
+          ? '赴月圆之约'
+          : s.at === 17
+            ? '开启石棺'
+            : '阅读下一封') + icon('arrow');
+  $('mark').disabled = !!s.ending || (s.at > 14 && s.page < 15);
+  $('mark').innerHTML = icon('pen') + (s.changes[s.page] != null ? '重写批注' : '落笔批注');
+  board();
 }
 function directory() {
   $('letters').innerHTML = letters
     .map(
       (l, i) =>
         '<button class="entry ' +
-        (i === state.page ? 'active' : '') +
+        (i === state.page
+          ? 'active'
+          : state.unread?.includes(i)
+            ? 'revised'
+            : state.changes[i] != null
+              ? 'marked'
+              : '') +
         '" ' +
         (i > state.at ? 'disabled' : '') +
         '><span>' +
@@ -160,48 +153,9 @@ function overflow() {
   let r = $('read');
   r.classList.toggle('overflowing', r.scrollHeight > r.clientHeight + 2);
 }
-function renderText() {
-  let l = letters[state.page],
-    snips = state.cards.filter((c) => c.page === state.page).map((c) => c.text);
-  $('number').textContent = 'No. ' + pad(state.page + 1);
-  $('title').textContent = l[1];
-  let text = l.slice(2);
-  if (state.page === 15 && state.detail) text.splice(2, 0, state.detail);
-  $('letter').innerHTML =
-    text
-      .map((t) => {
-        let mask = Array(t.length).fill(false);
-        for (let str of snips)
-          for (let part of str.split(/\n+/)) {
-            if (!part) continue;
-            let at = t.indexOf(part);
-            if (at >= 0) mask.fill(true, at, at + part.length);
-          }
-        return (
-          '<p>' +
-          t
-            .split('')
-            .map(
-              (v, j) =>
-                (mask[j] && !mask[j - 1] ? '<mark>' : '') +
-                esc(v) +
-                (mask[j] && !mask[j + 1] ? '</mark>' : ''),
-            )
-            .join('') +
-          '</p>'
-        );
-      })
-      .join('') + (state.sight >= 55 ? '<p id="extra">你怎么把我的名字也念出来了。</p>' : '');
-  $('sign').innerHTML =
-    (state.page === 17 ? '维尔 · 史考特' : (state.page < 9 ? '永远爱你的，' : '约翰 · 史考特') + john) +
-    '<time>' +
-    dates(l[0]) +
-    '</time>';
-  renderInferenceGuide();
-  overflow();
-}
 function showPage(i, fade = true) {
   state.page = i;
+  state.unread = state.unread?.filter((n) => n !== i) || [];
   tab(1);
   hud();
   directory();
