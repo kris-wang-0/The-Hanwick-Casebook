@@ -1,0 +1,259 @@
+#mist {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  box-shadow: inset 0 0 102px 20px var(--lake);
+  opacity: var(--fog, 0);
+  transition: opacity 0.5s;
+}
+.inking,
+.stroke {
+  position: relative;
+  white-space: normal;
+}
+.inking .penArt {
+  position: absolute;
+  transform-origin: 50% 100%;
+  height: 7.7em;
+  left: -0.8em;
+  bottom: 0;
+  transform: rotate(34deg);
+  animation: nib 0.3s ease-out both;
+  z-index: 3;
+}
+.spot {
+  width: 40px;
+  height: 40px;
+  position: absolute;
+  left: -10px;
+  bottom: -7px;
+  border-radius: 58% 42% 38% 62%;
+  background: #1c1b1a;
+  animation: inkDrop 0.6s ease-out both;
+}
+.inking span,
+.stroke span,
+.emerge span {
+  display: inline-block;
+}
+.absorb .inking span {
+  animation: absorb 0.36s ease-out both;
+  animation-delay: calc(var(--j) * 30ms);
+}
+.absorb .penArt {
+  opacity: 0;
+  transition: opacity 0.32s;
+}
+.stroke span {
+  animation: develop 0.31s ease-out both;
+  animation-delay: calc(var(--j) * 60ms);
+}
+.reflow #recto,
+.reflow #verso {
+  animation: ripple 0.6s ease-out;
+}
+.emerge span {
+  animation: lakeWrite 0.56s ease-out both;
+  animation-delay: calc(var(--j) * 68ms);
+}
+.start,
+.claim {
+  animation: halo 0.6s ease-out;
+}
+.pause {
+  box-shadow: 0 0 12px #78477a78;
+  border-left: 3px solid var(--purple);
+  animation: hesitate 0.16s ease-out 4;
+}
+.avoid .portrait {
+  animation: shrink 0.4s ease-out;
+}
+.admission .portrait {
+  animation: nod 0.5s ease-out;
+}
+.admission s {
+  animation: strike 0.6s ease-out;
+}
+.admission .signed {
+  animation: throw 0.3s ease-in;
+}
+.perfect .signed {
+  animation:
+    throw 0.3s ease-in,
+    stamped 0.5s 0.3s ease-out;
+}
+.perfect .portrait {
+  box-shadow: 0 0 18px #b7793d80;
+}
+@keyframes nib {
+  from {
+    opacity: 0.1;
+    transform: translateY(-36px) rotate(20deg);
+  }
+}
+@keyframes inkDrop {
+  0% {
+    transform: scale(0.18);
+  }
+  48% {
+    transform: scale(1);
+    opacity: 0.76;
+  }
+  100% {
+    transform: scale(1.12);
+    opacity: 0;
+  }
+}
+@keyframes absorb {
+  to {
+    transform: translateY(12px);
+    filter: blur(3px);
+    opacity: 0;
+  }
+}
+@keyframes develop {
+  from {
+    clip-path: inset(0 100% 0 0);
+    opacity: 0.1;
+    filter: blur(3px);
+  }
+  to {
+    clip-path: inset(0);
+    opacity: 1;
+  }
+}
+@keyframes ripple {
+  25% {
+    transform: translateY(-3px) skewY(0.5deg);
+  }
+  70% {
+    transform: translateY(2px) skewY(-0.3deg);
+  }
+}
+@keyframes lakeWrite {
+  from {
+    filter: blur(2px);
+    opacity: 0;
+    clip-path: inset(0 0 100% 5%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes halo {
+  0% {
+    filter: drop-shadow(0 0 transparent);
+  }
+  65% {
+    filter: drop-shadow(0 0 10px #94445166);
+    transform: translate(1px);
+  }
+  90% {
+    transform: translateX(-1px);
+  }
+}
+@keyframes hesitate {
+  25% {
+    transform: translateX(-1px);
+  }
+  75% {
+    transform: translateX(1px);
+  }
+}
+@keyframes shrink {
+  60% {
+    transform: translateX(-5px) scale(0.94);
+    filter: brightness(0.75);
+  }
+}
+@keyframes nod {
+  60% {
+    transform: scale(1.06) translateY(3px);
+  }
+}
+@keyframes strike {
+  from {
+    color: var(--purple);
+    text-decoration-color: transparent;
+  }
+  to {
+    text-decoration-color: var(--purple);
+  }
+}
+@keyframes throw {
+  0% {
+    opacity: 0;
+    transform: translate(25%, 25%) rotate(6deg);
+  }
+  80% {
+    transform: scale(1.1);
+  }
+}
+@keyframes stamped {
+  30% {
+    transform: scale(0.94);
+    filter: contrast(1.9);
+  }
+}
+.reduce *,
+.reduce *:before,
+.reduce *:after {
+  animation: none !important;
+  transition: none !important;
+}
+#verso .plate .washIn {
+  width: 100%;
+  mix-blend-mode: normal;
+  animation: wash 1.75s ease-out both;
+  mask-image: none;
+}
+@keyframes wash {
+  from {
+    clip-path: circle(0% at 50% 57%);
+    opacity: 0;
+  }
+  to {
+    clip-path: circle(85% at 50% 57%);
+    opacity: 1;
+  }
+}
+.tracking {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  animation: trace 1.15s ease-out both;
+  pointer-events: none;
+}
+.tracking svg {
+  height: 7.2em;
+  transform-origin: center bottom;
+  transform: translateX(-48%) rotate(30deg);
+}
+@keyframes trace {
+  0% {
+    left: 0;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  24% {
+    bottom: 3px;
+  }
+  40% {
+    bottom: 0;
+  }
+  55% {
+    bottom: 4px;
+  }
+  70% {
+    opacity: 1;
+    left: 88%;
+  }
+  100% {
+    bottom: 25px;
+    opacity: 0;
+    left: 100%;
+  }
+}
