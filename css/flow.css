@@ -1,7 +1,9 @@
 /* 未开放地点只放大地图的一角。外围仍沿用城镇全图的虚焦背景。 */
 .exterior .mapart {
   background-repeat: no-repeat;
-  transition: background-position 0.4s, background-size 0.4s;
+  transition:
+    background-position 0.4s,
+    background-size 0.4s;
 }
 .exterior #frame {
   outline: 1px solid #ac986973;
@@ -21,27 +23,26 @@
   background: #ffdf9b;
   box-shadow: 0 0 9px #ffba52;
 }
-.pinGuide,
-.field:has(.reveal) #sentence:has(.pinGuide) p:not(.pinGuide) {
-  display: none;
-}
-.field:has(.reveal) #sentence .pinGuide {
-  display: block;
-  color: #ffe1a2;
-}
-.field:has(.pinGuide) .hot:is([data-pin="1"], [data-pin="2"])::before {
+.field .hot:is([data-pin='1'], [data-pin='2'])::before {
   border-radius: 50%;
 }
-.field:has(.pinGuide) .hot[data-pin="3"]::before {
-  content: '△';
-  color: #ffc4a7;
-  font-size: 17px;
-  line-height: 1;
-  width: auto;
-  height: auto;
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-  text-shadow: 0 1px 3px #250701, 0 0 7px #ffa16c;
-  transform: none;
+.stitches {
+  display: block;
+  width: 100%;
+  margin: 10px 0;
+  background: radial-gradient(ellipse at 50% 100%, #21383c, #0a1419);
+  border-block: 1px solid #b4975d60;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.calm, .reduce) .stitches .threadLine {
+    animation: drawStitches 1.9s ease-out;
+  }
+}
+@keyframes drawStitches {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
 }

@@ -193,8 +193,7 @@ function locations(resume = false) {
     cam.y = scale * 563 <= h ? 281.5 : clamp(cam.y, h / (2 * scale), 563 - h / (2 * scale));
     plate.style.width = 1000 * scale + 'px';
     plate.style.height = 563 * scale + 'px';
-    plate.style.transform =
-      'translate(' + (w / 2 - scale * cam.x) + 'px,' + (h / 2 - scale * cam.y) + 'px)';
+    plate.style.transform = 'translate(' + (w / 2 - scale * cam.x) + 'px,' + (h / 2 - scale * cam.y) + 'px)';
     plate.style.setProperty('--scale', clamp(scale, 0.72, 1.45));
   }
   cam.update = placeMap;
@@ -247,8 +246,7 @@ function locations(resume = false) {
   };
   for (let [i, [x, y]] of pins.entries()) {
     let button = document.createElement('button');
-    button.className =
-      'pin' + (canVisit(i) ? '' : ' locked') + (state.visited.includes(i) ? ' found' : '');
+    button.className = 'pin' + (canVisit(i) ? '' : ' locked') + (state.visited.includes(i) ? ' found' : '');
     button.style.left = x / 10 + '%';
     button.style.top = y / 5.63 + '%';
     button.dataset.site = i;
@@ -345,27 +343,18 @@ function locations(resume = false) {
         ok ? '提灯前往' : '预览外景',
         () => {
           const ruin = i === 5 && !state.seen.ruin ? 8 : 0;
-          const extra = 0;
-          const warning = ok && fare(i) && riskWarning(0, ruin + extra);
+          const warning = ok && fare(i) && riskWarning(0, ruin);
           if (!warning) return travel(i, !ok);
-          popup(
-            '行前提醒',
-            name,
-            '<p class="warn">' +
-              (riskWarning(0, ruin) ? '' : '若遇异象，理智还会降低 5。') +
-              esc(warning) +
-              '</p>',
+          popup('行前提醒', name, '<p class="warn">' + esc(warning) + '</p>', [
+            ['留在地图', shut],
             [
-              ['留在地图', shut],
-              [
-                '仍要前往',
-                () => {
-                  shut();
-                  travel(i, false);
-                },
-              ],
+              '仍要前往',
+              () => {
+                shut();
+                travel(i, false);
+              },
             ],
-          );
+          ]);
         },
         'primary',
       ],
@@ -475,8 +464,7 @@ function locations(resume = false) {
         last = frame;
         fx(boat ? 'splash' : x > 390 && y > 422 ? 'wood' : 'step');
       }
-      let sprite =
-        Math.abs(dx) > Math.abs(dy) ? [1, 0, 2, 0][frame % 4] : (dy > 0 ? 4 : 6) + (frame % 2);
+      let sprite = Math.abs(dx) > Math.abs(dy) ? [1, 0, 2, 0][frame % 4] : (dy > 0 ? 4 : 6) + (frame % 2);
       walk(x, y, sprite, dx < 0 && sprite < 4, boat);
       if (!state.reduce) {
         cam.zoom = Math.max(startZoom, 1 + 0.52 * Math.min(f * 5, 1));

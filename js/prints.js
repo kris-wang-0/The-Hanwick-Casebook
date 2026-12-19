@@ -307,3 +307,24 @@ function threadPrint(id) {
     <ellipse cx="360" cy="120" rx="453" ry="213" fill="${paint('vignette')}"/>
   </svg>`;
 }
+
+// An impression of John's sketch. Only a successful observation reveals the spacing.
+function stitchPrint() {
+  const waves = Array.from({ length: 35 }, (_, i) => {
+    const x = (i * 107) % 456,
+      y = 6 + ((i * 37) % 83);
+    return '<path d="M' + x + ' ' + y + 'q12 -2 22 0t' + (11 + ((i * 13) % 42)) + ' 0"/>';
+  }).join('');
+  return (
+    '<svg class="stitches" viewBox="0 0 500 96" fill="none" aria-hidden="true">' +
+    '<g stroke="#789c9e" opacity=".32">' +
+    waves +
+    '</g>' +
+    '<path d="M0 76Q152 -4 278 31T500 20V0H0Z" fill="#0a1115" opacity=".7"/>' +
+    '<path d="M4 77Q152 -3 278 32T496 22" stroke="#61878a"/>' +
+    '<path class="threadLine" d="M32 74l16 -7m10 -4 16 -6m10 -4 41 -10m12 -2 17 -3m11 -1 17 -1m11 -1 43 2m12 2 17 2m11 2 17 4m11 2 43 6m12 1 17 0m11 -1 17 -1m11 -2 43 -9" stroke="#99d7cd" stroke-width="3" stroke-linecap="round"/>' +
+    '<path d="M458 43q33 -12 20 -20Q463 14 460 42" stroke="#91c2b3"/>' +
+    '<path d="M358 81 458 42 461 44Z" fill="#e5c58d"/>' +
+    '<circle cx="457" cy="44" r="1" fill="#182530"/></svg>'
+  );
+}

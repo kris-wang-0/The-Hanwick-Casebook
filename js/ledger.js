@@ -6,7 +6,7 @@ const witnesses = {
     '她把杯盒转过来，指尖停在七字上。',
     '四日高脚杯破了。十七日，我端七号矮脚杯进去，玛丽夫人递给里昂。我看他喝完，才替他开侧门。杯子我收了，次晨送检。',
     '里昂先走。我给夫人披袍，右袖上的青线是我补的。她跟了出去，我落了闩。门外的事，我看不见。',
-    ['7', '4', 'cloth', 'window', '4-3', '7-3', '10', 'writ', 'v5-cup'],
+    ['7', '4', 'cloth', 'window', 'sealNote', '10', 'writ', 'v5-cup'],
   ],
   drug: [
     '药剂师',
@@ -14,7 +14,7 @@ const witnesses = {
     '他用放大镜检查蜡封，没去碰酒。',
     '七号杯底的叶毛属洋地黄。检单只管这只杯，不管一个人的死因。',
     '柜台收件簿上，女仆在十八日早晨签了名。她没带高脚杯。',
-    ['7', '7-1', '4', 'm5', 'maid', 'flower'],
+    ['7', '7-1', '7-2', '4', '4-1', 'm5', 'maid', 'flower'],
   ],
   arthur: [
     '亚瑟',
@@ -176,6 +176,36 @@ const interviewContext = {
   fred: ['cloth', 'stone', 'register', 'm12'],
   sheriff: ['window', 'maid', 'analysis', 'stone', 'motive'],
 };
+// A striking memory can suggest a question. Only the answer enters the case.
+function canAskSeam() {
+  return (
+    held('cloth') &&
+    !held('mender') &&
+    (state.rolls.waterThread?.pass ||
+      held(sleeveVoice) ||
+      held('4-3') ||
+      choice(10) === 1 ||
+      trustOf('maid') >= 70)
+  );
+}
+function askSeam() {
+  if (!canAskSeam()) return;
+  const detail = state.rolls.waterThread?.pass ? '两短一长？把断口给我看看。' : '这半截青线，我认得。';
+  const line =
+    detail + '两家的集会袍都经我的手。袖边这三道弯线，照的是同一张纸样。要我认是哪一件，我可认不出。';
+  addFact('mender', '女仆 · 袖边纸样', line, ['两家', '共用袖纹'], '女仆');
+  question('maid', line);
+}
+function canCheckBox() {
+  return held(7) && (held('7-2') || held('7-3')) && !held('sealNote');
+}
+function checkBox() {
+  if (!canCheckBox()) return;
+  const line =
+    '收件簿上有她的签名。十八日清晨，庄园女仆交来七号杯盒，蜡封完好。盒中一只矮脚杯，检单上也是这个号。我没去过那间客厅。';
+  addFact('sealNote', '七号杯 · 收件簿核签', line, ['七号杯', '女仆'], '药剂师');
+  question('drug', line);
+}
 function question(id, say = '') {
   const s = state,
     w = witnesses[id],
@@ -274,22 +304,8 @@ function question(id, say = '') {
         },
       ]);
   }
-  if (id === 'maid' && held('4-3') && held('maid'))
-    actions.push([
-      '追问 · 是谁补过青线？',
-      () => {
-        addFact(
-          'seam',
-          '女仆 · 针线',
-          '青线是厨房领的，两家都从那个篮子取线。你看见水里的影子，别指着它让人坐牢。',
-          [],
-          '女仆',
-        );
-        question(id, card('seam').text);
-      },
-    ]);
-  if (id === 'drug' && held('7-3'))
-    actions.push(['追问 · 核对杯盒', () => question(id, '杯盒上刻着七。碎掉的高脚杯根本进不了这只盒子。')]);
+  if (id === 'maid' && canAskSeam()) actions.push(['追问 · 袖边的针脚', askSeam]);
+  if (id === 'drug' && canCheckBox()) actions.push(['追问 · 核对杯盒', checkBox]);
   if (id === 'arthur' && held('register') && !s.promise && h.shown.includes('register'))
     actions.push([
       '请他在柴房接应',
@@ -298,9 +314,7 @@ function question(id, say = '') {
         question(id, '我会在柴房替你撑门。到时领他们往这边走。');
       },
     ]);
-  const papers = available().filter(
-    (c) => !c.id.startsWith('file') && !c.id.startsWith('voice') && !c.id.startsWith('deep'),
-  );
+  const papers = available().filter((c) => !c.id.startsWith('file') && !c.id.startsWith('deep'));
   const context = new Set([...interviewContext[id], ...w[5]]);
   const related = [],
     other = [];
@@ -368,13 +382,24 @@ function question(id, say = '') {
     }
     if (id === 'arthur' && e === 'mirror')
       return question(id, '林恩那柄花瓣齐全，报失的却少一瓣。你看见登记图了吗？');
-    if (id === 'maid' && e === '4-3')
+    if (id === 'maid' && e === 'cloth')
       return question(
         id,
-        s.rolls['4-3']?.pass
-          ? '别拿水中人影作证。您问我当晚替谁披过袍子？等我把门关上再说。'
-          : '咳嗽的是我。侧门落了闩以后，外头的脚步我还听得见。',
+        held('mender')
+          ? card('mender').text
+          : canAskSeam()
+            ? '请把断口转向灯光。您要问我这几针？'
+            : '这线我认得。先把那晚的事说清楚，再谈针线。',
       );
+    if (id === 'drug' && e === '7-1')
+      return question(id, '那天下午送的是洋地黄。收条只签了姓，我没见谁往杯里放。');
+    if (id === 'drug' && e === '4-1')
+      return question(id, '花冠里的深斑很像洋地黄。湖边有这种花，还不能说杯底的花末就出自那里。');
+    if (id === 'drug' && e === '7-2') {
+      if (!held(7)) return question(id, '这是收件联。图谱里还夹着检单，拿来对对号。');
+      if (canCheckBox()) return checkBox();
+      return question(id, card('sealNote').text);
+    }
     if (id === 'fred' && e === 'm2' && choice(3) === 1)
       return question(id, '是我把纸条放在茶盘下的。窗格上压着十三个名字。');
     if (!ok) return question(id, '“这份东西我无法作证。”纸被推回桌子中央。');
@@ -386,6 +411,7 @@ function question(id, say = '') {
       addFact('motive', '伊芙琳 · 誓词', w[3], ['玛丽夫人', '改誓词'], '伊芙琳');
     if (id === 'maid')
       addFact('maid', '女仆口供', w[3], ['玛丽夫人', '递酒', '喝完', '里昂', '七号杯'], '女仆');
+    if (id === 'maid' && e === 'sealNote') return question(id, '这字是我签的。' + w[3]);
     if (id === 'mary' && ['maid', 'window', 'm11', 'v5-cup'].includes(e))
       addFact('mary', '夫人的改口', w[3], ['玛丽夫人', '递酒'], '玛丽');
     if (id === 'sheriff' && e.startsWith('v5-'))
@@ -458,8 +484,8 @@ const records = [
     '10.18 · 橡树林与湖岸 · 约翰、霍夫曼',
     '两家',
     '共用袖纹',
-    { cloth: '现场', 4: '拓印' },
-    '核对死者手中原物与带有两家记录的拓纸。',
+    { cloth: '现场', 4: '拓印', mender: '女仆' },
+    '核对死者手里的黑布。以界石拓纸或补过袖边的证词为旁证。',
     '事实',
   ],
   [
@@ -518,6 +544,7 @@ function recordValid(i, d) {
   return (
     new Set(ids.map((id) => allowed[id])).size >= (i === 4 ? 3 : 2) &&
     (i !== 4 || (ids.includes('autopsy') && ids.includes('report') && ids.includes('knife'))) &&
+    (i !== 1 || ids.includes('cloth')) &&
     (i !== 2 || ids.includes('report')) &&
     (i !== 3 || ids.includes('register'))
   );
@@ -540,6 +567,7 @@ function draftProblem(i, d) {
   if (unique.size < sources.filter(Boolean).length)
     return '同一人的两段口供，或同一件原物和摘录，只算一个来源。再找独立的旁证。';
   if (sources.some((s) => !s)) return '有一项依据无法证明本栏。请回到现场和日期，分清哪件事是谁亲眼看见的。';
+  if (i === 1 && !sources.includes('现场')) return '缺少死者手里的黑布。请核对第十封的断口记录。';
   if (unique.size < (i === 4 ? 3 : 2)) return '还缺旁证。' + records[i][5];
   return i === 4
     ? '刀归谁，和谁拿起过刀，能从同一张图上看出来吗？'
@@ -561,14 +589,12 @@ function caseLedger(i = 1, message = '', expanded = false) {
   const [title, where, , , , hint, level] = records[i];
   const missingGuide = [
     !held('maid') && !held('v5-cup') && !confirmed(0) && '可以问送酒女仆，或重读第十二封。',
-    !held(4) && '去湖岸拓下界石上的纹路。',
+    !held(4) && !held('mender') && '去湖岸拓下界石上的纹路。',
     !held('report') && '等治安官带来报失记录。',
     !held('register') && '请伊芙琳取来原册。',
     !held('autopsy') && '向霍夫曼申请复验。',
   ][i];
-  const pool = available().filter(
-    (c) => !c.id.startsWith('file') && !c.id.startsWith('voice') && !c.id.endsWith('-3') && c.id !== 'knock',
-  );
+  const pool = available().filter((c) => !c.id.startsWith('file'));
   const related = pool.filter((c) => {
     const key = sourceKey(c.id);
     return d.proofs.includes(c.id) || records[i][4][key] || relatedSources[i].includes(key);

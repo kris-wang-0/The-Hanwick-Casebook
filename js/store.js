@@ -47,6 +47,7 @@ function fresh() {
     result: null,
     shadowInk: false,
     knock: false,
+    knockNote: '',
     seals: [],
     rumor: '',
     evidenceHint: -1,
@@ -91,7 +92,28 @@ function fresh() {
   };
 }
 function migrate(d) {
-  return d?.version === 5 ? { ...fresh(), ...d } : fresh();
+  if (d?.version !== 5) return fresh();
+  const s = { ...fresh(), ...d };
+  // Keep earned rolls and notes, but never present an old vision as testimony.
+  for (const c of s.cards) {
+    if (c.private) continue;
+    if (/^(?:[0-9]|10)-3$/.test(c.id)) {
+      c.private = true;
+      c.title = '旧稿 · ' + sites[Number(c.id.split('-')[0])][1];
+      c.original = c.text;
+      // The old success suffix sent players to witnesses who could not respond.
+      c.text =
+        s.rolls[c.id]?.pass && c.original.includes(' ')
+          ? c.original.slice(0, c.original.lastIndexOf(' '))
+          : c.original.match(/^.+?。(?=.+。)/)?.[0] || '旧稿上的所见未经核实，留在私记中。';
+    } else if (c.id === '7-2' && c.title === '白帘') {
+      c.id = 'old-veil';
+      c.private = true;
+      delete s.seen['7-2'];
+      if (s.layer?.kind === 'CARD' && s.layer.id === '7-2') s.layer.id = c.id;
+    }
+  }
+  return s;
 }
 let state,
   stored = true;
@@ -103,7 +125,7 @@ function settings() {
   let s = state;
   popup(
     '卷宗设置',
-    'The Hanwick Casebook  ·  V',
+    'The Hanwick Casebook  ·  V5.0.1',
     '<p>灯火 ' +
       s.oil +
       '　理智 ' +
@@ -198,7 +220,7 @@ function guide() {
       '<h3>两份昨日</h3><p>第七封起，打开私记里的画页。回到岔路，试另一种做法。对读新旧两份信，各圈一句能互相解释的话。旧稿只能引路。去现场拿物证，再请当事人重演。</p>' +
       '<p>每次改写前可看代价。重新改变岔路会撤回相关证词和安排。补证后须亲自重签。回看与对读免费，不推月相。</p>' +
       '<h3>走访与封卷</h3><p>第十封起可提灯调查。选地点，举灯看实物。质询时向人出示物件。笔录要求独立出处。可以只查命案、只救人，或一并完成。</p>' +
-      '<p>灯灭回房休息。深查用见闻加月光修正检定。见闻到百或理智归零会封卷。墨染四十起有假旁批，墨染或暴露满百会有人敲门。点月相查看详情。</p>' +
+      '<p>灯灭回房休息。现场所见可以引出问话，私记不能用来作证。见闻到百或理智归零会封卷。墨染四十起有假旁批，墨染或暴露满百会有人敲门。点月相查看详情。</p>' +
       '<p>启程前可回看旧信。启程后封路，三十秒内选方向，随后可慢读。收信与改写在本机自动保存。</p>',
     [['回到游戏', shut, 'primary']],
   );

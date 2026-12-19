@@ -138,11 +138,14 @@ function rollCheck(id) {
     label: 'd100 · ' + d + ' / ' + target + (d <= target ? ' 成功' : ' 失手'),
   });
 }
-function changeInk(ink, exposure) {
+function changeInk(ink, exposure, note = '') {
   const s = state;
   s.ink = clamp(s.ink + ink);
   s.exposed = clamp(s.exposed + exposure);
-  if (s.ink === 100 || s.exposed === 100) s.knock = true;
+  if (s.ink === 100 || s.exposed === 100) {
+    s.knock = true;
+    s.knockNote = note;
+  }
   hud();
   save();
   if (s.knock) knocking();
@@ -163,6 +166,8 @@ function knocking() {
     s.ink = Math.min(65, s.ink);
     s.exposed = Math.min(30, s.exposed);
     s.knock = false;
+    const note = s.knockNote;
+    s.knockNote = '';
     if (listen) {
       s.san -= 8;
       addFact('knock', '门缝下的湿纸', '字向左倒。每一笔末端都有细砂。请比对第九封。', ['湖底'], '夜访');
@@ -170,6 +175,7 @@ function knocking() {
     desk();
     renderText();
     advanceTime();
+    if (note && held(note)) readCard(note);
   }
 }
 function moonBook() {
@@ -182,13 +188,9 @@ function moonBook() {
       state.exposed +
       '　见闻 ' +
       state.sight +
-      '</p><p>读到关键来信、休息或蹲守会推进月相。满月由第十五封引来，启程才封路。手动读档退一相。重访不收路费。</p><p>灵视 ' +
-      lunar()[1] +
-      '　深查暴露 +' +
-      lunar()[1] +
-      '　检定修正 +' +
+      '</p><p>读到关键来信、休息或蹲守会推进月相。满月由第十五封引来，启程才封路。手动读档退一相。重访不收路费。</p><p>本相检定修正 +' +
       lunar()[2] +
-      '</p>' +
+      '。检定前可查看代价。</p>' +
       phases
         .map(
           ([n, _, __, t], i) =>

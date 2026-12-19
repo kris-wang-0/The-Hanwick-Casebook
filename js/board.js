@@ -6,7 +6,7 @@ const siteQuestions = [
   '谁能认出袖边？拿拓纸质询治安官。',
   '拓片只有后半句。去书房找缺页。',
   '旧案间隔是否固定？去禁地侧门找誓辞。',
-  '谁把七号杯交给药剂师？向女仆出示检单。',
+  '谁看见里昂喝完？拿七号杯检单问送酒女仆。',
   '净化要留哪一种火？去柴房看木束。',
   '两瓶血各归哪一族？查禁地侧门的原契。',
   '折痕下还藏着什么？回看第十二封和玫瑰丛。',
@@ -26,7 +26,11 @@ function extraFacts() {
   }
   return out;
 }
-const available = () => state.cards.filter((c) => !c.retired).concat(extraFacts());
+const voiceId = (words) => 'voice' + words.slice().sort().join('');
+const sleeveVoice = voiceId(['洋地黄', '三重螺旋', '湖底']);
+const personalNote = (c) =>
+  c.private || c.id.startsWith('voice') || ['waterThread', 'bell', 'knock'].includes(c.id);
+const available = () => state.cards.filter((c) => !c.retired && !personalNote(c)).concat(extraFacts());
 const proof = (id) => available().find((c) => c.id === String(id));
 function syncDinner() {
   const indirect = choice(5) === 1;
@@ -295,6 +299,7 @@ $('sub').onclick = () =>
               );
 function files() {
   const arr = available();
+  const personal = state.cards.filter((c) => personalNote(c) && !c.retired);
   popup(
     '证物簿',
     'Archive',
@@ -311,6 +316,10 @@ function files() {
             '</small></button>',
         )
         .join('') +
+      (personal.length ? '<h3>私记 · 不可出示</h3>' : '') +
+      personal
+        .map((c, i) => '<button class="row" data-private="' + i + '">' + esc(c.title) + '</button>')
+        .join('') +
       state.cards
         .filter((c) => c.retired)
         .map((c) => '<p><del>' + esc(c.text) + '</del> · 旧稿</p>')
@@ -320,14 +329,39 @@ function files() {
       ['合上', shut],
     ],
   );
+  all('[data-private]').forEach((b) => (b.onclick = () => readCard(personal[b.dataset.private].id)));
   all('[data-c]').forEach((b) => (b.onclick = () => readCard(arr[b.dataset.c].id)));
 }
 function readCard(id) {
-  const c = proof(id);
+  const c = proof(id) || card(id);
   if (!c) return files();
+  if (personalNote(c)) {
+    let hint = '私记留在卷外，不能出示或签入笔录。';
+    if (c.id === 'waterThread' || c.id === sleeveVoice) {
+      if (held('mender')) hint = '女仆已辨认过袖边，口供另存于证物簿。';
+      else if (state.rolls.waterThread?.pass || c.id === sleeveVoice)
+        hint += ' 第十二封起，可问送酒女仆是否认得这种针法。';
+      else hint += ' 界石的拓纹仍可与黑布比对。';
+    }
+    popup(
+      esc(c.title),
+      '私记 · ' + esc(c.source),
+      (c.id === 'waterThread' && state.rolls.waterThread?.pass ? stitchPrint() : '') +
+        '<p class="quote">' +
+        esc(c.text) +
+        '</p><p>' +
+        hint +
+        '</p>',
+      [...fieldActions(c.id), ['返回证物簿', files], ['合上', shut]],
+    );
+    return rememberLayer('CARD', { id });
+  }
   const extras = [];
+  const detail = fieldNote(c.id);
+  if (detail) extras.push(detail);
   if (['4', 'cloth', 'stone'].includes(c.id) || c.text.includes('三道弯线')) {
-    if (held(4) && held('cloth')) extras.push('黑布与界石的三道弯线相合。两家共用，无法据此认人。');
+    if (held('mender') && held('cloth')) extras.push('女仆认得黑布上的袖纹。可以将她的证词与黑布合记。');
+    else if (held(4) && held('cloth')) extras.push('黑布与界石的三道弯线相合。两家共用，无法据此认人。');
     else extras.push('拿黑布去湖岸界石比对。');
   }
   if (c.id === '10-1') extras.push('票边未剪。车票能证明购票，不能证明登车。');
@@ -337,6 +371,7 @@ function readCard(id) {
     esc(c.source) + '　' + (c.date || ''),
     '<p class="quote">' + esc(c.text) + '</p>' + extras.map((t) => '<p>' + t + '</p>').join(''),
     [
+      ...fieldActions(c.id),
       ['返回证物簿', files],
       ['质询', bureau, 'outline', act() !== 1 || !!state.ending],
       ['填笔录', () => caseLedger()],
@@ -394,16 +429,16 @@ function chant(a) {
   safe(2, 0, () => {
     const match = (...ws) => ws.every((w) => a.includes(w));
     const t = match('洋地黄', '三重螺旋', '湖底')
-      ? '水面裂开三圈。有人从里面托起一件袖口开线的黑袍。去问女仆，谁曾补它？'
+      ? '水面裂开三圈。有人从里面托起一件袖口开线的黑袍。'
       : match('湿脚印', '维尔的伯母', '湖底')
         ? '杯底有一笔向左的字。吸墨纸上留着砂。回看第九封。'
         : '书桌底下有人念回你的话，漏掉了人名。字能借，去比对第九封的称呼和信头。';
-    const id = 'voice' + a.slice().sort().join('');
+    const id = voiceId(a);
     addFact(id, '低语 · ' + a.join('、'), t, [], '异象 · 不作证');
     shut();
     fx('water');
     if (settle(0, 2)) return;
-    changeInk(10, 0);
+    changeInk(10, 0, id);
     if (!state.knock) readCard(id);
   });
 }

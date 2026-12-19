@@ -125,13 +125,7 @@ function renderText() {
     );
   });
   $('letter').innerHTML =
-    pieces.join('') +
-    (cur ? '<div class="inknote">维尔批　「' + cur[0] + '」<br>' + cur[2] + '</div>' : '') +
-    (tainted() && cur && !state.calm
-      ? '<div class="stray whisper">' +
-        (knowsWetInk() ? '〔湖底的字〕' : '') +
-        '我没有叫你这样写。把它交给水。</div>'
-      : '');
+    pieces.join('') + (cur ? '<div class="inknote">维尔批　「' + cur[0] + '」<br>' + cur[2] + '</div>' : '');
   const topic = forkIds.find((k) => state.threads[k] && [forks[k].read, forks[k].page].includes(i));
   if (topic) {
     const link = document.createElement('button');

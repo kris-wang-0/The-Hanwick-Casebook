@@ -574,19 +574,6 @@ body.away {
 .reveal .hot span {
   opacity: 1;
 }
-#silhouette {
-  position: absolute;
-  width: 13%;
-  height: 34%;
-  top: 38%;
-  left: 48%;
-  background:
-    radial-gradient(ellipse at 50% 20%, #050906 15%, transparent 18%),
-    radial-gradient(ellipse at 50% 105%, #040707 42%, transparent 48%);
-  filter: blur(4px);
-  animation: drift 9s infinite;
-  pointer-events: none;
-}
 #observe {
   position: absolute;
   bottom: 4%;

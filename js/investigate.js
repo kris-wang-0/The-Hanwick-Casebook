@@ -111,8 +111,6 @@ function artScene(i) {
       ][i - 12],
   ]);
   if (i === 1) glass(i, frame, [[88, 56, 17]]);
-  if (state.sight >= 40 && !state.calm && i < 11)
-    frame.insertAdjacentHTML('beforeend', '<div id="silhouette"></div>');
 }
 function enterScene(i, preview = false, cost = 0) {
   state.scene = i;
@@ -151,10 +149,8 @@ function refreshPins() {
     frame = $('frame');
   if (!frame || !loc || state.screen !== 'SCENE') return;
   all('.hot').forEach((el) => el.remove());
-  const revealed = !home && (lunar()[1] > 0 || state.seen[i + '-3']);
-  const pins = loc.pins.slice();
-  if (revealed) pins.push(i === 8 ? [47, 49, '重影 · 深入'] : [49, 35, '重影 · 深入']);
-  const label = (j) => (home ? '' : j === 3 ? '△ ' : '○ ') + pins[j][2];
+  const pins = loc.pins;
+  const label = (j) => (home ? '' : '○ ') + pins[j][2];
   const inspectPin = (j) => (home ? familyItem(j) : investigate(i, j));
   for (const [j, [x, y]] of pins.entries()) {
     const b = document.createElement('button');
@@ -167,15 +163,12 @@ function refreshPins() {
     frame.append(b);
   }
   const known = state.visited.includes(i);
-  const guide = lunar()[0] + ' · ' + (revealed ? '重影可深查' : '暗相仅见实物');
   $('sentence').innerHTML =
     '<strong>' +
     (home ? '艾拉与维尔' : known ? '已取证 · ' + sites[i][5] : '走访 · ' + sites[i][1]) +
     '</strong><p>' +
     (known ? siteQuestions[i] : loc.hint) +
-    (revealed && !state.seen[i + '-3'] ? '　灯下有一处重影。' : '') +
-    '</p>' +
-    (home ? '' : '<p class="pinGuide">' + guide + '</p>');
+    '</p>';
   actionBar('choices', [
     [home ? '与艾拉交谈' : '质询与行动', () => converse(i)],
     [
@@ -184,7 +177,7 @@ function refreshPins() {
         popup(
           '举灯细看',
           'Inspection',
-          home ? '' : '<p class="minor">' + guide + '</p>',
+          home ? '' : '<p class="minor">' + (known ? siteQuestions[i] : loc.hint) + '</p>',
           pins.map((_, j) => [
             label(j) + (state.seen[i + '-' + j] ? ' · 已查' : ''),
             () => {
@@ -286,137 +279,167 @@ function watch(i) {
     ],
   );
 }
-const fallbacks = [
-  '白线在风里飘向卧房。查那只手套。',
-  '窗纸被吹开，逆光能看清一个姓氏。',
-  '钥匙落在石阶。问弗雷德内匣的开法。',
-  '木头倒下，露出门缝。往上看。',
-  '只听见女仆房里一声咳嗽。去问她最后替谁开过门。',
-  '听见空洞的回声，试拓棺侧。',
-  '表走慢了。查告示上的年份。',
-  '杯盒摔开。问药剂师谁曾签收。',
-  '隔水传来没有钟舌的钟声，去查旧册。',
-  '炉台上只有两块碎蜡。去看印章。',
-  '纸在风中翻面，末行藏在折痕里。',
-];
 function investigate(i, j) {
-  if (state.screen !== 'SCENE' || state.scene !== i || !canVisit(i)) return;
-  let s = state,
+  if (
+    state.screen !== 'SCENE' ||
+    state.scene !== i ||
+    i >= 11 ||
+    !Number.isInteger(j) ||
+    !places[i]?.pins[j] ||
+    !canVisit(i)
+  )
+    return;
+  const s = state,
     k = i + '-' + j,
-    id = j ? k : String(i),
-    deep = j === 3;
+    id = j ? k : String(i);
   if (i === 6 && j === 2) {
     if (!recover(daily('tea'), 8)) toast('热茶已经凉了。');
     return;
   }
   if (s.seen[k]) return readCard(id);
-  const gain = deep ? 5 : j === 0 ? Math.ceil(sites[i][4] / 2) : 1,
-    loss = deep ? 7 : places[i].pins[j]?.[4] || 0,
-    cost = deep ? spend(3) : 0;
-  const take = () =>
-    safe(gain, loss, () => {
-      shut();
-      let { title, text } = clueAt(i, j);
-      let source = sites[i][1];
-      if (deep) {
-        let roll = rollCheck(k);
-        source = roll.label;
-        if (!roll.pass) text = fallbacks[i];
-        else
-          text +=
-            ' ' +
-            [
-              '追问伊芙琳那两个首字母。',
-              '问管家木束的用处。',
-              '核对外乡人的身份。',
-              '去查修道院的烛台。',
-              '可找女仆追问黑袍。',
-              '问管家立石下的人。',
-              '查一查旧报的间隔。',
-              '向女仆追问收杯。',
-              '把木束带到石室。',
-              '去查原契上的印。',
-              '向管家问书房的窗。',
-            ][i];
-        fx('whisper');
-      }
-      if (!j) {
-        s.visited.push(i);
-        s.evidenceHint = i;
-        s.lastAt = s.at;
-      }
-      if (i === 10 && !j && s.at < 11)
-        text = text.split('两道折痕')[0] + '两道折痕叠在一起，底下的字辨不清。';
-      const words = !j
-        ? [
-            ['里昂', '伊芙琳'],
-            ['守秘人'],
-            ['血誓契书'],
-            ['紫杉木'],
-            ['三重螺旋', '两家', '共用袖纹'],
-            ['湖底'],
-            ['十三人'],
-            ['洋地黄', '七号杯', '女仆', '喝完'],
-            ['黑曜石'],
-            ['劳伦'],
-            ['伊芙琳', '里昂'],
-          ][i]
-        : [];
-      s.seen[k] = true;
-      addFact(id, title, text, words, source);
-      if (i === 8 && s.seen['8-1'] && s.seen['8-0'] && !s.seen.bell) {
-        s.seen.bell = true;
-        fx('bell');
-        addFact('bell', '沉钟', '钟舌拆去七十年。水下刚敲了一声。', ['沉钟'], '修道院');
-      }
-      if (settle(loss, gain, cost)) return;
-      if (deep) {
-        changeInk(0, lunar()[1]);
-        if (s.knock) return;
-      }
-      pose(true);
-      refreshPins();
-      fx('paper');
-      popup(
-        title,
-        source,
-        '<p class="quote">' +
-          esc(text) +
-          '</p><p>' +
-          (j === 0 ? siteQuestions[i] : '') +
-          '</p><p class="minor">灯火 ' +
-          s.oil +
-          '　理智 ' +
-          s.san +
-          '　见闻 ' +
-          s.sight +
-          '</p>',
-        [
-          ...forkIds
-            .filter((k) => j === 0 && forks[k].site === i && threadReady(k) && threadStatus(k) !== 'verified')
-            .map((k) => ['重演 · ' + forks[k].name, () => openThread(k), 'primary']),
-          ['继续查看', shut],
-          ['去质询', bureau],
-          ['回到信桌', desk, 'primary'],
-        ],
-      );
-      rememberLayer('CARD', { id });
-    });
-  if (deep)
-    return popup(
-      '灯下重影',
-      'd100',
-      '<p>掷出不高于 ' +
-        clamp(s.sight + lunar()[2]) +
-        ' 的点数。失手也能听见动静。异象不能作为人证。</p><p>灯火 −' +
-        cost +
-        '　理智 −7　见闻 +5　暴露 +' +
-        lunar()[1] +
+  const gain = j === 0 ? Math.ceil(sites[i][4] / 2) : k === '7-2' && held('old-veil') ? 0 : 1,
+    loss = places[i].pins[j][4] || 0;
+  safe(gain, loss, () => {
+    shut();
+    let { title, text } = clueAt(i, j);
+    const source = sites[i][1];
+    if (!j) {
+      s.visited.push(i);
+      s.evidenceHint = i;
+      s.lastAt = s.at;
+    }
+    if (i === 10 && !j && s.at < 11) text = text.split('两道折痕')[0] + '两道折痕叠在一起，底下的字辨不清。';
+    const words = !j
+      ? [
+          ['里昂', '伊芙琳'],
+          ['守秘人'],
+          ['血誓契书'],
+          ['紫杉木'],
+          ['三重螺旋', '两家', '共用袖纹'],
+          ['湖底'],
+          ['十三人'],
+          ['洋地黄', '七号杯', '女仆', '喝完'],
+          ['黑曜石'],
+          ['劳伦'],
+          ['伊芙琳', '里昂'],
+        ][i]
+      : [];
+    s.seen[k] = true;
+    addFact(id, title, text, words, source);
+    if (i === 8 && s.seen['8-1'] && s.seen['8-0'] && !s.seen.bell) {
+      s.seen.bell = true;
+      fx('bell');
+      addFact('bell', '沉钟', '钟舌拆去七十年。水下刚敲了一声。', ['沉钟'], '修道院');
+    }
+    if (settle(loss, gain)) return;
+    pose(true);
+    refreshPins();
+    fx('paper');
+    popup(
+      title,
+      source,
+      '<p class="quote">' +
+        esc(text) +
+        '</p><p>' +
+        [fieldNote(id), j === 0 ? siteQuestions[i] : ''].filter(Boolean).join('</p><p>') +
+        '</p><p class="minor">灯火 ' +
+        s.oil +
+        '　理智 ' +
+        s.san +
+        '　见闻 ' +
+        s.sight +
         '</p>',
       [
-        ['掷骰深查', take, 'primary'],
-        ['移开目光', shut],
+        ...forkIds
+          .filter((k) => j === 0 && forks[k].site === i && threadReady(k) && threadStatus(k) !== 'verified')
+          .map((k) => ['重演 · ' + forks[k].name, () => openThread(k), 'primary']),
+        ...fieldActions(id),
+        ['继续查看', shut],
+        ['去质询', bureau],
+        ['回到信桌', desk, 'primary'],
       ],
     );
-  take();
+    rememberLayer('CARD', { id });
+  });
+}
+
+// The eighth letter changes what John can see at the jetty. The water never supplies proof.
+function atReflection() {
+  return (
+    state.screen === 'SCENE' &&
+    state.scene === 4 &&
+    canVisit(4) &&
+    held('4-2') &&
+    held('cloth') &&
+    choice(8) === 0 &&
+    lunar()[1] > 0 &&
+    !held('mender') &&
+    !held('4-3') &&
+    !held('waterThread')
+  );
+}
+function fieldNote(id) {
+  if (id === '4-2' && atReflection())
+    return '我把画着黑布的那页摊在膝上。纸上的青线断了，水里的那截还在往前缝。';
+  if ((id === '8' || id === '8-1') && held('bell')) return card('bell').text;
+  if (id === '7-2' && !held(7)) return '图谱里的检单上也有杯号。';
+  return '';
+}
+function fieldActions(id) {
+  const actions = [];
+  if (id === '4-2' && atReflection()) actions.push(['看水里的针脚', inspectThread]);
+  if (id === '4-2' && held('waterThread')) actions.push(['翻看栈桥私记', () => readCard('waterThread')]);
+  if (state.at < 11 || !canPursue() || act() !== 1) return actions;
+  if (['cloth', '4-3', 'waterThread', sleeveVoice].includes(id) && canAskSeam())
+    actions.push(['问女仆袖边的针脚', askSeam]);
+  if (['7', '7-2', '7-3'].includes(id) && canCheckBox()) actions.push(['请药剂师核对杯盒', checkBox]);
+  if (id === 'sealNote') actions.push(['找送酒女仆', () => question('maid')]);
+  return actions;
+}
+function inspectThread() {
+  if (!atReflection()) return;
+  const cost = spend(3),
+    exposure = lunar()[1],
+    enough = state.oil > cost;
+  popup(
+    '水里的针脚',
+    '冷月湖 · 栈桥',
+    '<p>第八封里，水下也有一圈立石。这一回，我把灯挪到纸边。</p>' +
+      '<p>只有一次机会。掷出不高于 ' +
+      clamp(state.sight + lunar()[2]) +
+      ' 的点数，才能看清针法。也可直接比对界石拓纹。</p>' +
+      '<p>灯火 −' +
+      cost +
+      '　理智 −7　见闻 +5　暴露 +' +
+      exposure +
+      '</p>' +
+      (state.exposed + exposure >= 100 ? '<p class="warn">暴露将满，会有人敲门。</p>' : '') +
+      (enough ? '' : '<p>灯油不足，回房补给后再来。</p>'),
+    [
+      ['移开目光', shut],
+      [
+        '掷骰辨认',
+        () =>
+          safe(5, 7, () => {
+            if (!atReflection() || state.oil <= cost) return;
+            shut();
+            const roll = rollCheck('waterThread');
+            addFact(
+              'waterThread',
+              '栈桥 · 水里的针脚',
+              roll.pass
+                ? '两针短，一针长。缝到断口，针尖又从第一针探了出来。'
+                : '灯芯爆了一声。水面散开，纸上的断线仍在原处。',
+              [],
+              roll.label,
+            );
+            if (settle(7, 5, cost)) return;
+            changeInk(0, exposure, 'waterThread');
+            if (!state.knock) readCard('waterThread');
+          }),
+        'primary',
+        !enough,
+      ],
+    ],
+  );
 }
