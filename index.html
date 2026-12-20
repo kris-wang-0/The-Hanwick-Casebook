@@ -8,10 +8,11 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:"
     />
-    <title>汉威克事件簿 · 墨中人 | The Hanwick Casebook VI</title>
+    <title>汉威克事件簿 · 墨中人 | The Hanwick Casebook VI · 6.1</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="css/book.css" />
     <link rel="stylesheet" href="css/motion.css" />
+    <link rel="stylesheet" href="css/cinema.css" />
   </head>
   <body>
     <header>
@@ -55,9 +56,28 @@
       <button class="x" aria-label="合上"><i data-glyph="x"></i></button>
       <div id="content"></div>
     </dialog>
+    <dialog id="cinema" aria-label="尾声放映">
+      <canvas id="moving" width="1280" height="720" aria-hidden="true"></canvas>
+      <div class="filmBorder" aria-hidden="true"></div>
+      <div class="filmTop">
+        <span>EPILOGUE　·　<b id="filmNo"></b></span>
+        <button id="filmSound" aria-label="开启声音"></button>
+      </div>
+      <div id="filmWords" aria-live="polite">
+        <div id="filmTitle"></div>
+        <p id="subtitle"></p>
+      </div>
+      <div class="filmFoot">
+        <button id="hold">暂停</button>
+        <div class="filmTrack"><div id="filmMeter"></div></div>
+        <button id="leaveFilm">结束放映</button>
+      </div>
+    </dialog>
     <script src="data/story.js"></script>
     <script src="js/logic.js"></script>
     <script src="js/art.js"></script>
+    <script src="js/plates.js"></script>
+    <script src="js/cinema.js"></script>
     <script src="js/play.js"></script>
   </body>
 </html>

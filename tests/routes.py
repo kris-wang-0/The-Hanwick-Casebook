@@ -24,7 +24,7 @@ with sync_playwright() as p:
             for case in range(4):
                 run('closeSheet();s={...fresh(),reduce:true};rewrite(5,1);s.last=18;s.page=8')
                 if rescue:
-                    run('rewrite(8,1);s.page=14;rewrite(14,1)')
+                    run("rewrite(8,1);s.page=9;identify('nine',6);s.page=14;rewrite(14,1)")
                 if case in (2,3):
                     run("s.page=14;answer(14,0,false);commands.autopsy();closeSheet()")
                 if case==3:
@@ -41,6 +41,7 @@ with sync_playwright() as p:
         run("""s={...fresh(),reduce:true};rewrite(5,1);s.last=15;s.page=8;rewrite(8,1);
         s.page=14;rewrite(14,0);go(15);""")
         assert '正门等了我' in q.inner_text('article')
+        assert q.locator('.vigil.out i').count()==12
         act('go:14');act('hand:lake14');act('match:lake14-6')
         q.click('#sheet .x')
         q.click('#next')
@@ -54,6 +55,11 @@ with sync_playwright() as p:
         assert js('s.ink===0 && s.ending.dry')
         q.reload()
         assert '墨已尽' in q.inner_text('#recto')
+        act('film:dry')
+        q.wait_for_selector('#subtitle:not(:empty)')
+        q.click('#hold')
+        assert '最后一滴墨' in q.inner_text('#filmTitle')
+        q.click('#leaveFilm')
         assert not errors,errors
         print(game,'OK · 12 distinct ending spreads, low ink failure and corrected dispatch')
         q.close()

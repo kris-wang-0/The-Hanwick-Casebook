@@ -215,3 +215,26 @@ function sleevePair() {
     '</g></svg>'
   );
 }
+
+// The same hooked sample is available on the plate and in the comparison drawer.
+function orderSlip() {
+  const petals = Array.from(
+    { length: 5 },
+    (_, i) =>
+      '<path transform="rotate(' +
+      72 * i +
+      ')" d="M0 0C-25 -9 -15 -28 -3 -23Q13 -29 14 -13Q14 -6 0 0Z" fill="#7d2924" stroke="#e7bb80" stroke-width="1.5"/>',
+  ).join('');
+  return (
+    '<div class="orderPrint">' +
+    plate(14) +
+    '<div class="slip"><small>XVII　·　OCT. 1896</small><strong>七号杯添洋地黄末，送里昂。</strong>' +
+    '<span>' +
+    scriptSample(1) +
+    (s.verified.order ? '<b>玛丽亲笔</b>' : '') +
+    '</span>' +
+    '<svg viewBox="-33 -33 66 66" class="rose" aria-label="玫瑰印"><circle r="32" fill="#69221d"/><circle r="29" fill="#762a20" stroke="#dea774"/>' +
+    petals +
+    '<circle r="10" fill="#6b2118" stroke="#dea774"/><path d="M0 0Q0 -5 4 -3T2 6T-6 -2" stroke="#dea774" stroke-width="1.6" fill="none"/></svg></div></div>'
+  );
+}

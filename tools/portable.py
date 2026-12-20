@@ -1,5 +1,7 @@
 """Bundle V6 into a single, local file with no network dependencies."""
 import base64
+import json
+from paintings import paintings
 from pathlib import Path
 import re
 import sys
@@ -22,6 +24,12 @@ source=re.sub(r'<link rel="stylesheet" href="([^"]+)"[ ]*/?>',style,source)
 source=re.sub(r'<script src="([^"]+)"></script>',script,source)
 assert source.count('data:image/webp;base64,')==4
 assert '../assets/' not in source
+frames = {
+    key: 'data:image/webp;base64,' + base64.b64encode((root/'assets'/(key+'.webp')).read_bytes()).decode('ascii')
+    for key in paintings(root)
+}
+assert len(frames) >= 13
+source = source.replace('</head>', '<script>window.hanwickPaintings='+json.dumps(frames)+'</script></head>')
 out.parent.mkdir(parents=True,exist_ok=True)
 out.write_bytes(source.encode('utf8'))
 print(out,out.stat().st_size)

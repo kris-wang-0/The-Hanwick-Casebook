@@ -16,6 +16,9 @@ function fresh() {
     edits: {},
     heard: {},
     errors: {},
+    rejected: {},
+    reels: {},
+    bookmark: null,
     verified: {},
     ghosts: {},
     tips: {},
@@ -29,7 +32,11 @@ function fresh() {
 function load() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
-    if (s?.v === 6 && letters[s.page]) return s;
+    if (s?.v === 6 && letters[s.page]) {
+      const restored = { ...fresh(), ...s };
+      if (s.ending?.dry && !restored.reels.dry) restored.reels.dry = { route: 'dry' };
+      return restored;
+    }
   } catch {}
   return fresh();
 }
@@ -52,7 +59,30 @@ const caseReady = () => !!(s.autopsy && s.heard[11] && s.heard[12] && s.heard[13
 const isDeep = () => s.sight >= 100 && s.verified.bait && s.verified.nine && s.edits[17];
 const nearLake = () => s.last >= 17;
 const allowedPens = () => (nearLake() ? 3 : s.last >= 15 ? 2 : 1);
-const windowMs = (p) => Math.max(200, 800 - 200 * (s.errors[p] || 0));
+const remembers = (p) => p === 13 && s.heard[6] === 2;
+const windowMs = (p) => Math.max(200, (remembers(p) ? 1200 : 800) - 200 * (s.errors[p] || 0));
+// A reply can still save the last five drops, only within this interview.
+let wetInk = null;
+const sealMethod = () => (s.verified.nine ? 'sample' : s.heard[14] === 2 ? 'signed' : '');
+function bookmark() {
+  // No recursive saves, and no collection or settings to roll back.
+  const { bookmark, ends, reels, reduce, ...position } = s;
+  s.bookmark = JSON.parse(JSON.stringify(position));
+}
+function reopen() {
+  if (!lock() || !s.bookmark) return false;
+  s = {
+    ...fresh(),
+    ...JSON.parse(JSON.stringify(s.bookmark)),
+    bookmark: s.bookmark,
+    ends: s.ends,
+    reels: s.reels,
+    reduce: s.reduce,
+  };
+  wetInk = null;
+  save();
+  return true;
+}
 const findings = {
   6: '四日的高脚杯摔碎时，里昂还没有喝。',
   11: '亚瑟三日就报失了刀。此后谁拿过它，登记簿没有写。',
@@ -84,8 +114,7 @@ function read(n) {
   if (n === 7 && s.verified.note) cap = '里昂·格雷';
   if (n === 8 && s.edits[8]) cap = '汤姆的小径图';
   if (n === 8 && s.edits[8]) memo = '炭笔的粉末落在手掌上。等有东西要寄给治安官，记得把图也捎上。';
-  if (n === 9 && s.verified.nine)
-    memo = '从左边洇开的湿墨，压在已经干透的字上。这是第三只手留下的第一份样本。';
+  if (n === 9 && s.verified.nine) memo = '湿墨沿折痕向左洇开。往后寄要紧的东西，得在信末划一道封线。';
   if (n === 10 && s.heard[11]) memo = findings[11];
   if (n === 13 && s.edits[13]) {
     cap = '伊芙琳交出的便条';
@@ -94,14 +123,20 @@ function read(n) {
       ? '写便条的是玛丽。她授意下药，谁动了手仍没有目击者。'
       : '第三封请帖和便条上，那两道收笔真像。';
   }
-  if (n === 14 && s.edits[14])
+  if (n === 14 && s.edits[14]) {
+    const flight = lines.pop();
     lines.push(
       s.edits[8]
-        ? '我把汤姆的小径图也卷了进去。'
+        ? '抄件里卷着汤姆的小径图。'
         : s.heard[11]
-          ? '亚瑟还想弥补，亲自去给巡警带路。'
-          : '没来得及告诉他们怎么绕过正门。',
+          ? '亚瑟已动身去给巡警带路。'
+          : '我没来得及告诉他们怎么绕过正门。',
     );
+    if (s.sealMethod === 'sample') lines.push('封住末行的蜡线外，停着几粒细砂。');
+    if (s.sealMethod === 'signed') lines.push('霍夫曼答应，改道须有他的副签。');
+    lines.push(flight);
+    if (s.verified.lake14) lines.push('背面那句“改走正门”，在副本上也褪了。');
+  }
   if (n === 15) {
     if (rescued()) {
       img = 7;
@@ -148,6 +183,7 @@ function guide(n = s.page) {
       14: '问霍夫曼，谁在验尸栏签了字',
     }[n];
   if (n === 7 && !s.verified.note) return '手套里的字条，是谁写的？';
+  if (n === 8 && s.edits[8] && diverted()) return '近路找到了。还要查第十四封的回令';
   if (n === 8 && s.last >= 15 && s.edits[8] && s.edits[14] && !diverted())
     return '重读第十五封，看巡警这一次走了哪条路';
   if (n === 8 && !s.edits[8]) return '要不要请汤姆留下柴房的近路？';
@@ -159,6 +195,8 @@ function guide(n = s.page) {
   if (n === 14 && !s.edits[14]) return '钟响前，怎样让治安官知道谁有危险？';
   if (n === 14 && !rescued()) return '巡警还缺近路，翻回第八封';
   if (n === 14 && s.edits[14] && s.last >= 15) return '重读第十五封，查看救援结果';
+  if (n === 15 && !s.edits[14]) return '名册还在口袋里，回第十四封试试';
+  if (n === 15 && s.edits[14] && !diverted() && !rescued()) return '半小时太迟。翻回第八封，找汤姆画图';
   if (n === 15 && diverted()) return '巡警被调走了，查第十四封的回令';
   if (n === 15 && s.last === 15 && !s.edits[13]) return '铜版笔到了，读下一封找出它的用处';
   if (n === 16 && !s.edits[13]) return '用铜版笔回到第十三封，问那张便条';
@@ -218,7 +256,12 @@ function rewrite(n, roll = Math.random()) {
     gift('reflex', 0, 20);
   }
   // The first reply can only be read once John has noticed the other hand.
-  if (n === 18 || roll < odds(n)) s.ghosts[n] = true;
+  if (n === 14) {
+    // Dispatch is determined by what the reader learned before sending it.
+    s.sealMethod = sealMethod();
+    if (!s.sealMethod) s.ghosts[n] = true;
+    else s.blockedInk = gift('lake14', 10, 10);
+  } else if (n === 18 || roll < odds(n)) s.ghosts[n] = true;
   s.pen = 0;
   save();
   return true;
@@ -226,14 +269,16 @@ function rewrite(n, roll = Math.random()) {
 function answer(n, k, perfect) {
   const w = hearings[n];
   if (lock() || !w || s.heard[n] || !w[4][k] || s.page !== n) return;
+  const recover = wetInk === n && perfect;
+  wetInk = null;
   if (k !== w[5]) {
     s.errors[n] = (s.errors[n] || 0) + 1;
-    spend(5);
+    if (spend(5)) wetInk = n;
     save();
     return -5;
   }
   s.heard[n] = perfect ? 2 : 1;
-  const earned = gift('statement' + n, perfect ? 20 : 8);
+  const earned = gift('statement' + n, recover ? 25 : perfect ? 20 : 8);
   truth();
   save();
   return earned;
@@ -272,19 +317,24 @@ const hands = {
     '是湖底那只手。它趁墨未干添了一句，你写的原话还在。',
   ],
 };
+function handValue(id) {
+  return (['note', 'order'].includes(id) ? 6 : 10) - (s.rejected[id] ? 2 : 0);
+}
 function identify(id, k) {
   if (lock() || s.verified[id]) return;
   const page = { nine: 9, order: 13, note: 7 }[id];
   if (page ? page !== s.page : id !== 'lake' + s.page || !s.ghosts[s.page] || s.last < 9) return;
   if (id === 'order' && !s.edits[13]) return;
   const h = hands[id] || hands.blot;
-  if (k !== h[4]) return false;
+  if (!h[3].includes(k)) return;
+  if (k !== h[4]) {
+    const misses = (s.rejected[id] ||= []);
+    if (!misses.includes(k)) misses.push(k);
+    save();
+    return false;
+  }
   s.verified[id] = true;
-  const v = gift(
-    id,
-    ['note', 'order'].includes(id) ? 6 : 10,
-    id === 'note' ? 0 : id === 'order' ? 20 : 10,
-  );
+  const v = gift(id, handValue(id), id === 'note' ? 0 : id === 'order' ? 20 : 10);
   if (id === 'lake18') s.verified.bait = true;
   truth();
   save();
@@ -308,8 +358,21 @@ function seal(r, c, dry = false) {
     (c === 2 && !s.autopsy)
   )
     return;
-  s.ending = { r, c, dry };
   const id = r * 4 + c;
+  const route = dry
+    ? 'dry'
+    : !s.edits[14]
+      ? 'held'
+      : diverted()
+        ? 'diverted'
+        : !rescued()
+          ? 'late'
+          : s.edits[8]
+            ? 'map'
+            : 'arthur';
+  const memory = { route, hidden: !!s.hidden, seal: s.sealMethod || (s.verified.lake14 ? 'caught' : '') };
+  s.ending = { r, c, dry, ...memory, first: !s.ends.includes(id) };
+  s.reels[dry ? 'dry' : id] = memory;
   if (!s.ends.includes(id)) s.ends.push(id);
   save();
 }
