@@ -238,3 +238,39 @@ function orderSlip() {
     '<circle r="10" fill="#6b2118" stroke="#dea774"/><path d="M0 0Q0 -5 4 -3T2 6T-6 -2" stroke="#dea774" stroke-width="1.6" fill="none"/></svg></div></div>'
   );
 }
+
+// The ferryman punches one mark for each passenger. Etched with the same two inks as his ticket.
+function ferryMark() {
+  const reeds = Array.from({ length: 34 }, (_, i) => {
+    const x = (i * 31) % 109,
+      y = 18 + ((i * 13) % 21);
+    return '<path d="M' + x + ' 52l-5 -' + y + ' 7 12 4 -16 -3 22 5 -4"/>';
+  }).join('');
+  const lake = Array.from(
+    { length: 44 },
+    (_, i) =>
+      '<path d="M' +
+      (((i * 127) % 480) + 8) +
+      ' ' +
+      (59 + ((i * 31) % 20)) +
+      'h' +
+      (7 + (i % 7) * 4) +
+      '"/>',
+  ).join('');
+  return (
+    '<svg class="ferryMark" viewBox="0 0 520 85" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">' +
+    '<g opacity=".65"><path d="M5 55Q64 14 151 43T297 39Q374 10 512 52M6 58H516M20 64H500"/>' +
+    '<circle cx="334" cy="30" r="19"/><g stroke-width=".75">' +
+    reeds +
+    '<g transform="translate(520 0) scale(-1 1)">' +
+    reeds +
+    '</g>' +
+    lake +
+    '</g></g>' +
+    '<g transform="translate(174 8)"><path d="M-4 29Q76 52 179 25L154 48H20Z" fill="currentColor"/>' +
+    '<path d="M5 34Q80 54 168 32M16 42Q87 55 160 39" stroke="#d8c8a4"/>' +
+    '<path d="M96 37V3M91 6L98 0L107 4 106 13H91Z" fill="#d1b88d"/>' +
+    '<path d="M14 17L92 62M102 49l47 -35" stroke-width="3"/><path d="M78 51l23 12 -4 5 -24 -12Z" fill="currentColor"/></g>' +
+    '<path d="M118 14q7-4 12 4q2-9 12-6M139 8q6-2 10 4q2-6 10-5M372 14q8-4 13 3q4-6 12-4"/></svg>'
+  );
+}

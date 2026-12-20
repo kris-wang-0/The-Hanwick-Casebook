@@ -17,6 +17,12 @@ function fresh() {
     heard: {},
     errors: {},
     rejected: {},
+    helped: {},
+    ruledOut: {},
+    lastVigil: null,
+    rescueChanged: false,
+    ned: false,
+    pending: null,
     reels: {},
     bookmark: null,
     verified: {},
@@ -35,6 +41,13 @@ function load() {
     if (s?.v === 6 && letters[s.page]) {
       const restored = { ...fresh(), ...s };
       if (s.ending?.dry && !restored.reels.dry) restored.reels.dry = { route: 'dry' };
+      // Pre-6.2 saves already showed the candles on first reaching XV.
+      if (s.last >= 15 && !('lastVigil' in s))
+        restored.lastVigil = !!(
+          s.edits[14] &&
+          (s.edits[8] || s.heard[11]) &&
+          (!s.ghosts[14] || s.verified.lake14)
+        );
       return restored;
     }
   } catch {}
@@ -56,11 +69,28 @@ function lock() {
 const diverted = () => !!s.ghosts[14] && !s.verified.lake14;
 const rescued = () => !!(s.edits[14] && (s.edits[8] || s.heard[11]) && !diverted());
 const caseReady = () => !!(s.autopsy && s.heard[11] && s.heard[12] && s.heard[13] && s.verified.order);
-const isDeep = () => s.sight >= 100 && s.verified.bait && s.verified.nine && s.edits[17];
+const knowsReply = () => !!(s.edits[17] || s.ned);
+const canLure = () => !!(s.verified.nine && knowsReply());
+const isDeep = () => canLure() && !!s.verified.bait;
+function witnessVigil() {
+  if (s.page !== 15 || lock()) return false;
+  const alive = rescued();
+  if (s.lastVigil === alive) return false;
+  if (alive && s.lastVigil === false) s.rescueChanged = true;
+  s.lastVigil = alive;
+  save();
+  return true;
+}
+function rescueGap() {
+  if (!s.edits[14]) return 'send';
+  if (diverted()) return 'lie';
+  if (!rescued()) return 'road';
+  return '';
+}
 const nearLake = () => s.last >= 17;
 const allowedPens = () => (nearLake() ? 3 : s.last >= 15 ? 2 : 1);
 const remembers = (p) => p === 13 && s.heard[6] === 2;
-const windowMs = (p) => Math.max(200, (remembers(p) ? 1200 : 800) - 200 * (s.errors[p] || 0));
+
 // A reply can still save the last five drops, only within this interview.
 let wetInk = null;
 const sealMethod = () => (s.verified.nine ? 'sample' : s.heard[14] === 2 ? 'signed' : '');
@@ -101,7 +131,7 @@ function read(n) {
   if (n === 5 && s.edits[5]) {
     img = 1;
     cap = '汉森庄园 · 书房';
-    memo = '我只改了最后一句。下一封的火漆还完好，信封里却多了一张有酒渍的单子。';
+    memo = '我只改了最后一句。伯母怀里的孩子动了一下。下一封里，多了一张沾着酒的单子。';
   }
   if (n === 6 && !s.edits[5]) {
     img = 4;
@@ -114,6 +144,9 @@ function read(n) {
   if (n === 7 && s.verified.note) cap = '里昂·格雷';
   if (n === 8 && s.edits[8]) cap = '汤姆的小径图';
   if (n === 8 && s.edits[8]) memo = '炭笔的粉末落在手掌上。等有东西要寄给治安官，记得把图也捎上。';
+  if (n === 12 && s.heard[6])
+    memo = '“碎玻璃也能装进盒子里。”伯母把两只茶杯并排搁在桌上。“药剂师收到的那只，碎了吗？”';
+  if (n === 13 && s.heard[12]) memo = '药剂师认得杯底的毒。可十七日晚，谁在门里看见里昂喝下去？';
   if (n === 9 && s.verified.nine) memo = '湿墨沿折痕向左洇开。往后寄要紧的东西，得在信末划一道封线。';
   if (n === 10 && s.heard[11]) memo = findings[11];
   if (n === 13 && s.edits[13]) {
@@ -141,26 +174,45 @@ function read(n) {
     if (rescued()) {
       img = 7;
       cap = '柴房 · 天亮时';
-      lines.push('霍夫曼的人从柴房抄近路，第三声钟响前割开了绳索。十二个人，一个不少。我最后才过桥。');
+      memo = s.ned
+        ? '内德说，湖里那张嘴总抢先接话。伯父若在半句里放个饵呢？'
+        : s.rescueChanged
+          ? '“维尔，我听你念过内德没能回来。”伯母把手贴在纸背。那里多了一张渡票。'
+          : '信里多了一张渡票。十二道刻痕下面，内德写了几行小字。';
+      lines.push(
+        '霍夫曼的人从柴房抄近路，第三声钟响前割开了绳索。十二个人，一个不少。过桥时，内德拇指抵着食指，数到了十二。',
+      );
     } else if (diverted()) {
       lines.push(
         '巡警在正门等了我一夜。霍夫曼给我看名册背面的命令。艾拉，我没有写过那一行。十二个人都没回来。',
       );
-      memo = '回看第十四封。巡警收到的回令，是谁写的？';
-    } else
+      memo = '第八封信上，内德那十二道刻痕里洇出了水。回看名册，巡警为何没动身？';
+    } else {
+      memo = '伯母翻出第八封，把手指停在第一道刻痕上。“再念一遍，巡警为什么没能赶上？”';
       lines.push(
         s.edits[14]
           ? '巡警是从正门来的。等他们绕到湖边，绳索空了。十二个人，都没能回来。'
           : '名册还在我的衣袋里。没有巡警来。雾散时，十二根绳子已经空了。',
       );
+    }
   }
   if (n === 16 && s.edits[13])
     memo = '伊芙琳交出的那张便条，日子早于她母亲的死。动笔改的是信任，纸上的命令一直在。';
+  if (n === 17) {
+    const lid = rescued()
+      ? '名册上只划去了里昂。弗雷德推了推棺盖，石缝里落下一线细砂。'
+      : '十三个名字全划去了。弗雷德拿刀尖沿石棺走了一圈，找不到一条缝。';
+    lines[1] = lid + lines[1];
+  }
+  if (n === 17 && s.ned) memo = '内德听见过那东西抢答。我可以照他的办法试试。';
   if (n === 17 && s.edits[17])
-    memo = '水里那只手先我一步。若能骗它落笔，也许能认出第一封信里是谁在道别。';
-  if (n === 18 && s.edits[18]) memo = '正午才是约定的时间。只有想让伯父迟到的人，才会顺着“午夜”写。';
-  if (n === 17 && s.edits[17] && s.sight >= 60)
-    lines.push('它从不另起一行。我故意把钟点写了一半，水里的笔就来接我的末笔。');
+    memo = '念到一半，水里的笔就会来接话。若能骗它落笔，也许能认出第一封信里是谁在道别。';
+  if (n === 18 && canLure())
+    memo = s.ned
+      ? '伯父咬着绳子没有出声。接话的那张嘴还在等。若我念错一个钟点呢？'
+      : '水里那只手会抢在我前面落笔。若我故意念错一个钟点呢？';
+  if (n === 18 && s.edits[18]) memo = '约定仍在正午。只有想让伯父迟到的人，才会顺着“午夜”写。';
+  if (n === 17 && s.edits[17] && s.sight >= 60) lines.push('我只写了“等到”，水里那支笔又向前走了一格。');
   if (n === 1 && s.hidden) memo = '信纸背面尽是细砂。让伯父留笔给我的那句话，墨色和第九封一模一样。';
   if (n === 18 && s.hidden)
     memo = '纸背的旧字连到了第九封。那东西借伯父的笔写信，竟比我更早学会了他的签名。';
@@ -168,6 +220,9 @@ function read(n) {
 }
 function guide(n = s.page) {
   if (lock()) return '案卷已封存，可回看家书与结局';
+  if (s.pending?.page === n && !completeErrand() && !(s.pending.key === 'order' && s.edits[13]))
+    return s.pending.hint;
+  if (n === 13 && s.edits[13] && !s.verified.order) return '对照便条和旧信，辨认下令的人';
   if (s.last >= 9 && s.ghosts[n] && !s.verified['lake' + n])
     return n === 18 ? '假时辰旁多了字，查是谁写的' : '页边添了一行湿字，看看笔迹';
   if (n < 5) return '前四封是旧信，从第五封开始改写';
@@ -176,7 +231,7 @@ function guide(n = s.page) {
   if (n === 5) return '读第六封，看看他在书房听见了什么';
   if (hearings[n] && !s.heard[n])
     return {
-      6: '问露丝，杯子碎时还有酒吗？',
+      6: '点露丝的话，和伯母对读损耗单',
       11: '拿报失日期问亚瑟',
       12: '核对药剂师收的是哪只杯子',
       13: '问露丝，十七日晚她站在哪里',
@@ -187,23 +242,25 @@ function guide(n = s.page) {
   if (n === 8 && s.last >= 15 && s.edits[8] && s.edits[14] && !diverted())
     return '重读第十五封，看巡警这一次走了哪条路';
   if (n === 8 && !s.edits[8]) return '要不要请汤姆留下柴房的近路？';
-  if (n === 9 && !s.verified.nine) return '伯父为何把收信人称为「维尔的伯母」？';
+  if (n === 9 && !s.verified.nine) return '把称呼和信末那句话连起来念';
   if (n === 10 && !s.fred) return '向弗雷德核实黑布上的袖纹';
   if (n === 10 && s.last === 10) return '翻看第十一封，查这把刀的来历';
-  if (n === 13 && s.edits[13] && !s.verified.order) return '对照便条和旧信，辨认下令的人';
+
   if (n === 14 && !s.autopsy) return '请验尸官复验，刀伤是致命伤吗？';
   if (n === 14 && !s.edits[14]) return '钟响前，怎样让治安官知道谁有危险？';
   if (n === 14 && !rescued()) return '巡警还缺近路，翻回第八封';
   if (n === 14 && s.edits[14] && s.last >= 15) return '重读第十五封，查看救援结果';
-  if (n === 15 && !s.edits[14]) return '名册还在口袋里，回第十四封试试';
-  if (n === 15 && s.edits[14] && !diverted() && !rescued()) return '半小时太迟。翻回第八封，找汤姆画图';
-  if (n === 15 && diverted()) return '巡警被调走了，查第十四封的回令';
-  if (n === 15 && s.last === 15 && !s.edits[13]) return '铜版笔到了，读下一封找出它的用处';
+
+  if (n === 15 && !rescued()) return '碰一碰熄灭的灯，重念钟响以前那几句';
+  if (n === 15 && !s.ned) return '内德的渡票夹在灯下，点开读一读';
+  if (n === 15 && !s.edits[13]) return '伊芙琳送来了铜版笔，翻到下一封';
   if (n === 16 && !s.edits[13]) return '用铜版笔回到第十三封，问那张便条';
-  if (n === 17 && !s.edits[17]) return '骨匣已经打开，要看清水下吗？';
+  if (n === 17 && !knowsReply()) return '要用骨笔看清水面下的东西吗？';
   if (n === 18 && isDeep() && !s.hidden) return '信角还有一行很淡的小字';
-  if (n === 18 && s.edits[17] && !s.verified.nine) return '对照第九封，水里的手是谁的？';
-  if (n === 18 && s.edits[17] && s.verified.nine && !s.edits[18]) return '在页边设个套，看谁会接着写';
+  if (n === 18 && knowsReply() && !s.verified.nine) return '对照第九封，水里的手是谁的？';
+  if (n === 18 && canLure() && !s.edits[18]) return '在页边设个套，看谁会接着写';
+  if (n === 18 && !knowsReply())
+    return rescued() ? '内德的渡票上，或许留着试它的法子' : '回看第十七封，或直接为此案落笔';
   if (n === 18) return '重读疑点，或为两件事分别落笔';
   if (n < s.last) return '可回到第' + s.last + '封，继续读信';
   return '读下一封 · ' + letters[n + 1][1];
@@ -221,7 +278,7 @@ function gift(id, amount, insight = 0) {
 }
 function truth() {
   if (s.autopsy && s.heard[12] && s.heard[13]) gift('cup', 0, 20);
-  if (s.verified.nine && s.edits[17] && s.verified.bait) gift('editor', 0, 20);
+  if (isDeep()) gift('editor', 0, 20);
 }
 function spend(v) {
   credit(-v);
@@ -237,12 +294,7 @@ function odds(n) {
 function rewrite(n, roll = Math.random()) {
   if (lock() || n !== s.page || !changes[n] || s.edits[n]) return false;
   const pen = changes[n][0];
-  if (
-    pen >= allowedPens() ||
-    s.pen !== pen ||
-    s.ink < pens[pen][2] ||
-    (n === 18 && !(s.verified.nine && s.edits[17]))
-  )
+  if (pen >= allowedPens() || s.pen !== pen || s.ink < pens[pen][2] || (n === 18 && !canLure()))
     return false;
   if (!spend(pens[pen][2])) {
     save();
@@ -266,19 +318,21 @@ function rewrite(n, roll = Math.random()) {
   save();
   return true;
 }
-function answer(n, k, perfect) {
+function answer(n, k) {
   const w = hearings[n];
-  if (lock() || !w || s.heard[n] || !w[4][k] || s.page !== n) return;
-  const recover = wetInk === n && perfect;
+  if (lock() || !w || s.heard[n] || !w.choices[k] || s.ruledOut[n]?.includes(k) || s.page !== n) return;
+  const perfect = !s.helped[n] && !s.errors[n];
+  const recover = wetInk === n;
   wetInk = null;
-  if (k !== w[5]) {
+  if (k !== w.answer) {
+    (s.ruledOut[n] ||= []).push(k);
     s.errors[n] = (s.errors[n] || 0) + 1;
     if (spend(5)) wetInk = n;
     save();
     return -5;
   }
   s.heard[n] = perfect ? 2 : 1;
-  const earned = gift('statement' + n, recover ? 25 : perfect ? 20 : 8);
+  const earned = gift('statement' + n, (perfect ? 20 : 8) + (recover ? 5 : 0));
   truth();
   save();
   return earned;
@@ -298,7 +352,7 @@ const hands = {
     '左斜的字混着砂，压过已经干透的信纸折痕。',
     [0, 4, 6],
     6,
-    '湖底的湿墨后添了一整句。约翰的字没有被刮掉。',
+    '“他叫你瞒着我，却把信寄给我？”伯母抖出一粒砂。有人趁信折好以后，又添了一整句。',
   ],
   order: [
     '十七日 · 便条',
@@ -370,9 +424,60 @@ function seal(r, c, dry = false) {
           : s.edits[8]
             ? 'map'
             : 'arthur';
-  const memory = { route, hidden: !!s.hidden, seal: s.sealMethod || (s.verified.lake14 ? 'caught' : '') };
+  const memory = {
+    route,
+    named: !!s.ned,
+    rescueChanged: !!s.rescueChanged,
+    hidden: !!s.hidden,
+    seal: s.sealMethod || (s.verified.lake14 ? 'caught' : ''),
+  };
+  s.pending = null;
   s.ending = { r, c, dry, ...memory, first: !s.ends.includes(id) };
   s.reels[dry ? 'dry' : id] = memory;
   if (!s.ends.includes(id)) s.ends.push(id);
   save();
+}
+
+// A return address follows the original question, even when two questions share a page.
+const errands = {
+  dispatch: [14, '把名册抄件交给灰灰', () => s.edits[14]],
+  road: [8, '请汤姆在旧信上画近路', () => s.edits[8]],
+  lie: [14, '对照名册背面那行湿墨', () => !diverted()],
+  order: [13, '把铜版笔带到伊芙琳那句话旁', () => s.verified.order],
+  autopsy: [14, '问清签字，再请验尸官复验', () => s.autopsy],
+  nine: [9, '查一查不对劲的称呼', () => s.verified.nine],
+  ned: [15, '拆开内德留下的渡票', () => s.ned],
+  bone: [17, '用骨笔看水下那只手', () => s.edits[17]],
+};
+function completeErrand() {
+  if (!s.pending) return true;
+  const errand = errands[s.pending.key];
+  return errand ? !!errand[2]() : !!s.heard[s.pending.page];
+}
+function backtrack(key) {
+  const [page, hint] = errands[key] || [Number(key), '对读那一句证词'];
+  if (!letters[page] || page > s.last || lock()) return;
+  s.pending = { page, key, hint, from: s.page };
+}
+function firstShortage() {
+  if (!s.edits[14]) return 'dispatch';
+  if (diverted()) return 'lie';
+  return 'road';
+}
+function signPast(action) {
+  // Do not unlock an unearned sheet. Use the original page's ink and safety checks.
+  if (lock() || s.page !== 15 || action !== rescueGap() || !action) return false;
+  const page = action === 'road' ? 8 : 14;
+  const oldPen = s.pen;
+  s.page = page;
+  s.pen = 0;
+  let done;
+  try {
+    done = action === 'lie' ? identify('lake14', 6) != null : rewrite(page);
+  } finally {
+    s.page = 15;
+    s.pen = oldPen;
+    save();
+  }
+  return done;
 }

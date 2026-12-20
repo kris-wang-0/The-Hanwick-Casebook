@@ -8,7 +8,7 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:"
     />
-    <title>汉威克事件簿 · 墨中人 | The Hanwick Casebook VI · 6.1</title>
+    <title>汉威克事件簿 · 墨中人 | The Hanwick Casebook VI · 6.2</title>
     <link rel="icon" href="data:," />
     <style>:root {
   --paper: #f0e3c5;
@@ -1543,7 +1543,7 @@ dialog.wide h2 {
 }
 .absorb .inking span {
   animation: absorb 0.36s ease-out both;
-  animation-delay: calc(var(--j) * 30ms);
+  animation-delay: calc(var(--j) * 12ms);
 }
 .absorb .penArt {
   opacity: 0;
@@ -1551,7 +1551,7 @@ dialog.wide h2 {
 }
 .stroke span {
   animation: develop 0.31s ease-out both;
-  animation-delay: calc(var(--j) * 60ms);
+  animation-delay: calc(var(--j) * 23ms);
 }
 .reflow #recto,
 .reflow #verso {
@@ -1709,7 +1709,7 @@ dialog.wide h2 {
 #verso .plate .washIn {
   width: 100%;
   mix-blend-mode: normal;
-  animation: wash 1.75s ease-out both;
+  animation: wash 0.82s ease-out both;
   mask-image: none;
 }
 @keyframes wash {
@@ -1726,7 +1726,7 @@ dialog.wide h2 {
   position: absolute;
   bottom: 0;
   left: 0;
-  animation: trace 1.15s ease-out both;
+  animation: trace 0.63s ease-out both;
   pointer-events: none;
 }
 .tracking svg {
@@ -2200,10 +2200,13 @@ dialog.wide h2 {
     0 0 4px 1px #ff9d3b,
     0 0 11px 3px #ff7c2c90;
 }
-.vigil.lit i:after {
+.vigil.lit.kindle i:after {
   animation: kindle 0.36s var(--delay) ease-out both;
 }
 .vigil.out i:after {
+  opacity: 0;
+}
+.vigil.out.kindle i:after {
   animation: kindle 0.34s var(--delay) ease-out reverse both;
   opacity: 0;
 }
@@ -2316,6 +2319,494 @@ dialog.wide h2 {
   }
   .slip .rose {
     width: 27%;
+  }
+}
+</style>
+    <style>/* One spoken line beside the record that can contradict it. */
+#sheet.reading {
+  width: min(900px, 94vw);
+  padding: 30px clamp(22px, 3.25vw, 52px);
+}
+#sheet.reading h2 {
+  font-size: clamp(21px, 2vw, 31px);
+  text-wrap: balance;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 0.93fr 1.1fr;
+  gap: 5%;
+  align-items: center;
+  margin: 18px 0 24px;
+}
+.spokenLine {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.spokenLine .portrait {
+  width: 36%;
+  flex: none;
+}
+.spokenLine p {
+  color: #592740;
+  font-size: 1.13em;
+  line-height: 1.65;
+  font-weight: bold;
+  margin: 3px 0;
+}
+.spokenLine small {
+  font-size: 15px;
+  letter-spacing: 0.1em;
+  color: var(--umber);
+}
+.memory {
+  line-height: 1.83;
+  margin-top: 18px;
+  position: relative;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  color: #4b3931;
+}
+.memory b,
+.taken b {
+  color: #724436;
+  letter-spacing: 0.1em;
+  margin-right: 4px;
+}
+.recordLeaf,
+.ferryTicket {
+  background:
+    radial-gradient(ellipse at 80% 30%, #fff7e668, transparent 70%),
+    var(--texture) 23% 44%/760px,
+    #f2dfb9;
+  background-blend-mode: normal, multiply, normal;
+  border: 1px solid #73533044;
+  outline: 1px solid #77512c6b;
+  outline-offset: -7px;
+  box-shadow:
+    0 5px 10px #46240b33,
+    inset 0 0 25px #a470283d;
+  padding: 19px 24px 23px;
+  position: relative;
+  color: #36251d;
+}
+.recordLeaf {
+  transform: rotate(-1deg);
+  margin-inline: 1px;
+}
+.leafHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #77553a;
+  font:
+    12px Georgia,
+    serif;
+  letter-spacing: 0.16em;
+}
+.leafHead svg {
+  width: 24px;
+}
+.recordLeaf h3 {
+  text-align: center;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: 0.12em;
+  margin: 6px 0 13px;
+}
+.fragment {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(72px, 32%) 1fr;
+  align-items: center;
+  gap: 7px;
+  text-align: left;
+  border-block-start: 1px solid #66432662;
+  min-height: 46px;
+  font-size: 16px;
+  padding: 5px 4px;
+  line-height: 1.52;
+}
+.fragment:last-child {
+  border-bottom: 3px double #65472890;
+}
+.fragment strong {
+  font-weight: 600;
+  color: var(--purple);
+  text-decoration: underline 1px;
+  text-underline-offset: 4px;
+  text-decoration-color: #633e6578;
+}
+.fragment span {
+  font-size: 15px;
+  color: var(--umber);
+}
+.fragment:not(:disabled):hover,
+.fragment:focus-visible {
+  background: #79563418;
+  outline: 1px solid #59415a94;
+  outline-offset: -1px;
+}
+.fragment:disabled {
+  opacity: 0.65;
+}
+.fragment.ruled strong {
+  text-decoration: line-through;
+  color: #813933;
+}
+.instruction,
+.mistake,
+.taken {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 3px 13px;
+  flex-wrap: wrap;
+  line-height: 1.68;
+  font-size: 15px;
+}
+.instruction b {
+  color: var(--purple);
+  font-size: 16px;
+}
+.instruction svg {
+  margin-right: 6px;
+}
+.instruction span {
+  color: #604530;
+}
+.mistake {
+  padding: 8px 12px;
+  background: #832c2312;
+  color: #7c2c21;
+  border-block: 1px solid #782a2130;
+  margin: 6px 0 9px;
+}
+.taken {
+  background: #5d473115;
+  color: #493528;
+  padding: 8px 12px;
+  border: 1px solid #67472640;
+}
+.thread {
+  font-size: 16px;
+  line-height: 1.7;
+  color: #513720;
+}
+.ferryTicket {
+  padding: 18px 6%;
+  margin: 17px 6% 25px;
+  transform: rotate(-0.72deg);
+  outline: 3px double #3960536e;
+}
+.ferryTicket .leafHead {
+  color: #31524e;
+  border-bottom: 1px solid #43625772;
+  padding-bottom: 6px;
+}
+.ferryTicket:before,
+.ferryTicket:after {
+  content: '';
+  position: absolute;
+  top: 11%;
+  bottom: 10%;
+  width: 8px;
+  background: radial-gradient(circle closest-side, #7e5d39 20%, #b89563a8 88%, transparent) 0 0/100%
+    calc(100% / 12);
+}
+.ferryTicket:before {
+  left: 14px;
+}
+.ferryTicket:after {
+  right: 14px;
+}
+.ticketSign {
+  text-align: right;
+  font-weight: 600;
+  font-size: 1.06em;
+  letter-spacing: 0.22em;
+}
+.vigil {
+  gap: 4px 10px;
+  padding: 4px 5px;
+  letter-spacing: 0.02em;
+}
+.vigil em {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--purple);
+  font-style: normal;
+  border-bottom: 1px solid var(--purple);
+}
+.vigil em svg {
+  width: 15px;
+}
+.vigil:hover em {
+  font-weight: bold;
+}
+.vigil:disabled {
+  opacity: 1;
+}
+.vigil.lit:not(.kindle) i:after {
+  opacity: 1;
+  animation: none;
+}
+.vigil.out:not(.kindle) i:after {
+  opacity: 0;
+  animation: none;
+}
+#sheet.admission .hearing {
+  margin-block: 8px;
+}
+#sheet.admission blockquote {
+  margin-block: 10px;
+}
+@media (max-width: 740px) {
+  .pair {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin: 8px 0 16px;
+  }
+  .spokenLine .portrait {
+    width: 70px;
+  }
+  .spokenLine p {
+    font-size: 16px;
+  }
+  .memory {
+    margin-top: 6px;
+    font-size: 15px;
+    line-height: 1.6;
+    padding-top: 7px;
+  }
+  #sheet.reading {
+    padding: 24px 18px;
+  }
+  #sheet.reading h2 {
+    font-size: 20px;
+  }
+  #sheet.reading .eyebrow {
+    padding-right: 8px;
+  }
+  .recordLeaf {
+    transform: none;
+    padding: 13px 15px 14px;
+  }
+  .recordLeaf h3 {
+    margin: 0 0 6px;
+    font-size: 17px;
+  }
+  .fragment {
+    padding: 6px 0;
+    min-height: 44px;
+    font-size: 15px;
+  }
+  .instruction {
+    line-height: 1.58;
+  }
+  .instruction b {
+    font-size: 15px;
+  }
+  .ferryTicket {
+    margin-inline: 0;
+    padding: 16px 24px;
+  }
+  .ferryTicket:before {
+    left: 10px;
+  }
+  .ferryTicket:after {
+    right: 10px;
+  }
+  .ferryTicket .leafHead {
+    letter-spacing: 0.08em;
+  }
+  .vigil {
+    justify-content: flex-start;
+    padding: 0;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  #sheet.reading {
+    padding-block: 17px;
+  }
+  .pair {
+    grid-template-columns: 1fr 1.25fr;
+    gap: 14px;
+    margin: 8px 0;
+  }
+  .recordLeaf {
+    padding: 12px 17px 14px;
+  }
+  .recordLeaf h3 {
+    margin-top: 2px;
+    margin-bottom: 3px;
+  }
+  #sheet.reading .fleur {
+    display: none;
+  }
+  .spokenLine .portrait {
+    width: 24%;
+  }
+  .memory,
+  .fragment {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+}
+.ferryMark {
+  width: 100%;
+  color: #304f4a;
+  margin: 7px auto 0;
+  display: block;
+  mix-blend-mode: multiply;
+}
+.ferryTicket p {
+  margin: 0.53em 0;
+}
+.draft {
+  padding: 9px 14px;
+  background: #7d5f3110;
+  border-block: 3px double var(--line);
+  margin: 15px 0;
+}
+.deposition {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  text-align: left;
+  border-bottom: 1px solid #6f422344;
+  padding: 11px 2px;
+  line-height: 1.7;
+  min-height: 49px;
+  width: 100%;
+  letter-spacing: 0.02em;
+  color: #563753;
+}
+.deposition:not(:disabled):hover {
+  background: #9c80572b;
+}
+.deposition small {
+  color: var(--umber);
+  min-width: 24px;
+  text-align: center;
+}
+.deposition:disabled {
+  opacity: 1;
+  color: var(--ink);
+}
+.removedLine span {
+  position: relative;
+  color: #75332a;
+  text-decoration: line-through;
+}
+.removedLine span:after {
+  position: absolute;
+  content: '';
+  inset: 49% 0 auto;
+  height: 2px;
+  background: currentColor;
+  transform-origin: left;
+  animation: slash 0.45s both;
+}
+.addition {
+  font-weight: 600;
+  padding: 8px 0;
+  color: #305048;
+  text-align: right;
+  animation: develop 0.45s 0.35s both;
+}
+@keyframes slash {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.notches {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #715137;
+  padding-right: 9px;
+  vertical-align: middle;
+}
+.notches i {
+  height: 16px;
+  border-left: 1.5px solid;
+  border-radius: 50%;
+}
+.notches i:nth-child(4n) {
+  margin-right: 6px;
+  height: 20px;
+}
+.changedCrossing {
+  position: relative;
+  animation: crossingIn 1.55s ease-out both;
+}
+.changedCrossing:before {
+  content: attr(data-past);
+  color: #6d4640;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  text-decoration: line-through 1px;
+  animation: crossingOut 1.22s both;
+  pointer-events: none;
+}
+@keyframes crossingIn {
+  0%,
+  55% {
+    color: transparent;
+  }
+  100% {
+    color: var(--ink);
+  }
+}
+@keyframes crossingOut {
+  0%,
+  35% {
+    opacity: 0.96;
+  }
+  100% {
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+.mistake.resolved {
+  color: #285241;
+  background: #527d6714;
+  border-color: #4671617a;
+}
+@media (min-width: 741px) and (max-height: 815px) {
+  #sheet.wide:has(.ferryTicket),
+  #sheet.admission {
+    padding-block: 22px;
+    line-height: 1.58;
+  }
+  .ferryTicket {
+    margin-block: 8px 14px;
+    padding-block: 11px;
+  }
+  .ferryMark {
+    max-height: 66px;
+  }
+  .ferryTicket p {
+    margin-block: 6px;
+  }
+  #sheet.admission .portrait {
+    max-width: 122px;
+  }
+  #sheet.admission .hearing {
+    grid-template-columns: 19% 1fr;
+  }
+  #sheet.admission .small {
+    margin: 3px auto;
+  }
+  #sheet.admission .thread {
+    margin-block: 9px;
   }
 }
 </style>
@@ -2437,7 +2928,7 @@ const letters = [
     '晚宴的请柬',
     0,
     '汉森庄园',
-    '我是维尔。伯父约翰失踪后，我替伯母重读家书。他留下的鹅毛笔忽然指向一个词。',
+    '我是维尔。伯父失踪后，我又给伯母念起家书。她记得下一封里写着“人群挡住了里昂”。若伯父没去赴宴呢？',
     [
       '艾拉：',
       '玛丽夫人送来请柬，明晚为我设宴。格雷家的里昂亲自来送回帖。',
@@ -2451,11 +2942,11 @@ const letters = [
     '打碎的酒杯',
     4,
     '汤姆口述 · 四日晚宴',
-    '伯父留在书房，才听见门外那几句话。我可以在他的问话稿上，替他递出一件证物。',
+    '我刚念到“书房”，伯母就按住了信。“维尔，上次你念的是人群挡住了里昂。”她还记得旧信上的话。',
     [
       '艾拉：',
       '四日晚，我在书房听见玻璃碎了。女仆露丝在门外告诉汤姆，伊芙琳打翻了里昂面前的高脚杯。',
-      '他们进来找我借笔。露丝当着我的面写下损耗单，签了名。',
+      '他们进来借笔。露丝签过字的损耗单，夹在这页问话稿里。',
       '次日再问，她却说，^“里昂喝完那杯酒，杯子才碎的。”^',
     ],
   ],
@@ -2477,11 +2968,11 @@ const letters = [
     '柴房外的小径',
     3,
     '湖西 · 立石圈',
-    '庄园正门到湖岸要走半小时。汤姆小时候从柴房翻墙去钓鱼，只走六分钟。',
+    '庄园正门到湖岸要走半小时。汤姆从柴房翻墙去钓鱼，只走六分钟。渡工内德说，他闭着眼也能走。',
     [
       '艾拉：',
-      '汤姆带我去看湖西的石头。十三块，每块都有一只生锈的铁环。',
-      '回庄园时，他指着灌木间的一处豁口，说从这里能一直走到柴房后门。豁口掩在荆棘里，走出几步就看不见了。',
+      '汤姆带我去看湖西的十三块立石。渡工内德让我摸船舷上的十二道刻痕。“我的船坐十二个人，每上来一位，就用拇指挪一格。”我把刻痕描在信尾。',
+      '汤姆指给我一处豁口。走柴房到立石圈只消六分钟，绕正门却要半小时。',
       '~我让汤姆先回去了。~',
     ],
   ],
@@ -2490,12 +2981,12 @@ const letters = [
     '谁在门外',
     6,
     '客房 · 午夜',
-    '这封信是写给伯母艾拉的。伯父从不这样称呼她。',
+    '我念到收信人的名字，伯母把灯拨亮了。“维尔，你把开头和末尾连起来，再念一次。”',
     [
       '艾拉：',
       '门下塞进来一张湿纸。走廊里两排脚印，一排从楼梯上来，另一排从我屋里出去。',
+      '折痕里落下来一点黑砂。窗是关着的。',
       '@下一封信若是迟了，别告诉维尔的伯母。@',
-      '艾拉，上一句并非我写的。',
     ],
   ],
   [
@@ -2555,12 +3046,12 @@ const letters = [
     '钟响以前',
     11,
     '治安官 · 霍夫曼',
-    '名册上头一个名字是里昂。余下十二个人，今晚会被带到立石圈。',
+    '名册第二行是内德。伯母还记得那个数船客的渡工。她问，灰灰认得治安所的窗台吗？',
     [
       '艾拉：',
-      '今晨我在禁地抄下了集会名册。弗雷德说，里昂的名字已被划去。今晚还要献上十二个人。钟响三声，西岸就要封路。',
+      '我抄下了集会名册。里昂的名字已经划去。第二个是渡工内德。今晚十二人要被献到立石圈。钟声相隔十分钟。第三声响，西岸就封路。',
       '我拦住霍夫曼，问他可曾复验里昂的伤。他合起初勘簿。^“验尸官已经在这页签过字了。”^',
-      '正午，送信的灰灰还停在窗台上。~我把名册抄件收进了衣袋。~',
+      '灰灰刚从治安所的鸽舍飞回，停在窗台上。~我把名册抄件收进了衣袋。~',
     ],
   ],
   [
@@ -2585,32 +3076,33 @@ const letters = [
       '艾拉：',
       '百年前，汉森和格雷两家夺占湖畔地脉，杀了古凯尔特守湖氏族十三口。族长的骨殖压在祭坛底下。湖中那东西，生在这十三人的怨里。',
       '旧誓上原写“佑我两姓”。今年黑鸦被刮掉，换成玛丽的私印。劳伦只有里昂一个儿子。',
-      '两家每三十年送十三个人入水。弗雷德的先祖侥幸逃脱。这个家族世代担任德鲁伊守秘人。他要我在五日正午，烧掉原契和骨殖。',
+      '两家每三十年献祭十三人。弗雷德把原契翻过来，背面写着一行小字。“名册上最后一个名字划去，石棺便封死三十年。”',
+      '弗雷德是幸存者的后裔，世袭的德鲁伊守秘人。他要我在五日正午，烧掉原契和骨殖。',
     ],
   ],
   [
     '11.04',
     '水面下的笔',
     3,
-    '立石圈 · 骨匣',
-    '立石下的骨匣里，血契旁压着一支白骨削成的笔。伯父把它寄了回来。捏住它时，我听不清自己的呼吸。',
+    '立石圈 · 石棺',
+    '石棺外有道凹槽，里面搁着血契和一支白骨削成的笔。伯父把它寄了回来。捏住它时，我听不清自己的呼吸。',
     [
       '艾拉：',
       '劳伦与伊芙琳各留了一滴血。弗雷德把两滴血合进原契的两枚家印。紫杉木与黑曜石圣遗物，都已放在祭坛上。',
-      '我在湖边誊下破契的时辰。~低头时，我只看见自己的脸。~',
-      '信里裹着那支骨笔，出自原契旁的匣子。替我收好，别让它见火。',
+      '我俯在水边给你写信。笔尖还没碰到纸，水上先起了一道涟漪。~低头时，我只看见自己的脸。~',
+      '信里裹着那支骨笔，是我从石棺外的凹槽里取的。替我收好，别让它见火。',
     ],
   ],
   [
     '11.05',
     '最后的时辰',
     1,
-    '湖岸 · 拂晓',
+    '书房 · 拂晓',
     '伯父没有寄来第十九封。这一页以下，轮到我来写。',
     [
       '艾拉：',
-      '正午烧原契和骨殖，黑曜石得留着。三日后若还有声音跟回来，便用它和剩下的一枝紫杉木净魂。',
-      '弗雷德叫我别再写下真正的时辰。~我把页边那一行留空了。~',
+      '若能打开石棺，便在十一月一日信中约好的时辰烧掉原契和骨殖。黑曜石得留着。三日后若还有声音跟回来，便用它和剩下的一枝紫杉木净魂。',
+      '弗雷德叫我别再写下真正的时辰。岸边的石头上，全是我的笔迹。~我把页边那一行留空了。~',
       '替我亲亲女儿。门响了。',
     ],
   ],
@@ -2654,9 +3146,9 @@ const changes = {
   ],
   18: [
     0,
-    '在页边写下假时辰',
-    '我在页边写了“午夜”。',
-    '我把纸折起来，搁下了笔。',
+    '让它接着念',
+    '我在页边写了“若改到午夜……”',
+    '我在句中停笔，等着。',
     '若有人想让我误了正午，只会来改这行。',
   ],
 };
@@ -2666,79 +3158,6 @@ const pens = [
   ['骨笔', '感知', 30, '看见水下的东西。理智 −15，灵视 +15，更易被察觉。'],
 ];
 
-// An admission establishes only what the witness personally knows.
-const hearings = {
-  6: [
-    '送酒女仆 · 露丝',
-    8,
-    '四日 · 高脚杯',
-    '杯子碎之前，酒喝完了吗？',
-    [
-      ['汤姆的证词', '我听见杯子落地，随后有人喊倒了一个。'],
-      ['露丝的损耗单', '四日晚。高脚杯一只，满杯打翻，客人未饮。——露丝'],
-    ],
-    1,
-    '是满的。伊芙琳抢先碰翻了杯子。管家怕我赔钱，教我说客人喝完了。',
-    '她碰杯子前，先把自己的餐巾铺在里昂膝上。她早想好了。',
-    '汤姆只听见杯子碎了。找写着杯中还剩多少酒的那张纸。',
-  ],
-  11: [
-    '亚瑟·汉森',
-    10,
-    '十月 · 报失簿',
-    '他哪一天报失玫瑰刀？',
-    [
-      ['治安所登记图', '十月三日。玫瑰刀一柄，缺一瓣。报失人签名，亚瑟·汉森。'],
-      ['湖边黑布', '袖口三道弯线，两家集会袍都用。'],
-    ],
-    0,
-    '三日。我怕他们追问这半个月刀在哪里。三十日若要救人，我知道柴房的近路，能给巡警带路。',
-    '有人叫我在报失簿下留一行空白。那人戴着母亲的戒指。可戒指能借。',
-    '黑布能认出袖纹，认不出报失的日子。',
-  ],
-  12: [
-    '药剂师',
-    9,
-    '十月十八日 · 收件',
-    '送检的究竟是哪只杯子？',
-    [
-      ['四日损耗簿', '高脚杯一只，碎片已扫入炉灰。'],
-      ['收件簿与盒印', '十八日清晨。露丝送来完整的七号矮脚杯，盒上蜡印 VII。'],
-    ],
-    1,
-    '来的是七号矮脚杯。盒子由露丝亲手交给我。杯底有洋地黄，我只敢写到这里。',
-    '有人要我把日期往前挪两周。字条递进柜台，我只看见黑手套。',
-    '四日的记录没写药剂铺收到了什么。查收件一栏。',
-  ],
-  13: [
-    '送酒女仆 · 露丝',
-    8,
-    '十七日 · 小客厅',
-    '门内有没有另一个目击者？',
-    [
-      ['露丝的交班簿', '十七日晚八时，进小客厅收七号杯，亲手落闩。——露丝'],
-      ['伊芙琳的窗外证词', '隔着玻璃，看见母亲把矮脚杯递给里昂。'],
-    ],
-    0,
-    '我进去了。夫人递给他七号杯，我看着他喝完。杯子是我收的。谁往里头放了什么，我没见着。',
-    '里昂喝完说了一声“苦”。我把杯子封进盒里，印的是盒盖上的七。',
-    '窗外的人只看见递酒。谁在室内签过字？',
-  ],
-  14: [
-    '治安官 · 霍夫曼',
-    11,
-    '验尸官 · 签字',
-    '哪一张纸能证明复验是否完成？',
-    [
-      ['初勘簿原页', '末栏「验尸官签名」空白，纸上没有擦痕。'],
-      ['报失簿签名', '十月三日，亚瑟在刀柄的图下签了字。'],
-    ],
-    0,
-    '那一栏一直是空的。我怕两家堵在治安所门口。给我一封正式的复验申请。',
-    '刀口几乎不流血。我早该请验尸官来，不能拿自己的猜测搪塞家属。',
-    '亚瑟只能签他的报失单。找验尸官该签字的地方。',
-  ],
-};
 const hiddenLines = {
   5: '把这一封念完，就让伯母睡吧。',
   8: '近路尽头的门已经锁死了。',
@@ -2779,6 +3198,12 @@ function fresh() {
     heard: {},
     errors: {},
     rejected: {},
+    helped: {},
+    ruledOut: {},
+    lastVigil: null,
+    rescueChanged: false,
+    ned: false,
+    pending: null,
     reels: {},
     bookmark: null,
     verified: {},
@@ -2797,6 +3222,13 @@ function load() {
     if (s?.v === 6 && letters[s.page]) {
       const restored = { ...fresh(), ...s };
       if (s.ending?.dry && !restored.reels.dry) restored.reels.dry = { route: 'dry' };
+      // Pre-6.2 saves already showed the candles on first reaching XV.
+      if (s.last >= 15 && !('lastVigil' in s))
+        restored.lastVigil = !!(
+          s.edits[14] &&
+          (s.edits[8] || s.heard[11]) &&
+          (!s.ghosts[14] || s.verified.lake14)
+        );
       return restored;
     }
   } catch {}
@@ -2818,11 +3250,28 @@ function lock() {
 const diverted = () => !!s.ghosts[14] && !s.verified.lake14;
 const rescued = () => !!(s.edits[14] && (s.edits[8] || s.heard[11]) && !diverted());
 const caseReady = () => !!(s.autopsy && s.heard[11] && s.heard[12] && s.heard[13] && s.verified.order);
-const isDeep = () => s.sight >= 100 && s.verified.bait && s.verified.nine && s.edits[17];
+const knowsReply = () => !!(s.edits[17] || s.ned);
+const canLure = () => !!(s.verified.nine && knowsReply());
+const isDeep = () => canLure() && !!s.verified.bait;
+function witnessVigil() {
+  if (s.page !== 15 || lock()) return false;
+  const alive = rescued();
+  if (s.lastVigil === alive) return false;
+  if (alive && s.lastVigil === false) s.rescueChanged = true;
+  s.lastVigil = alive;
+  save();
+  return true;
+}
+function rescueGap() {
+  if (!s.edits[14]) return 'send';
+  if (diverted()) return 'lie';
+  if (!rescued()) return 'road';
+  return '';
+}
 const nearLake = () => s.last >= 17;
 const allowedPens = () => (nearLake() ? 3 : s.last >= 15 ? 2 : 1);
 const remembers = (p) => p === 13 && s.heard[6] === 2;
-const windowMs = (p) => Math.max(200, (remembers(p) ? 1200 : 800) - 200 * (s.errors[p] || 0));
+
 // A reply can still save the last five drops, only within this interview.
 let wetInk = null;
 const sealMethod = () => (s.verified.nine ? 'sample' : s.heard[14] === 2 ? 'signed' : '');
@@ -2863,7 +3312,7 @@ function read(n) {
   if (n === 5 && s.edits[5]) {
     img = 1;
     cap = '汉森庄园 · 书房';
-    memo = '我只改了最后一句。下一封的火漆还完好，信封里却多了一张有酒渍的单子。';
+    memo = '我只改了最后一句。伯母怀里的孩子动了一下。下一封里，多了一张沾着酒的单子。';
   }
   if (n === 6 && !s.edits[5]) {
     img = 4;
@@ -2876,6 +3325,9 @@ function read(n) {
   if (n === 7 && s.verified.note) cap = '里昂·格雷';
   if (n === 8 && s.edits[8]) cap = '汤姆的小径图';
   if (n === 8 && s.edits[8]) memo = '炭笔的粉末落在手掌上。等有东西要寄给治安官，记得把图也捎上。';
+  if (n === 12 && s.heard[6])
+    memo = '“碎玻璃也能装进盒子里。”伯母把两只茶杯并排搁在桌上。“药剂师收到的那只，碎了吗？”';
+  if (n === 13 && s.heard[12]) memo = '药剂师认得杯底的毒。可十七日晚，谁在门里看见里昂喝下去？';
   if (n === 9 && s.verified.nine) memo = '湿墨沿折痕向左洇开。往后寄要紧的东西，得在信末划一道封线。';
   if (n === 10 && s.heard[11]) memo = findings[11];
   if (n === 13 && s.edits[13]) {
@@ -2903,26 +3355,45 @@ function read(n) {
     if (rescued()) {
       img = 7;
       cap = '柴房 · 天亮时';
-      lines.push('霍夫曼的人从柴房抄近路，第三声钟响前割开了绳索。十二个人，一个不少。我最后才过桥。');
+      memo = s.ned
+        ? '内德说，湖里那张嘴总抢先接话。伯父若在半句里放个饵呢？'
+        : s.rescueChanged
+          ? '“维尔，我听你念过内德没能回来。”伯母把手贴在纸背。那里多了一张渡票。'
+          : '信里多了一张渡票。十二道刻痕下面，内德写了几行小字。';
+      lines.push(
+        '霍夫曼的人从柴房抄近路，第三声钟响前割开了绳索。十二个人，一个不少。过桥时，内德拇指抵着食指，数到了十二。',
+      );
     } else if (diverted()) {
       lines.push(
         '巡警在正门等了我一夜。霍夫曼给我看名册背面的命令。艾拉，我没有写过那一行。十二个人都没回来。',
       );
-      memo = '回看第十四封。巡警收到的回令，是谁写的？';
-    } else
+      memo = '第八封信上，内德那十二道刻痕里洇出了水。回看名册，巡警为何没动身？';
+    } else {
+      memo = '伯母翻出第八封，把手指停在第一道刻痕上。“再念一遍，巡警为什么没能赶上？”';
       lines.push(
         s.edits[14]
           ? '巡警是从正门来的。等他们绕到湖边，绳索空了。十二个人，都没能回来。'
           : '名册还在我的衣袋里。没有巡警来。雾散时，十二根绳子已经空了。',
       );
+    }
   }
   if (n === 16 && s.edits[13])
     memo = '伊芙琳交出的那张便条，日子早于她母亲的死。动笔改的是信任，纸上的命令一直在。';
+  if (n === 17) {
+    const lid = rescued()
+      ? '名册上只划去了里昂。弗雷德推了推棺盖，石缝里落下一线细砂。'
+      : '十三个名字全划去了。弗雷德拿刀尖沿石棺走了一圈，找不到一条缝。';
+    lines[1] = lid + lines[1];
+  }
+  if (n === 17 && s.ned) memo = '内德听见过那东西抢答。我可以照他的办法试试。';
   if (n === 17 && s.edits[17])
-    memo = '水里那只手先我一步。若能骗它落笔，也许能认出第一封信里是谁在道别。';
-  if (n === 18 && s.edits[18]) memo = '正午才是约定的时间。只有想让伯父迟到的人，才会顺着“午夜”写。';
-  if (n === 17 && s.edits[17] && s.sight >= 60)
-    lines.push('它从不另起一行。我故意把钟点写了一半，水里的笔就来接我的末笔。');
+    memo = '念到一半，水里的笔就会来接话。若能骗它落笔，也许能认出第一封信里是谁在道别。';
+  if (n === 18 && canLure())
+    memo = s.ned
+      ? '伯父咬着绳子没有出声。接话的那张嘴还在等。若我念错一个钟点呢？'
+      : '水里那只手会抢在我前面落笔。若我故意念错一个钟点呢？';
+  if (n === 18 && s.edits[18]) memo = '约定仍在正午。只有想让伯父迟到的人，才会顺着“午夜”写。';
+  if (n === 17 && s.edits[17] && s.sight >= 60) lines.push('我只写了“等到”，水里那支笔又向前走了一格。');
   if (n === 1 && s.hidden) memo = '信纸背面尽是细砂。让伯父留笔给我的那句话，墨色和第九封一模一样。';
   if (n === 18 && s.hidden)
     memo = '纸背的旧字连到了第九封。那东西借伯父的笔写信，竟比我更早学会了他的签名。';
@@ -2930,6 +3401,9 @@ function read(n) {
 }
 function guide(n = s.page) {
   if (lock()) return '案卷已封存，可回看家书与结局';
+  if (s.pending?.page === n && !completeErrand() && !(s.pending.key === 'order' && s.edits[13]))
+    return s.pending.hint;
+  if (n === 13 && s.edits[13] && !s.verified.order) return '对照便条和旧信，辨认下令的人';
   if (s.last >= 9 && s.ghosts[n] && !s.verified['lake' + n])
     return n === 18 ? '假时辰旁多了字，查是谁写的' : '页边添了一行湿字，看看笔迹';
   if (n < 5) return '前四封是旧信，从第五封开始改写';
@@ -2938,7 +3412,7 @@ function guide(n = s.page) {
   if (n === 5) return '读第六封，看看他在书房听见了什么';
   if (hearings[n] && !s.heard[n])
     return {
-      6: '问露丝，杯子碎时还有酒吗？',
+      6: '点露丝的话，和伯母对读损耗单',
       11: '拿报失日期问亚瑟',
       12: '核对药剂师收的是哪只杯子',
       13: '问露丝，十七日晚她站在哪里',
@@ -2949,23 +3423,25 @@ function guide(n = s.page) {
   if (n === 8 && s.last >= 15 && s.edits[8] && s.edits[14] && !diverted())
     return '重读第十五封，看巡警这一次走了哪条路';
   if (n === 8 && !s.edits[8]) return '要不要请汤姆留下柴房的近路？';
-  if (n === 9 && !s.verified.nine) return '伯父为何把收信人称为「维尔的伯母」？';
+  if (n === 9 && !s.verified.nine) return '把称呼和信末那句话连起来念';
   if (n === 10 && !s.fred) return '向弗雷德核实黑布上的袖纹';
   if (n === 10 && s.last === 10) return '翻看第十一封，查这把刀的来历';
-  if (n === 13 && s.edits[13] && !s.verified.order) return '对照便条和旧信，辨认下令的人';
+
   if (n === 14 && !s.autopsy) return '请验尸官复验，刀伤是致命伤吗？';
   if (n === 14 && !s.edits[14]) return '钟响前，怎样让治安官知道谁有危险？';
   if (n === 14 && !rescued()) return '巡警还缺近路，翻回第八封';
   if (n === 14 && s.edits[14] && s.last >= 15) return '重读第十五封，查看救援结果';
-  if (n === 15 && !s.edits[14]) return '名册还在口袋里，回第十四封试试';
-  if (n === 15 && s.edits[14] && !diverted() && !rescued()) return '半小时太迟。翻回第八封，找汤姆画图';
-  if (n === 15 && diverted()) return '巡警被调走了，查第十四封的回令';
-  if (n === 15 && s.last === 15 && !s.edits[13]) return '铜版笔到了，读下一封找出它的用处';
+
+  if (n === 15 && !rescued()) return '碰一碰熄灭的灯，重念钟响以前那几句';
+  if (n === 15 && !s.ned) return '内德的渡票夹在灯下，点开读一读';
+  if (n === 15 && !s.edits[13]) return '伊芙琳送来了铜版笔，翻到下一封';
   if (n === 16 && !s.edits[13]) return '用铜版笔回到第十三封，问那张便条';
-  if (n === 17 && !s.edits[17]) return '骨匣已经打开，要看清水下吗？';
+  if (n === 17 && !knowsReply()) return '要用骨笔看清水面下的东西吗？';
   if (n === 18 && isDeep() && !s.hidden) return '信角还有一行很淡的小字';
-  if (n === 18 && s.edits[17] && !s.verified.nine) return '对照第九封，水里的手是谁的？';
-  if (n === 18 && s.edits[17] && s.verified.nine && !s.edits[18]) return '在页边设个套，看谁会接着写';
+  if (n === 18 && knowsReply() && !s.verified.nine) return '对照第九封，水里的手是谁的？';
+  if (n === 18 && canLure() && !s.edits[18]) return '在页边设个套，看谁会接着写';
+  if (n === 18 && !knowsReply())
+    return rescued() ? '内德的渡票上，或许留着试它的法子' : '回看第十七封，或直接为此案落笔';
   if (n === 18) return '重读疑点，或为两件事分别落笔';
   if (n < s.last) return '可回到第' + s.last + '封，继续读信';
   return '读下一封 · ' + letters[n + 1][1];
@@ -2983,7 +3459,7 @@ function gift(id, amount, insight = 0) {
 }
 function truth() {
   if (s.autopsy && s.heard[12] && s.heard[13]) gift('cup', 0, 20);
-  if (s.verified.nine && s.edits[17] && s.verified.bait) gift('editor', 0, 20);
+  if (isDeep()) gift('editor', 0, 20);
 }
 function spend(v) {
   credit(-v);
@@ -2999,12 +3475,7 @@ function odds(n) {
 function rewrite(n, roll = Math.random()) {
   if (lock() || n !== s.page || !changes[n] || s.edits[n]) return false;
   const pen = changes[n][0];
-  if (
-    pen >= allowedPens() ||
-    s.pen !== pen ||
-    s.ink < pens[pen][2] ||
-    (n === 18 && !(s.verified.nine && s.edits[17]))
-  )
+  if (pen >= allowedPens() || s.pen !== pen || s.ink < pens[pen][2] || (n === 18 && !canLure()))
     return false;
   if (!spend(pens[pen][2])) {
     save();
@@ -3028,19 +3499,21 @@ function rewrite(n, roll = Math.random()) {
   save();
   return true;
 }
-function answer(n, k, perfect) {
+function answer(n, k) {
   const w = hearings[n];
-  if (lock() || !w || s.heard[n] || !w[4][k] || s.page !== n) return;
-  const recover = wetInk === n && perfect;
+  if (lock() || !w || s.heard[n] || !w.choices[k] || s.ruledOut[n]?.includes(k) || s.page !== n) return;
+  const perfect = !s.helped[n] && !s.errors[n];
+  const recover = wetInk === n;
   wetInk = null;
-  if (k !== w[5]) {
+  if (k !== w.answer) {
+    (s.ruledOut[n] ||= []).push(k);
     s.errors[n] = (s.errors[n] || 0) + 1;
     if (spend(5)) wetInk = n;
     save();
     return -5;
   }
   s.heard[n] = perfect ? 2 : 1;
-  const earned = gift('statement' + n, recover ? 25 : perfect ? 20 : 8);
+  const earned = gift('statement' + n, (perfect ? 20 : 8) + (recover ? 5 : 0));
   truth();
   save();
   return earned;
@@ -3060,7 +3533,7 @@ const hands = {
     '左斜的字混着砂，压过已经干透的信纸折痕。',
     [0, 4, 6],
     6,
-    '湖底的湿墨后添了一整句。约翰的字没有被刮掉。',
+    '“他叫你瞒着我，却把信寄给我？”伯母抖出一粒砂。有人趁信折好以后，又添了一整句。',
   ],
   order: [
     '十七日 · 便条',
@@ -3132,11 +3605,62 @@ function seal(r, c, dry = false) {
           : s.edits[8]
             ? 'map'
             : 'arthur';
-  const memory = { route, hidden: !!s.hidden, seal: s.sealMethod || (s.verified.lake14 ? 'caught' : '') };
+  const memory = {
+    route,
+    named: !!s.ned,
+    rescueChanged: !!s.rescueChanged,
+    hidden: !!s.hidden,
+    seal: s.sealMethod || (s.verified.lake14 ? 'caught' : ''),
+  };
+  s.pending = null;
   s.ending = { r, c, dry, ...memory, first: !s.ends.includes(id) };
   s.reels[dry ? 'dry' : id] = memory;
   if (!s.ends.includes(id)) s.ends.push(id);
   save();
+}
+
+// A return address follows the original question, even when two questions share a page.
+const errands = {
+  dispatch: [14, '把名册抄件交给灰灰', () => s.edits[14]],
+  road: [8, '请汤姆在旧信上画近路', () => s.edits[8]],
+  lie: [14, '对照名册背面那行湿墨', () => !diverted()],
+  order: [13, '把铜版笔带到伊芙琳那句话旁', () => s.verified.order],
+  autopsy: [14, '问清签字，再请验尸官复验', () => s.autopsy],
+  nine: [9, '查一查不对劲的称呼', () => s.verified.nine],
+  ned: [15, '拆开内德留下的渡票', () => s.ned],
+  bone: [17, '用骨笔看水下那只手', () => s.edits[17]],
+};
+function completeErrand() {
+  if (!s.pending) return true;
+  const errand = errands[s.pending.key];
+  return errand ? !!errand[2]() : !!s.heard[s.pending.page];
+}
+function backtrack(key) {
+  const [page, hint] = errands[key] || [Number(key), '对读那一句证词'];
+  if (!letters[page] || page > s.last || lock()) return;
+  s.pending = { page, key, hint, from: s.page };
+}
+function firstShortage() {
+  if (!s.edits[14]) return 'dispatch';
+  if (diverted()) return 'lie';
+  return 'road';
+}
+function signPast(action) {
+  // Do not unlock an unearned sheet. Use the original page's ink and safety checks.
+  if (lock() || s.page !== 15 || action !== rescueGap() || !action) return false;
+  const page = action === 'road' ? 8 : 14;
+  const oldPen = s.pen;
+  s.page = page;
+  s.pen = 0;
+  let done;
+  try {
+    done = action === 'lie' ? identify('lake14', 6) != null : rewrite(page);
+  } finally {
+    s.page = 15;
+    s.pen = oldPen;
+    save();
+  }
+  return done;
 }
 
 </script>
@@ -3382,6 +3906,42 @@ function orderSlip() {
   );
 }
 
+// The ferryman punches one mark for each passenger. Etched with the same two inks as his ticket.
+function ferryMark() {
+  const reeds = Array.from({ length: 34 }, (_, i) => {
+    const x = (i * 31) % 109,
+      y = 18 + ((i * 13) % 21);
+    return '<path d="M' + x + ' 52l-5 -' + y + ' 7 12 4 -16 -3 22 5 -4"/>';
+  }).join('');
+  const lake = Array.from(
+    { length: 44 },
+    (_, i) =>
+      '<path d="M' +
+      (((i * 127) % 480) + 8) +
+      ' ' +
+      (59 + ((i * 31) % 20)) +
+      'h' +
+      (7 + (i % 7) * 4) +
+      '"/>',
+  ).join('');
+  return (
+    '<svg class="ferryMark" viewBox="0 0 520 85" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">' +
+    '<g opacity=".65"><path d="M5 55Q64 14 151 43T297 39Q374 10 512 52M6 58H516M20 64H500"/>' +
+    '<circle cx="334" cy="30" r="19"/><g stroke-width=".75">' +
+    reeds +
+    '<g transform="translate(520 0) scale(-1 1)">' +
+    reeds +
+    '</g>' +
+    lake +
+    '</g></g>' +
+    '<g transform="translate(174 8)"><path d="M-4 29Q76 52 179 25L154 48H20Z" fill="currentColor"/>' +
+    '<path d="M5 34Q80 54 168 32M16 42Q87 55 160 39" stroke="#d8c8a4"/>' +
+    '<path d="M96 37V3M91 6L98 0L107 4 106 13H91Z" fill="#d1b88d"/>' +
+    '<path d="M14 17L92 62M102 49l47 -35" stroke-width="3"/><path d="M78 51l23 12 -4 5 -24 -12Z" fill="currentColor"/></g>' +
+    '<path d="M118 14q7-4 12 4q2-9 12-6M139 8q6-2 10 4q2-6 10-5M372 14q8-4 13 3q4-6 12-4"/></svg>'
+  );
+}
+
 </script>
     <script>
 'use strict';
@@ -3491,19 +4051,70 @@ function projection(canvas) {
     });
   }
   function smoke(t, x, y) {
-    if (t < 0) return;
-    times(19, (i, a, b) => {
-      const age = t - i * 0.1;
-      if (age < 0) return;
-      bloom(
-        x + sin(i * 0.43 + t * 2) * age * 13 + age * 22,
-        y - age * 78,
-        9 + age * 17,
-        '#d8d7bc',
-        0.11 * sat(2.3 - age) * sat(t),
-        1.3,
-      );
+    if (t < 0 || t > 2.9) return;
+    const height = Math.min(t * 82, 144);
+    layer(x, y, 0, 0.34 * ease(t * 4) * (1 - ease((t - 1) / 1.85)), () => {
+      for (let j = 0; j < 4; j++) {
+        c.beginPath();
+        for (let k = 0; k < 23; k++) {
+          const h = (height * k) / 22,
+            lean = h * (0.14 + 0.075 * j + 0.21 * sin(h * 0.071 - t * 3.1 + j * 0.34));
+          c.lineTo(lean, -h - 30 * Math.max(0, t - 0.98));
+        }
+        c.lineWidth = 1.1 + j * 0.62;
+        c.strokeStyle = '#cfdee276';
+        c.stroke();
+      }
     });
+  }
+  function gold(x0, y0, x1, y1) {
+    const g = c.createLinearGradient(x0, y0, x1, y1);
+    ['#55351d', '#d69c54', '#fff3bf', '#885023', '#442416', '#dba668', '#82552d'].forEach((col, i) =>
+      g.addColorStop(i / 6, col),
+    );
+    return g;
+  }
+  function brassRing(x, y, size, width) {
+    oval(x, y, size, size, gold(x - size, y - size, x + size, y + size), false, width);
+  }
+  function path(shape, fill, stroke, width = 1) {
+    const p = new Path2D(shape);
+    if (fill) {
+      c.fillStyle = fill;
+      c.fill(p);
+    }
+    if (stroke) {
+      c.lineWidth = width;
+      c.strokeStyle = stroke;
+      c.stroke(p);
+    }
+  }
+  // Fibres and the two pale folds on the stationery are anchored in paper coordinates.
+  function stationery(w, h) {
+    const tint = c.createLinearGradient(-w, -h, w, h);
+    tint.addColorStop(0, '#b69566');
+    tint.addColorStop(0.45, '#eeddb1');
+    tint.addColorStop(1, '#b1966e');
+    c.shadowBlur = 31;
+    c.shadowColor = '#060406';
+    c.shadowOffsetY = 14;
+    c.fillStyle = tint;
+    c.fillRect(-w, -h, 2 * w, 2 * h);
+    c.shadowBlur = 0;
+    c.shadowOffsetY = 0;
+    times(490, (i, a, b, d) => {
+      const x = (2 * a - 1) * (w - 6),
+        y = (2 * b - 1) * (h - 2);
+      line(x, y, x + 5 * d, y + b - 1, i % 2 ? '#63432426' : '#ffeda921', 0.9);
+    });
+    for (const x of [-w / 3, w / 3]) {
+      line(x, -h, x, h, '#9e784337', 2);
+      line(x + 2, -h, x + 2, h, '#fff6cc5e');
+    }
+    c.strokeStyle = '#6347299d';
+    c.lineWidth = 1;
+    for (const edge of [9, 13]) c.strokeRect(-w + edge, -h + edge, 2 * w - 2 * edge, 2 * h - 2 * edge);
+    c.fillStyle = '#3f2b1b';
   }
   function petals(t) {
     times(27, (i, a, b, d) => {
@@ -3535,17 +4146,7 @@ function projection(canvas) {
     const p = ease((t - 0.3) / 1.7),
       stamp = ease((t - 2.2) * 4);
     layer(875 + 600 * (1 - p), 350 + 430 * (1 - p), -0.14, p, () => {
-      c.shadowColor = '#030303';
-      c.shadowBlur = 40;
-      const paper = c.createLinearGradient(-250, -130, 260, 140);
-      paper.addColorStop(0, '#b9a176');
-      paper.addColorStop(0.6, '#ebd8ad');
-      paper.addColorStop(1, '#907249');
-      c.fillStyle = paper;
-      c.fillRect(-250, -133, 500, 266);
-      c.shadowBlur = 0;
-      c.strokeStyle = '#684634';
-      c.strokeRect(-238, -121, 476, 242);
+      stationery(250, 133);
       c.textAlign = 'center';
       c.fillStyle = '#37271a';
       c.font = 'bold 23px Georgia,serif';
@@ -3569,48 +4170,112 @@ function projection(canvas) {
       });
     });
   }
+  // Suspended brass watch. The fob, stem, rim and hands share a damped pendulum.
   function dial(t) {
-    const p = ease((t - 0.4) / 3.7);
-    layer(338, 291, -0.18, ease(t) * 0.91, () => {
-      oval(0, 0, 192, 192, '#120e0ac9');
-      for (const r of [170, 183, 191]) oval(0, 0, r, r, '#e9c997', false, 1.7);
+    const p = ease((t - 0.48) / 4);
+    const swing = 0.094 * sin(t * 4.8) * Math.exp(-0.53 * t);
+    layer(332, -50, swing, ease(t * 1.32), () => {
+      times(10, (i) => {
+        const sx = 5 + 2 * sin(i * 0.9);
+        oval(0, i * 11, sx, 8, '#24120c', false, 6);
+        oval(0, i * 11, sx, 8, gold(-sx, 0, sx, 0), false, 3.6);
+      });
+      brassRing(0, 137, 27, 6);
+      c.fillStyle = gold(-15, 0, 15, 0);
+      c.fillRect(-15, 149, 30, 22);
+      times(10, (i) => line(-14 + i * 3, 151, -14 + i * 3, 169, '#4a251a99', 1));
+      c.translate(0, 360);
+      c.shadowColor = '#000b';
+      c.shadowBlur = 39;
+      c.shadowOffsetY = 21;
+      oval(0, 0, 194, 194, '#1a120d');
+      c.shadowBlur = c.shadowOffsetY = 0;
+      brassRing(0, 0, 187, 18);
+      brassRing(0, 0, 177, 3);
+      times(128, (i) =>
+        layer(0, 0, (i * circle) / 128, 0.84, () => line(0, -192, 0, -184, '#24171170', 1.7)),
+      );
+      const enamel = c.createRadialGradient(-27, -65, 0, 0, 0, 179);
+      enamel.addColorStop(0, '#484335');
+      enamel.addColorStop(0.81, '#191b1b');
+      enamel.addColorStop(1, '#090a0b');
+      oval(0, 0, 174, 174, enamel);
       times(60, (i) =>
         layer(0, 0, (i * circle) / 60, 1, () =>
-          line(0, -170, 0, i % 5 ? -162 : -154, '#dac291', i % 5 ? 1 : 4),
+          line(0, -166, 0, i % 5 ? -159 : -152, '#d7be8c', i % 5 ? 1 : 3),
         ),
       );
+      brassRing(0, 0, 113, 1.5);
       c.textAlign = 'center';
-      c.fillStyle = '#ffdfa5';
-      c.font = '24px Georgia, serif';
-      times(12, (i) =>
-        c.fillText(roman[i + 1], 132 * sin(((i + 1) * PI) / 6), 8 - 132 * cos(((i + 1) * PI) / 6)),
-      );
-      layer(0, 0, p * circle * 3, 1, () => line(0, 15, 0, -151, '#f4dfb3', 3));
-      layer(0, 0, p * circle * 0.25, 1, () => line(0, 15, 0, -92, '#f4dfb3', 6));
-      oval(0, 0, 8, 8, '#ffdb98');
-      c.font = 'bold 34px Georgia,serif';
-      c.fillText(String(1896 + Math.round(p * 30)), 0, 74);
+      c.fillStyle = '#ffe7b9';
+      c.font = '22px Georgia,serif';
+      times(12, (i) => {
+        const a = ((i + 1) * PI) / 6;
+        c.fillText(roman[i + 1], 133 * sin(a), 7 - 133 * cos(a));
+      });
+      c.font = '13px Georgia,serif';
+      c.fillStyle = '#e0ca9e';
+      c.fillText('H A N W I C K', 0, -74);
+      c.fillStyle = '#100e0b';
+      c.fillRect(-46, 45, 92, 36);
+      c.strokeStyle = gold(-46, 45, 46, 81);
+      c.strokeRect(-46, 45, 92, 36);
+      c.fillStyle = '#f1d196';
+      c.font = 'bold 26px Georgia,serif';
+      c.fillText(1896 + Math.round(p * 30), 0, 72);
+      function hand(angle, length, width) {
+        layer(0, 0, angle, 1, () => {
+          c.scale(width, length);
+          c.shadowColor = '#020304';
+          c.shadowBlur = 4;
+          c.shadowOffsetY = 3;
+          path('M-3 26L-2 -85L-7 -99L0 -122L7 -99L2 -85L3 26Z', gold(-6, 0, 6, 0), '#f7cf88', 0.7);
+          c.shadowBlur = c.shadowOffsetY = 0;
+          oval(0, -99, 2.3, 5.2, '#201a17');
+        });
+      }
+      hand(p * circle * 0.25 - PI / 6, 0.86, 1.32);
+      hand(p * circle * 3, 1.25, 0.87);
+      brassRing(0, 0, 9, 6);
+      oval(0, 0, 6, 6, '#372313');
+      // A glancing reflection catches the bevel as time stops.
+      const x = -318 + 612 * ease(t / 5.9);
+      const glint = c.createLinearGradient(x - 100, -65, x + 100, 65);
+      glint.addColorStop(0, '#ffe6b500');
+      glint.addColorStop(0.34, '#fff6d51b');
+      glint.addColorStop(0.45, '#ffffe92c');
+      glint.addColorStop(1, '#ffe6b500');
+      oval(0, 0, 174, 174, glint);
     });
   }
   function glass(t) {
-    // A fracture branches from the wax on the table, leaving both halves in view.
-    function branch(x, y, dir, depth, start, key) {
-      let angle = dir;
-      for (let j = 0; j < depth; j++) {
-        if (t < start) return;
-        angle += (seed(key + j) - 0.5) * 0.81;
-        const len = (16 + seed(key - j) * 40) * ease((t - start) * 10);
+    // Two separately timed fractures spread from the two wax seals.
+    function branch(x, y, angle, depth, start, key) {
+      for (let i = 0; i < depth; i++) {
+        const age = t - start;
+        if (age < 0) return;
+        angle += (seed(key + i) - 0.5) * 0.68;
+        const len = (15 + seed(key - i) * 39) * ease(age * 12);
         const u = x + len * cos(angle),
           v = y + len * sin(angle);
-        line(x, y, u, v, '#0e0908cc', 4);
-        line(x + 1, y - 2, u + 1, v - 2, '#ffe6b6b5', 1.7);
-        if (j === 3 || j === 8) branch(x, y, angle + (j === 3 ? 0.79 : -0.95), 3, start + 0.1, key + 22);
+        const glint = 0.24 + 0.7 * (1 - ease(age / 0.6)) + 0.09 * sin(t * 2.1 + key);
+        line(x, y, u, v, '#070705d9', depth > 7 ? 3 : 1.7);
+        line(x + 1.3, y - 1.2, u + 1.3, v - 1.2, 'rgba(255,238,194,' + glint + ')', 1);
+        if (i % 3 === 1 && depth > 7) {
+          branch(x, y, angle + (seed(key + i * 3) < 0.5 ? 0.76 : -1.03), 4, start + 0.1, key + 22);
+          if (age > 0)
+            layer(x, y, angle, 0.44 * (1 - ease(age / 1.08)), () => {
+              path('M0 0L20 -14L28 3Z', '#fff4d7');
+            });
+        }
         x = u;
         y = v;
-        start += 0.11;
+        start += 0.073;
       }
     }
-    times(6, (i, a) => branch(782, 522, (i * circle) / 6, 16, 1.1 + a * 0.7, 33 * i));
+    times(7, (i, a) => branch(683, 606, PI + (i * PI) / 6, 18, 1.06 + a * 0.68, 33 * i));
+    times(4, (i, a) => branch(913, 644, PI * 1.28 + i * 0.6, 13, 1.74 + a * 0.48, 71 * i));
+    wash('#141a24', 0.32 * ease((t - 2.1) / 2.4));
   }
   function birds(t) {
     times(9, (i, a, b, d) => {
@@ -3640,53 +4305,113 @@ function projection(canvas) {
     });
   }
   function sunlight(t) {
+    const dawn = ease(t / 5.35);
+    wash('#161826', 0.34 * (1 - dawn));
+    // Daylight enters through the mullions at the left of the nursery.
     c.save();
     c.globalCompositeOperation = 'screen';
-    times(12, (i, a, b) => {
-      const x = 286 + 184 * a;
+    times(4, (i, a) => {
+      const x = 53 + 69 * i;
+      const g = c.createLinearGradient(x, 0, 875, 687);
+      g.addColorStop(0, '#ffeab678');
+      g.addColorStop(0.5, '#ffd38a42');
+      g.addColorStop(1, '#ffc87400');
+      c.globalAlpha = 0.15 + 0.62 * dawn;
+      const u = 600 + 142 * i + 65 * dawn;
+      c.fillStyle = g;
       c.beginPath();
-      c.moveTo(x, 28);
-      c.lineTo(x + 29, 28);
-      c.lineTo(1220 - b * 275, 720);
-      c.lineTo(860 - b * 151, 720);
-      c.fillStyle = 'rgba(255,216,130,' + (0.022 + 0.024 * sin(t + b) + 0.033 * ease(t / 4)) + ')';
+      c.moveTo(x, 38);
+      c.lineTo(x + 54, 38);
+      c.lineTo(u + 109, 720);
+      c.lineTo(u, 720);
       c.fill();
     });
     c.restore();
-    bloom(383, 179, 610, '#ffe6a8', 0.46 * ease(t / 4));
-    sparks(t);
+    bloom(244, 175, 618, '#ffe6b2', 0.38 * dawn);
+    times(103, (i, a, b, d) => {
+      const age = frac(b + t * (0.022 + 0.046 * d));
+      const x = 40 + 810 * a + sin(t * 1.12 + b * 22) * 17;
+      const y = 653 * (1 - age);
+      layer(x, y, 0, dawn * sin(age * PI) * 0.86, () =>
+        oval(0, 0, 1.9 * d + 0.45, 2.15 * d + 0.38, '#ffedc1'),
+      );
+    });
   }
   function feather(t) {
-    const u = ease(t / 5.5);
-    layer(481 + u * 323 + sin(t * 2) * 54, 42 + u * 505, 0.5 + sin(t * 2) * 0.54, 0.93 * ease(t), () => {
-      times(64, (i) => {
-        const y = i * 2 - 72;
-        const w = 25 * pow(sin((i / 64) * PI), 0.7);
-        line(0, y, w, y + 31, '#fff3d3', 2.5);
-        line(0, y, -0.73 * w, y + 22, '#ecdaba', 2.2);
+    // A downstroke rolls to the reverse side, then comes to rest on John's letter.
+    const u = sat(t / 5.45);
+    const flutter = sin(u * PI);
+    const x = 215 + 245 * u + 123 * sin(12 * u) * flutter;
+    const y = 64 + 481 * u + 27 * cos(13 * u) * flutter;
+    const tilt = -0.94 + 0.86 * flutter * sin(13 * u) + 0.41 * (1 - u);
+    layer(x + 11, 551, -0.31, ease((u - 0.75) * 4) * 0.37, () => oval(0, 0, 86, 7, '#331c0f'));
+    layer(x, y, tilt, ease(t * 1.8), () => {
+      c.scale(0.72 + 0.27 * cos(t * 4) * flutter, 0.76);
+      times(92, (i, a, b) => {
+        const f = i / 92,
+          h = -93 + 169 * f,
+          bend = 15 * sin(PI * f);
+        const w = 32 * pow(sin(PI * f), 0.73) * (1 - 0.16 * b);
+        const bristle = h - 12 + 39 * f;
+        line(bend, h, bend + w, bristle, i % 4 ? '#fff4d5' : '#d9c8a7', 2.7);
+        line(bend, h, bend - 0.77 * w, bristle - 4, i % 3 ? '#eedebf' : '#fff3d4', 2.2);
       });
-      line(0, -69, 0, 99, '#fff9dd', 2.5);
+      path('M0 -93Q31 -9 -8 102', null, '#a98d65', 3.3);
+      path('M1 -93Q32 -9 -7 102', null, '#fffaeb', 2);
     });
   }
   function sign(t) {
-    const x = 340 + 560 * ease(t / 3.5);
-    times(33, (i) => {
-      if (340 + 17 * i < x) line(340 + 17 * i, 420, 350 + 17 * i, 420, '#ffe7af', 2);
+    const rise = ease((t - 0.15) / 1.15);
+    layer(665, 322 + 160 * (1 - rise), -0.065, rise, () => {
+      stationery(320, 147);
+      c.textAlign = 'center';
+      c.font = 'bold 20px Georgia,serif';
+      c.fillText('H A N W I C K     ·     1 8 9 6', 0, -88);
+      line(-263, -64, 263, -64, '#785732');
+      c.textAlign = 'left';
+      c.font = 'italic 26px Georgia,serif';
+      c.fillText('Leon Grey', -252, -21);
+      c.fillText('VII', 171, -21);
+      line(-256, 0, 254, 0, '#69462991');
+      c.font = 'italic 20px Georgia,serif';
+      c.fillText('By order of', -253, 67);
+      times(34, (i) => line(-133 + i * 11, 69, -127 + i * 11, 69, '#61411f', 1.25));
+      const tip = 2 * ease((t - 1.6) / 1.7) - 1;
+      const drop = ease((t - 3.78) / 0.21);
+      layer(-34 + tip * 13, -16 + drop * 78, 0, ease((t - 2.2) * 1.3), () => {
+        if (t < 3.99) oval(0, 0, 5, 8, '#1b1513');
+        else {
+          const spread = 0.4 + 0.6 * ease((t - 3.99) / 1.56);
+          c.scale(spread, spread);
+          times(16, (i, a, b) =>
+            oval(11 * cos(i) * b, 11 * sin(i) * b, 4 + a * 9, 3 + a * 9, '#171419ca'),
+          );
+          oval(28, 4, 2, 3, '#261920');
+          oval(-24, -12, 3, 2, '#261920');
+        }
+      });
+      layer(
+        -34 + tip * 13 + 281 * ease((t - 4.2) / 1.25),
+        -23 + 5 * sin(4 * t) - 182 * ease((t - 4.2) / 1.12),
+        0.76 + 0.04 * sin(t * 2),
+        ease((t - 0.6) * 1.8) * (1 - ease((t - 4.26) / 1.24)),
+        () => {
+          c.shadowColor = '#1a0d0a71';
+          c.shadowOffsetY = 17;
+          c.shadowOffsetX = 6;
+          c.shadowBlur = 18;
+          path('M0 0L-23 -67L-13 -103L13 -103L23 -67Z', gold(-23, 0, 20, 0), '#392212', 1.15);
+          line(0, -93, 0, -321, '#2f190f', 28);
+          c.shadowBlur = c.shadowOffsetX = c.shadowOffsetY = 0;
+          line(-9, -96, -9, -321, '#895336', 4);
+          for (const y of [-96, -105, -122]) line(-17, y, 17, y, gold(-17, 0, 17, 0), 5);
+          line(0, 0, 0, -54, '#1f140d', 1.3);
+          oval(0, -54, 5, 5, '#120e0b');
+          brassRing(0, -54, 6, 1);
+          path('M-8 -69Q-12 -37 0 -27Q12 -37 8 -69M-5 -74L0 -86L5 -74Z', null, '#56381f', 1.2);
+        },
+      );
     });
-    layer(x, 397 + 7 * sin(t * 4), 0.47, ease(t), () => {
-      c.strokeStyle = '#ffe2ab';
-      c.lineWidth = 3;
-      c.fillStyle = '#301c15';
-      const nib = new Path2D('M0 0L-24 -76L-14 -107L14 -107L24 -76Z');
-      c.fill(nib);
-      c.stroke(nib);
-      line(0, -2, 0, -53, '#ffe2ab', 2);
-      oval(0, -54, 6, 6, '#ffe2ab');
-      line(0, -107, 0, -263, '#2b1c19', 26);
-      line(-10, -107, -10, -263, '#e5b87a', 2);
-    });
-    const age = Math.max(0, t - 3.7);
-    oval(x, 405 + 265 * age * age, 7 * ease(t / 3), 11 * ease(t / 3), '#110817');
   }
   function blot(t, x, y, max) {
     const p = ease(t * 0.86);
@@ -3717,16 +4442,31 @@ function projection(canvas) {
       [869, 161],
       [873, 147],
     ];
-    wash('#050911', 0.46 + 0.48 * ease((t - 0.5) / 4.4));
+    // On the original plate, accumulated candlelight is already painted in.
+    // Restore a little at each individual wick, keeping the moonlit window visible.
+    wash('#050710', 0.52 + 0.27 * ease((t - 0.4) / 4.3));
+    bloom(1130, 92, 360, '#6986a5', 0.14);
     lamps.forEach(([x, y], i) => {
-      const age = t - 0.48 - i * 0.34;
-      lamp(x, y, t + i, 1 - ease(age * 6));
+      const age = t - 0.48 - i * 0.345;
+      const alive = 1 - ease(age * 7.4);
+      const strength = alive * (0.85 + 0.09 * cos(t * 19 + i) + 0.06 * sin(11 * t + i * 4));
+      if (strength > 0) {
+        bloom(x, y + 6, 62, '#ff841b', 0.3 * strength);
+        bloom(x, y + 65, 176, '#d87931', 0.088 * strength);
+        bloom(x, y, 16, '#ffb33c', 0.65 * strength, 1.45);
+        layer(x, y + 7, 0.13 * sin(7 * t + i), alive, () => {
+          c.scale(0.73, strength);
+          path('M0 2Q-9 1 -3 -9L1 -21Q10 1 0 2', '#ffd272');
+          oval(0, -4, 3, 6, '#fff9dc');
+        });
+      }
+      layer(x, y, 0, 1 - alive, () => oval(0, 1, 10, 15, '#1b1614ae'));
       smoke(age, x, y);
     });
   }
   const motion = {
     desk(t) {
-      lamp(297, 325, t);
+      lamp(345, 353, t, 0.74);
       sparks(t);
     },
     road(t) {
@@ -3734,7 +4474,8 @@ function projection(canvas) {
       mist(t);
     },
     shed(t) {
-      lamp(992 - t * 187, 400 + sin(t * 6) * 12, t);
+      bloom(992 - t * 187, 401 + sin(t * 6) * 9, 290, '#ffc164', 0.41);
+      bloom(992 - t * 187, 537 + sin(t * 6) * 9, 216, '#e99147', 0.38, 0.21);
       sparks(t);
     },
     storm(t) {
@@ -3754,16 +4495,27 @@ function projection(canvas) {
       mist(t);
       ripples(t, 487);
       times(4, (i) => {
-        const w = frac(t * 0.32 + i / 4);
-        layer(562, 620, 0, (1 - w) * 0.77, () =>
-          oval(0, 0, 155 + w * 500, 32 + w * 112, '#fad6a8', false, 2.3),
-        );
+        const w = frac(t * 0.29 + i / 4);
+        layer(562, 623, 0, sin(PI * w) * 0.5, () => {
+          const r = 151 + w * 426;
+          for (let j = 0; j < 19; j++) {
+            c.beginPath();
+            c.ellipse(0, 0, r, r * 0.18, 0, j * 0.33, j * 0.33 + 0.3 * seed(j));
+            c.strokeStyle = j % 3 ? '#e3d3ab' : '#95b5c2';
+            c.lineWidth = 1.4;
+            c.stroke();
+          }
+        });
       });
     },
     rose(t) {
-      petals(t);
       const u = ease((t - 1.3) * 2.3);
-      line(214, 650, 214 + u * 830, 650 - 644 * u, '#fff3cc', 4 * (1 - u));
+      const x = 183 + 222 * u,
+        y = 497 - 156 * u;
+      line(183, 497, x, y, '#140908b3', 4);
+      line(184, 498, x + 1, y + 1, '#ffe3b5a6', 1.5);
+      if (u > 0 && u < 1) bloom(x, y, 39, '#ffe9be', sin(PI * u));
+      petals(t);
     },
     letter(t) {
       sparks(t);
@@ -3772,7 +4524,8 @@ function projection(canvas) {
     vacant: candles,
     departure(t) {
       rain(t);
-      lamp(222 + t * 90, 323 + 8 * sin(9 * t), t, 1 - ease(t / 5));
+      lamp(350, 261, t, 0.68);
+      bloom(702, 548, 126, '#e49853', 0.18 + 0.05 * sin(9 * t), 0.19);
       mist(t);
     },
     custody(t) {
@@ -3800,16 +4553,22 @@ function projection(canvas) {
           y = 293 + 181 * sin(a);
         const age = t - i * 0.32;
         if (age > 0) {
-          const drop = y * ease(age * 2.4);
-          oval(x, drop, 5, 11, '#5d1923');
-          layer(x, y, 0, ease((age - 0.24) * 4), () => {
-            oval(0, 0, 20, 20, '#86212b');
-            oval(0, 0, 18, 18, '#ffc987', false);
+          const fall = sat(age / 0.32);
+          if (fall < 1) oval(x, y * fall * fall, 4, 9, '#612428');
+          const ink = ease((age - 0.32) * 5.2);
+          layer(x, y, 0, ink, () => {
+            c.scale(0.7 + 0.3 * ink, 0.7 + 0.3 * ink);
+            const wax = c.createRadialGradient(-8, -9, 0, 0, 0, 24);
+            wax.addColorStop(0, '#9f4433');
+            wax.addColorStop(0.5, '#631710');
+            wax.addColorStop(1, '#35120e');
+            oval(0, 0, 21, 21, wax);
+            brassRing(0, 0, 18, 1.6);
             c.textAlign = 'center';
             c.font = '16px Georgia,serif';
             c.fillStyle = '#ffdfac';
             c.fillText(roman[i + 1], 0, 5);
-            bloom(0, 0, 72, '#ff5533', i === 12 ? 0.75 : 0.32);
+            bloom(0, 0, 62, '#ff7231', (i === 12 ? 0.39 : 0.24) * (1 - ease((age - 0.4) * 1.9)));
           });
         }
       });
@@ -3824,7 +4583,7 @@ function projection(canvas) {
       sparks(t);
     },
     blank(t) {
-      lamp(300, 336, t);
+      lamp(345, 353, t, 0.74);
       sign(t);
     },
     dawn(t) {
@@ -3843,8 +4602,16 @@ function projection(canvas) {
   return (image, motif, t) => {
     c.fillStyle = '#090b0c';
     c.fillRect(0, 0, 1280, 720);
+    // Slow optical push toward the action. Foreground objects stay independent.
+    const shift = ease(t / 6.4);
+    const scale = 1 + 0.048 * shift;
+    const y = motif === 'vacant' ? 190 : motif === 'drowned' ? 568 : 340;
+    c.save();
+    c.translate(640 * (1 - scale), y * (1 - scale));
+    c.scale(scale, scale);
     if (image?.naturalWidth) c.drawImage(image, 0, 0, 1280, 720);
     motion[motif](t);
+    c.restore();
     c.fillStyle = shade;
     c.fillRect(0, 0, 1280, 720);
   };
@@ -3914,7 +4681,7 @@ function filmPrint(id) {
     'filmPrint',
   );
 }
-function filmShots(id, memory) {
+function filmShots(id, memory = {}) {
   if (id === 'dry') return [['scenes/1', 'desk', '笔尖刮过信纸，一个字也没能留下。'], dryCoda];
   const row = Math.floor(id / 4);
   const first =
@@ -3922,7 +4689,32 @@ function filmShots(id, memory) {
     (row
       ? ['scenes/3', 'shed', '巡警穿过柴房，向湖边赶去。']
       : ['scenes/0', 'road', '霍夫曼赶到湖边时，天已经亮了。']);
-  const list = [first, fates[row], codas[id]];
+  // A first-person account is possible only when the witness made it home.
+  const opening = [...first],
+    consequence = [...fates[row]];
+  if (row) {
+    const byMap = memory.route === 'map';
+    if (memory.named && (byMap || memory.route === 'arthur')) {
+      opening[2] = byMap
+        ? '内德说，汤姆画的那条路只走了六分钟。'
+        : '内德认得那盏灯。亚瑟提着它，走在巡警前面。';
+    } else if (memory.seal === 'caught') opening[2] = '你划去“正门”两个字。柴房外，终于响起了脚步。';
+    else if (memory.seal === 'sample') opening[2] = '细砂停在蜡线外。巡警从柴房直奔湖岸。';
+    else if (memory.seal === 'signed') opening[2] = '改道令上少了霍夫曼的副签。巡警穿过了柴房。';
+    if (memory.rescueChanged && !memory.named) {
+      consequence[2] =
+        row === 1
+          ? '上回桥上空无一人。这回十二人过了桥，原契仍在。'
+          : '上回的十二段空绳，换成了十二双湿鞋。原契烧尽了。';
+    }
+  } else if (memory.named) {
+    consequence[2] = '十二段空绳。摆渡人的船还在岸边，内德没有回来。';
+  }
+  const coda = [...codas[id]];
+  if (memory.named && id === 0) coda[2] = '内德的帽子漂回了桥下。没有人去数那十二道刻痕。';
+  if (memory.named && row && memory.rescueChanged)
+    opening[2] = '上一次，桥上空无一人。这次，内德数到了第十二道刻痕。';
+  const list = [opening, consequence, coda];
   if (memory.hidden) list.push(['scenes/1', 'desk', '信角那一行字，我没有念。伯母睡得很安稳。']);
   return list;
 }
@@ -3993,6 +4785,63 @@ function ambience(motif, voices) {
   voices.add(source);
   source.start();
 }
+// Synchronized, short diegetic sounds share the screening's stop/pause lifecycle.
+function filmAccent(hz, span, level, pitch, voices) {
+  const now = ctx.currentTime,
+    wave = ctx.createOscillator(),
+    envelope = ctx.createGain();
+  wave.frequency.setValueAtTime(hz, now);
+  wave.frequency.exponentialRampToValueAtTime(pitch, now + span);
+  envelope.gain.setValueAtTime(0.00001, now);
+  envelope.gain.exponentialRampToValueAtTime(level, now + Math.min(0.014, span * 0.18));
+  envelope.gain.exponentialRampToValueAtTime(0.00001, now + span);
+  wave.connect(envelope).connect(volume);
+  wave.onended = () => {
+    voices.delete(wave);
+    wave.disconnect();
+    envelope.disconnect();
+  };
+  voices.add(wave);
+  wave.start(now);
+  wave.stop(now + span + 0.01);
+}
+function filmFoley(motif, t, before, voices) {
+  if (!ctx || !volume?.gain.value || t <= before) return;
+  const hit = (at) => before < at && t >= at;
+  const tone = (...args) => filmAccent(...args, voices);
+  if (motif === 'clock' && t > 0.48 && t < 4.55) {
+    const k = Math.floor((t - 0.48) * 4);
+    if (hit(0.48 + k / 4)) {
+      tone(k % 2 ? 1180 : 910, 0.055, 0.027, 540);
+      tone(385, 0.087, 0.018, 268);
+    }
+  }
+  if (motif === 'letter' && hit(2.33)) {
+    tone(168, 0.29, 0.11, 52);
+    tone(894, 0.08, 0.027, 233);
+  }
+  if (motif === 'blank' && hit(3.99)) tone(205, 0.13, 0.045, 530);
+  if (motif === 'broken')
+    for (const at of [1.06, 1.36, 1.74, 2.18]) {
+      if (hit(at)) {
+        tone(2300 * at, 0.13, 0.015, 1660);
+        tone(825, 0.06, 0.038, 145);
+      }
+    }
+  if (motif === 'dawn')
+    for (const at of [2.1, 2.39, 3.77])
+      if (hit(at)) {
+        tone(560, 0.31, 0.016, 798);
+        tone(1120, 0.32, 0.008, 1596);
+      }
+  if (motif === 'departure' || motif === 'shed')
+    for (const at of [0.47, 0.82, 1.58, 1.91, 2.62, 2.97])
+      if (hit(at)) {
+        tone(148, 0.2, 0.072 / (1 + at), 57);
+      }
+  if (motif === 'oath')
+    for (let i = 0; i < 13; i++) if (hit(i * 0.32 + 0.32)) tone(338, 0.106, 0.023, 504);
+}
 function premiere() {
   if (!lock() || reduced()) return;
   const e = s.ending;
@@ -4010,6 +4859,12 @@ function playFilm(id, memory = {}) {
   const draw = projection(print),
     voices = new Set();
   const still = reduced();
+  const transition = document.createElement('canvas');
+  transition.width = print.width;
+  transition.height = print.height;
+  const copy = transition.getContext('2d', { alpha: false });
+  const stage = print.getContext('2d');
+  let previousTime = 0;
   let total = 0;
   const sequence = shots.map(([file, motif, line], i) => {
     const picture = new Image();
@@ -4075,6 +4930,8 @@ function playFilm(id, memory = {}) {
     const { start, length, picture, motif, line } = sequence[index];
     const t = time - start;
     if (index !== part) {
+      if (!still && part >= 0) copy.drawImage(print, 0, 0);
+      previousTime = 0;
       part = index;
       heading.textContent = part === landing ? titleFor(id) : '';
       subtitle.textContent = line;
@@ -4084,10 +4941,21 @@ function playFilm(id, memory = {}) {
       cue = part;
       if (part === landing) chime(id === 'dry' ? 55 : notes[id] * (id === 11 ? 1.5 : 0.75), voices);
     }
+    if (!still) filmFoley(motif, t, previousTime, voices);
+    previousTime = t;
     draw(picture, motif, t);
+    // Dissolve through the previous painting, keeping the captions separate.
+    if (!still && part > 0 && t < 0.68) {
+      const fade = t / 0.68;
+      stage.save();
+      stage.globalAlpha = 1 - fade * fade * (3 - 2 * fade);
+      stage.drawImage(transition, 0, 0);
+      stage.restore();
+    }
     const alpha = still ? 1 : Math.max(0, Math.min(1, t / 0.52, (length - t) / 0.6));
-    print.style.opacity = alpha;
-    $('filmWords').style.opacity = still ? 1 : Math.min(1, alpha * 1.4);
+    print.style.opacity = still ? 1 : Math.min(1, time / 0.66, (total - time) / 0.66);
+    $('filmWords').style.opacity = still ? 1 : Math.min(1, alpha * 1.25, t / 0.58);
+    heading.style.opacity = still ? 1 : Math.max(0, Math.min(1, (t - 0.23) / 0.75));
     $('filmMeter').style.transform = 'scaleX(' + time / total + ')';
     if (still) pause.textContent = part === sequence.length - 1 ? '回到案卷' : '下一幕';
   }
@@ -4117,6 +4985,7 @@ function playFilm(id, memory = {}) {
       cancelAnimationFrame(frame);
       stopVoices();
     } else {
+      if (part >= 0) ambience(sequence[part].motif, voices);
       last = 0;
       frame = requestAnimationFrame(advance);
     }
@@ -4221,6 +5090,550 @@ function installCinema() {
 </script>
     <script>
 'use strict';
+// Underlined phrases belong to physical records. The margin points to the part a statement cannot explain.
+const hearings = {
+  6: {
+    slip: '损耗单',
+    stamp: 'HANSEN · IV',
+    question: '酒杯落地时，里昂已经喝完了吗？',
+    context: '“慢些，维尔。头一回你念到这里，约翰还在人群里。什么时候有了这张单子？”',
+    hint: '“把杯子碎掉那一刻的事念给我。谁摔的、谁倒下了，都不能说明杯里还剩多少。”',
+    choices: [
+      ['报损', '高脚杯一只', '杯脚的高矮，说明不了杯里还有多少酒。'],
+      ['缘故', '满杯打翻，客人未饮'],
+      ['汤姆附言', '随后有人喊倒了一个', '有人倒下了。可汤姆连那人是谁都没说。'],
+    ],
+    answer: 1,
+    after: '“她为什么偏要打翻里昂的杯子？”伯母从信封里倒出一截黑线。',
+    link: '翻看手套里的字条',
+    to: 7,
+    person: '送酒女仆 · 露丝',
+    portrait: 8,
+    reply: '杯子是满的。伊芙琳抢先碰翻了它。怕赔钱，我才说客人喝完了。',
+    extra: '她碰杯子前，先把餐巾铺在里昂膝上。里昂没躲，倒把手挪开了。',
+  },
+  11: {
+    slip: '治安所报失簿',
+    stamp: 'HANWICK · III',
+    question: '亚瑟把报失的日子往后推了吗？',
+    context: '“刀柄缺了一瓣，这一点我记得。可我问的是，他哪一天来过治安所？”',
+    hint: '“看报失那一栏的日戳。刀是在十八日找到的，那天未必有人报失。”',
+    choices: [
+      ['受理日戳', '十月三日，午前'],
+      ['失物图注', '玫瑰刀，缺一瓣', '这证明是同一把刀。报失的人什么时候来的？'],
+      ['寻获附记', '十月十八日，湖岸', '十八日是寻获日。霍夫曼在哪天接了报失单？'],
+    ],
+    answer: 0,
+    after: '亚瑟愿意带路。他怎么知道三十日会用得上巡警？先查查酒杯的下落。',
+    link: '去看药剂铺的收件联',
+    to: 12,
+    person: '亚瑟·汉森',
+    portrait: 10,
+    reply: '三日。我怕他们追问这半个月刀在哪里。三十日入夜前，巡警若要去西岸，我给他们从柴房带路。',
+    extra: '有人叫我在报失簿下留一行空白。那人戴着母亲的戒指。可戒指能借。',
+  },
+  12: {
+    slip: '药剂铺收件联',
+    stamp: 'DISPENSARY · VII',
+    question: '哪一行排得掉四日那只碎杯？',
+    context: '“四日晚，汤姆听见玻璃碎了。可药剂师一直拿手压着这一栏。”',
+    hint: '“旧碎片也能过两周才送到。看开盒的时候，杯子还是不是完整的。”',
+    choices: [
+      ['收件日期', '十月十八日清晨', '旧碎片也能十八日才送来。看药剂师收到了什么。'],
+      ['送检人', '女仆露丝亲手交付', '两晚都是露丝当值。她手里拿的是什么？'],
+      ['开盒所见', '矮脚杯一只，完整。底刻 VII'],
+    ],
+    answer: 2,
+    after: '四日的高脚杯已经碎了。药剂师验到的是另一只杯。可谁见过里昂用它喝酒？',
+    link: '追问小客厅里的目击者',
+    to: 13,
+    person: '药剂师',
+    portrait: 9,
+    reply: '来的是七号矮脚杯。盒子由露丝亲手交给我。杯底有洋地黄，我只敢写到这里。',
+    extra: '有人要我把日期往前挪两周。字条递进柜台，我只看见黑手套。',
+  },
+  13: {
+    slip: '小客厅交班簿',
+    stamp: 'HANSEN · XVII',
+    question: '哪一句能证明露丝进过屋？',
+    context: '“伊芙琳隔着窗子，能看见送杯，看不见杯底。屋里得有第二双眼睛。”',
+    hint: '“隔着窗也看得见灯。要做哪件事，人非得站在门里面？”',
+    choices: [
+      ['值班人', '露丝，晚八时到岗', '签了到，仍可能守在门外。'],
+      ['露丝亲笔', '我从里面落了门闩'],
+      ['夜班附记', '隔窗见小客厅亮灯', '从窗外看得见亮灯。谁肯定进了屋？'],
+    ],
+    answer: 1,
+    after: '里昂喝了七号杯里的酒。露丝只肯作这一个证。刀伤又是什么时候留下的？',
+    link: '追问复验的签名',
+    to: 14,
+    person: '送酒女仆 · 露丝',
+    portrait: 8,
+    reply: '我进去了。夫人递给他七号杯，我看着他喝完。杯子是我收的。谁往里头放了什么，我没见着。',
+    extra: '里昂喝完说了一声“苦”。我把杯子封进盒里，印的是盒盖上的七。',
+  },
+  14: {
+    slip: '治安所初勘簿',
+    stamp: 'HANWICK · XVIII',
+    question: '哪一栏能戳破“已经签字”这句话？',
+    context: '“一个签名能让人进监牢。维尔，先替我弄清楚签的是谁的名字。”',
+    hint: '“治安官能签收刀具。要替死者说明伤口的，却得是另一位。”',
+    choices: [
+      ['勘验人', '治安官 H. 霍夫曼', '治安官签了字，验尸官呢？'],
+      ['收存物', '玫瑰刀一柄，已签收', '刀入库有签收，不能代人签复验书。'],
+      ['验尸官签名', '空白，无擦痕'],
+    ],
+    answer: 2,
+    after: '伯母翻到第十封。“树根底下几乎没有血。维尔，刀扎下去时，里昂还活着吗？”',
+    person: '治安官 · 霍夫曼',
+    portrait: 11,
+    reply: '那一栏一直是空的。我怕两家堵在治安所门口。给我一封正式的复验申请。',
+    extra: '刀口几乎不流血。我早该请验尸官来，不能拿自己的猜测搪塞家属。',
+  },
+};
+const repairs = {
+  send: {
+    slip: '十月三十日 · 鸽足上的纸',
+    stamp: 'XIV · NOON',
+    question: '把名册交给谁，巡警才会动身？',
+    context: '“上回念到这儿，灰灰还在窗台上。它认得一扇窗。”',
+    claim: '我把名册抄件收进了衣袋。',
+    choices: [
+      ['庄园来信', '把抄件交还给管家', '管家守着祭坛，手里没有一个巡警。'],
+      ['治安所鸽舍', '让灰灰带给霍夫曼'],
+    ],
+    answer: 1,
+    hint: '“灰灰刚从谁的鸽舍回来？”',
+  },
+  road: {
+    slip: '十月十二日 · 旧信里的岔路',
+    stamp: 'VIII · WEST',
+    question: '巡警在第二声钟时动身。来得及吗？',
+    context: '“我记得内德摸着船舷，说汤姆闭着眼也能走。”',
+    claim: '等他们绕到湖边，绳索空了。',
+    choices: [
+      ['汤姆的指点', '画下柴房豁口，六分钟'],
+      ['庄园外墙', '照大路绕到正门，半小时', '西岸在十分钟后就会封路。半小时太迟。'],
+    ],
+    answer: 0,
+    hint: '“把两条路各要花的时间念一遍。”',
+  },
+  lie: {
+    slip: '十月三十日 · 名册背面',
+    stamp: 'XIV · REPLY',
+    question: '哪一句是后来才添的？把它划掉。',
+    context: '“治安所的抄件已经折起来了。可这句，竟横着压在折痕上。”',
+    claim: '巡警在正门等了我一夜。',
+    choices: [
+      ['棕墨，折处断开', '第三声钟前赶到立石圈', '原来的字在折处断开了。找折好以后写上去的。'],
+      ['湿墨，细砂横过折痕', '改走正门。在那里等我。'],
+    ],
+    answer: 1,
+    hint: '“看哪一行压在折痕上，还带着湖底的砂。”',
+  },
+  lure: {
+    slip: '十一月一日 · 弗雷德的嘱托',
+    stamp: 'XVI · NOON',
+    question: '故意把时辰念错。哪一句会让它以为我们要迟到？',
+    context: '“他要我在五日正午，烧掉原契和骨殖。”',
+    claim: '若是等到　　……',
+    choices: [
+      ['晨钟', '五日清晨', '那会让我们提前到。湖底的东西为什么要帮忙？'],
+      ['夜钟', '五日夜尽，午夜钟响'],
+      ['午钟', '五日正午', '正午是约定的钟点。不能把真时候再说给它听。'],
+    ],
+    answer: 1,
+    hint: '“若晚了十二个钟头，水里的东西就不用见火了。”',
+  },
+};
+
+</script>
+    <script>
+'use strict';
+// A conversation is a single, interruptible reading. No deadline runs while the player reads.
+function returnToPage() {
+  const item = s.pending;
+  return item && completeErrand() ? flat('go:' + item.from, '回第' + item.from + '封') : '';
+}
+function refillButton() {
+  const n =
+    hearings[s.page] && !s.heard[s.page]
+      ? s.page
+      : Object.keys(hearings)
+          .map(Number)
+          .find((n) => n <= s.last && !s.heard[n]);
+  if (n)
+    return n === s.page
+      ? flat('ask', '先问' + hearings[n].person.split('·').at(-1).trim() + '补墨')
+      : flat('follow:' + n, '回第' + n + '封补墨');
+  if (s.heard[14] && !s.autopsy)
+    return s.page === 14 ? flat('autopsy', '先复验补墨') : flat('follow:autopsy', '先复验补墨');
+  if (s.last >= 9 && !s.verified.nine) return flat('follow:nine', '查第九封补墨');
+  if (s.last >= 7 && !s.verified.note) return flat('go:7', '查里昂字条补墨');
+  return flat('dossier', '查阅案卷');
+}
+function readingAllowed(key) {
+  if (lock()) return false;
+  if (hearings[key]) return +key === s.page && !s.heard[key];
+  if (key === 'lure') return s.page === 18 && !s.edits[18] && canLure();
+  return s.page === 15 && key === rescueGap();
+}
+function recordLeaf(sheet, key) {
+  const ruled = s.ruledOut[key] || [];
+  const parts = sheet.choices
+    .map(([source, phrase], i) => {
+      const out = ruled.includes(i);
+      return task(
+        'recite:' + key + '-' + i,
+        '<span>' + source + '</span><strong>' + phrase + '</strong>',
+        'fragment' + (out ? ' ruled' : ''),
+        out,
+      );
+    })
+    .join('');
+  return (
+    '<div class="recordLeaf"><div class="leafHead"><span>' +
+    sheet.stamp +
+    '</span>' +
+    glyph('crest') +
+    '</div><h3>' +
+    sheet.slip +
+    '</h3>' +
+    parts +
+    '</div>'
+  );
+}
+function together(key, message = '', progress = false) {
+  if (!readingAllowed(key)) return;
+  const interview = !!hearings[key],
+    sheet = hearings[key] || repairs[key],
+    n = s.page;
+  const assist = s.helped[key],
+    rally = wetInk === n;
+  const cost = interview || key === 'lie' ? 0 : 5;
+  const blocked = cost > 0 && s.ink <= cost;
+  const memory = assist
+    ? sheet.hint
+    : n === 13 && remembers(n)
+      ? '“露丝答应过让我们看交班簿。你瞧，她在门闩旁边写了什么？”'
+      : sheet.context;
+  const help = assist ? '' : flat('consult:' + key, interview ? '请伯母提醒我' : '听伯母再念一次');
+  const rules = interview
+    ? (rally
+        ? '读准 +8，另追回 5 点。合上即干。'
+        : assist || s.errors[n]
+          ? '答对 +8 墨。'
+          : '独自找出 +20 墨，听提示后 +8。') + (s.ink <= 5 ? ' 误读会用尽余墨。' : ' 误读 −5。')
+    : key === 'lie'
+      ? '念出冒写的一行，划掉它。'
+      : '读准后用鹅毛笔改写，耗墨 5。';
+  const lead = interview ? hearings[n].person : key === 'lure' ? '信末的停顿' : '第三声钟以前';
+  const reader =
+    '<div class="duet"><div class="spokenLine"><div class="portrait">' +
+    plate(interview ? hearings[n].portrait : key === 'lure' ? 6 : 3) +
+    '</div><div><small>' +
+    lead +
+    '</small><p id="spoken">' +
+    (interview ? lie(n) : '“' + sheet.claim + '”') +
+    '</p></div></div>' +
+    '<div class="memory"><b>' +
+    (key === 'lure' && !assist ? '旧信' : '艾拉') +
+    '</b>' +
+    memory +
+    '</div></div>';
+  const warning = message
+    ? '<p class="mistake ' + (progress ? 'resolved' : '') + '" role="status">' + message + '</p>'
+    : '';
+  show(
+    sheet.question,
+    '第 ' + n + ' 封　·　余墨 ' + s.ink,
+    '<div class="pair">' +
+      reader +
+      recordLeaf(sheet, key) +
+      '</div>' +
+      warning +
+      '<div class="instruction"><b>' +
+      glyph('nib') +
+      (interview ? '点附页上的一句，反驳口供' : key === 'lie' ? '点出后添的那行' : '点一句念给伯母听') +
+      '</b><span>' +
+      rules +
+      '</span></div>' +
+      '<div class="row">' +
+      flat('close', rally ? '放弃追回' : '暂时合上') +
+      help +
+      (blocked ? refillButton() : '') +
+      '</div>',
+    'wide reading' + (message && !progress ? ' avoid' : ''),
+  );
+  if (message) content.querySelector('.mistake').scrollIntoView({ block: 'nearest' });
+}
+function ask() {
+  const n = s.page;
+  if (!hearings[n]) return;
+  if (n === 6 && !s.tips.shared) {
+    s.tips.shared = true;
+    render();
+  }
+  if (s.heard[n]) return confession(n);
+  together(String(n));
+}
+function dispute(key, i) {
+  if (!readingAllowed(key) || s.ruledOut[key]?.includes(i)) return;
+  const n = s.page,
+    sheet = hearings[key] || repairs[key];
+  if (!sheet.choices[i]) return;
+  const exact = i === sheet.answer,
+    interview = !!hearings[key];
+  if (!interview && !exact) (s.ruledOut[key] ||= []).push(i);
+  if (interview) {
+    const rally = wetInk === n,
+      amount = answer(n, i);
+    if (lock()) {
+      closeSheet();
+      noise('dry');
+      render();
+      premiere();
+      return;
+    }
+    render();
+    if (!exact) {
+      noise('dry');
+      together(key, '墨水 −5　' + sheet.choices[i][2]);
+      return;
+    }
+    noise('stamp');
+    confession(n, amount, rally);
+    return;
+  }
+  if (!exact) {
+    save();
+    noise('dry');
+    together(key, sheet.choices[i][2]);
+    return;
+  }
+  if (key !== 'lie' && s.ink <= 5) {
+    show(
+      '先留一滴墨',
+      '鹅毛笔　·　余墨 ' + s.ink,
+      '<p>改这一句要 5 点墨。' +
+        (s.ink === 5 ? '用完最后一滴，湖就会替你写完结局。' : '墨不够了。先把未核实的证词读完。') +
+        '</p><div class="row">' +
+        flat('close', '暂缓') +
+        refillButton() +
+        (s.ink === 5 ? primary('lastDrop:' + key, '确认墨尽') : '') +
+        '</div>',
+    );
+    return;
+  }
+  applyLine(key);
+}
+function applyLine(key) {
+  if (!readingAllowed(key)) return;
+  if (key === 'lure') {
+    s.pen = 0;
+    write();
+    return;
+  }
+  const ink = s.ink;
+  if (!signPast(key)) {
+    closeSheet();
+    render();
+    if (lock()) premiere();
+    return;
+  }
+  closeSheet();
+  noise('pen');
+  render();
+  const delta = s.ink - ink;
+  const reason =
+    key === 'send'
+      ? s.sealMethod
+        ? '寄出名册，拦下冒令'
+        : '名册已寄，背面多了一行字'
+      : key === 'lie'
+        ? '正门的调令从副本上褪去'
+        : '汤姆的近路图出现在名册里';
+  flash(reason + '　墨水 ' + (delta > 0 ? '+' : '') + delta);
+  if (rescued()) {
+    $('watch').focus({ preventScroll: true });
+    $('watch').scrollIntoView({ block: 'nearest' });
+    return;
+  }
+  // Each missing link changes the letter underneath. Continue right at the new discrepancy.
+  together(
+    rescueGap(),
+    reason + '。' + (rescueGap() === 'road' ? '巡警绕了远路。' : '看看巡警读到了什么。'),
+    true,
+  );
+}
+function readTicket() {
+  if (s.page !== 15 || !rescued()) return;
+  const fresh = !s.ned && !lock();
+  if (fresh) {
+    s.ned = true;
+    noise('turn');
+    render();
+  }
+  const recollection = s.rescueChanged
+    ? '“上回念到这儿，船上一个人也没有。”伯母念了两遍那个人的名字。'
+    : '伯母念到落款，手指刚好数完第十二道刻痕。';
+  show(
+    '内德的渡票',
+    '冷月湖渡口　·　十月三十一日',
+    '<div class="ferryTicket"><div class="leafHead"><span>HANWICK　·　ONE CROSSING</span>' +
+      glyph('crest') +
+      '</div>' +
+      ferryMark() +
+      '<p>史考特先生，您咬着绳头，腾出手来给我解绳。我却听见您叫我跳回水里。</p>' +
+      '<p>我朝湖上喊：“等到明天……”话没说完，它就接了一句：“明天，谁也别来救。”</p>' +
+      '<p>想知道是谁在接话，就故意把时辰说晚些。真时候，留在心里。</p><div class="ticketSign">渡工　内德</div></div>' +
+      '<p>' +
+      recollection +
+      '</p>' +
+      (!lock()
+        ? '<div class="instruction"><b>学会了试探接话人</b><span>' +
+          (s.edits[17]
+            ? '内德听见的，和骨笔写下的，是同一个习惯。'
+            : '末封可以用内德的办法，省下骨笔的 30 点墨。') +
+          (s.verified.nine ? '' : '还要辨清第九封的笔迹。') +
+          '</span></div>'
+        : '') +
+      '<div class="row">' +
+      flat('close', '收好渡票') +
+      (!lock() ? (s.last >= 18 ? primary('go:18', '回末封') : primary('go:16', '读下一封')) : '') +
+      '</div>',
+    'wide',
+  );
+}
+function vigil() {
+  const live = rescued(),
+    animate = witnessVigil() && !reduced();
+  const row = Array.from(
+    { length: 12 },
+    (_, i) => '<i style="--delay:' + (live ? i : 11 - i) * 110 + 'ms"></i>',
+  ).join('');
+  const label = live ? (s.ned ? '重读内德的渡票' : '拆开内德的渡票') : '再念钟响前的信';
+  return (
+    '<button id="watch" data-do="vigil" class="vigil ' +
+    (live ? 'lit' : 'out') +
+    (animate ? ' kindle' : '') +
+    '"' +
+    (lock() && !live ? ' disabled' : '') +
+    '><span aria-hidden="true">' +
+    row +
+    '</span><b>' +
+    (live ? '十二人归来' : '无人归来') +
+    '</b>' +
+    (!lock() || live ? '<em>' + label + glyph('right') + '</em>' : '') +
+    '</button>'
+  );
+}
+function installReading() {
+  commands.ask = ask;
+  commands.strike = (i) => {
+    if (!caseReady() || s.page !== 18 || lock() || s.checkedDraft) return;
+    if (+i !== 1) {
+      noise('dry');
+      draftCase(
+        +i === 0
+          ? '露丝说：“夫人递给他七号杯，我看着他喝完。”这一句有目击者。'
+          : '便条上的字与请帖同手。玛丽写下了命令，至于谁动手，纸上没写。',
+      );
+      return;
+    }
+    s.checkedDraft = true;
+    save();
+    noise('pen');
+    draftCase();
+  };
+  commands.readDraft = () =>
+    draftCase('验尸官确认刀伤在死后。亚瑟在十月三日报失了刀。谁见过后来握刀的手？');
+  commands.consult = (key) => {
+    if (!readingAllowed(key)) return;
+    s.helped[key] = true;
+    save();
+    noise('turn');
+    together(key);
+  };
+  commands.recite = (spec) => {
+    const [key, i] = spec.split('-');
+    dispute(key, +i);
+  };
+  commands.lastDrop = (key) => {
+    if (s.ink === 5) applyLine(key);
+  };
+  commands.vigil = () => {
+    if (rescued()) readTicket();
+    else together(rescueGap());
+  };
+  commands.lure = () => together('lure');
+  commands.follow = (key) => {
+    if (lock()) return;
+    backtrack(key);
+    if (!s.pending) return;
+    go(s.pending.page);
+    const dest =
+      key === 'order' || key === 'dispatch' || key === 'road' || key === 'bone'
+        ? 'edit'
+        : key === 'ned'
+          ? 'vigil'
+          : key === 'nine'
+            ? 'hand:nine'
+            : key === 'lie'
+              ? 'hand:lake14'
+              : key === 'autopsy' && s.heard[14]
+                ? 'autopsy'
+                : 'ask';
+    const el = $('book').querySelector('[data-do="' + dest + '"]');
+    if (el) {
+      el.focus({ preventScroll: true });
+      el.scrollIntoView({ block: 'nearest' });
+    }
+  };
+}
+
+function draftCase(message = '') {
+  if (!caseReady() || lock() || s.page !== 18) return;
+  const lines = [
+    '十七日晚，露丝看见里昂喝完七号杯里的酒。',
+    '里昂死后，亚瑟拿自己那把玫瑰刀刺了他一刀。',
+    '据十七日的亲笔便条，玛丽授意在七号杯中添药。',
+  ];
+  const done = s.checkedDraft;
+  const rows = lines
+    .map((text, i) =>
+      task(
+        'strike:' + i,
+        '<small>' + roman[i + 1] + '</small><span>' + text + '</span>',
+        'deposition' + (done && i === 1 ? ' removedLine' : ''),
+        !!done,
+      ),
+    )
+    .join('');
+  show(
+    done ? '有一行，留给后来的人' : '哪一句不能签？',
+    '致劳伦·格雷　·　笔录草稿',
+    '<p>' +
+      (done
+        ? '我把伯母念得出的两句留下。这次，笔尖在我停下的地方也停住了。'
+        : '我只念了两句。伯母却摸出三行凸起的字。她把笔递给我。“没有证据的那一句，你自己划掉。”') +
+      '</p>' +
+      '<div class="draft">' +
+      rows +
+      (done ? '<div class="addition">刀伤在死后。持刀人待查。　维尔·史考特</div>' : '') +
+      '</div>' +
+      (message ? '<div class="mistake" role="status">' + message + '</div>' : '') +
+      '<div class="row">' +
+      flat('finish', '重拟笔录') +
+      (done ? primary('settle:3', '签下这份笔录') : flat('readDraft', '请伯母念出原证')) +
+      '</div>',
+    'wide',
+  );
+}
+
+</script>
+    <script>
+'use strict';
 const $ = (id) => document.getElementById(id);
 const all = (selector) => Array.from(document.querySelectorAll(selector));
 const modal = $('sheet'),
@@ -4233,7 +5646,6 @@ const chars = (t) =>
 const reduced = () => s.reduce;
 let busy = false,
   toastTimer,
-  cancelClock,
   focusFrom;
 const commands = {};
 function task(id, label, cls = '', disabled = false) {
@@ -4279,18 +5691,12 @@ function once(id, t) {
   save();
   return '<div class="bubble">' + glyph('nib') + t + '</div>';
 }
-function stop() {
-  if (cancelClock) cancelClock();
-  cancelClock = null;
-}
 function closeSheet() {
   wetInk = null;
-  stop();
   modal.close();
   if (focusFrom?.isConnected) focusFrom.focus({ preventScroll: true });
 }
 function show(title, kind, html, cls = '') {
-  stop();
   if (!modal.open) focusFrom = document.activeElement;
   modal.className = cls;
   content.innerHTML =
@@ -4308,7 +5714,6 @@ function show(title, kind, html, cls = '') {
 modal.querySelector('.x').onclick = closeSheet;
 modal.oncancel = () => {
   wetInk = null;
-  stop();
 };
 modal.addEventListener('click', (e) => {
   if (e.target === modal) {
@@ -4375,47 +5780,44 @@ function actionsFor(n) {
   const out = [],
     line = (cmd, label) => out.push(task(cmd, label, 'mark'));
   if (n === 7 && !s.verified.note) line('hand:note', '比对字条与回帖');
+  if (n === 8)
+    out.push(
+      '<span class="notches" role="img" aria-label="内德的十二道刻痕">' +
+        Array.from(
+          { length: 12 },
+          (_, i) => '<i style="transform:rotate(' + (6 + ((i * 11) % 18)) + 'deg)"></i>',
+        ).join('') +
+        '</span>',
+    );
   if (n === 10 && !s.fred) line('fred', '请弗雷德取出两家袖样');
-  if (n === 15 && !rescued()) {
-    if (!s.edits[14]) line('go:14', '回第十四封寄出名册');
-    else if (diverted()) line('go:14', '追查正门的回令');
-    else line('go:8', '回第八封找近路');
-  }
+  if (n === 15 && !rescued())
+    line(
+      'follow:' + firstShortage(),
+      { send: '回第十四封寄出名册', lie: '追查正门的回令', road: '回第八封找近路' }[rescueGap()],
+    );
   if (n === 13 && s.edits[13] && !s.verified.order) line('hand:order', '辨认便条上的笔迹');
   if (n === 14 && s.heard[14] && !s.autopsy) line('autopsy', '请验尸官复验');
   if (n === 14 && s.edits[14] && !rescued() && !diverted()) line('go:8', '回第八封找近路');
-  if (n === 16 && !s.edits[13]) line('go:13', '把铜版笔带回第十三封');
-  if (n === 16 && s.edits[13] && !s.verified.order) line('go:13', '回第十三封辨认便条');
+  if (n === 16 && !s.edits[13]) line('follow:order', '把铜版笔带回第十三封');
+  if (n === 16 && s.edits[13] && !s.verified.order) line('follow:order', '回第十三封辨认便条');
   if (n === 18) {
-    if (!s.edits[17]) line('go:17', '重看骨匣');
-    else if (!s.verified.nine) line('go:9', '追查第九封的笔迹');
-    else if (!s.edits[18]) line('edit', '在信角设套');
+    if (!knowsReply()) {
+      if (rescued()) line('follow:ned', '读内德的渡票');
+      line('follow:bone', '回看骨笔');
+    } else if (!s.verified.nine) line('follow:nine', '追查第九封的笔迹');
+    else if (!s.edits[18]) line('lure', '念半句，等它接话');
     if (isDeep() && !s.hidden) line('secret', '··· 纸角那一行小字');
   }
   if (s.last >= 9 && s.ghosts[n] && !s.verified['lake' + n])
     out.unshift(task('hand:lake' + n, chars(hiddenLines[n]), 'mark wet foreign'));
   if ((n === 8 || n === 14) && s.last > 15 && rescued()) line('go:15', '重读救援结果');
   if (n === 8 && s.edits[8] && diverted()) line('go:14', '追查冒写的回令');
-  if (n < s.last && n >= 5) line('go:' + s.last, '回第' + s.last + '封');
-  if (n === 13 && s.verified.order) out.push('便条已核实 · 玛丽亲笔');
+  if (s.pending?.from && s.pending.from !== n)
+    line('go:' + s.pending.from, '回第' + s.pending.from + '封');
+  else if (n < s.last && n >= 5) line('go:' + s.last, '回第' + s.last + '封');
+  if (n === 13 && s.verified.order) out.push('便条已核实');
   if (n === 14 && s.autopsy) line('report', '复验书已签字');
   return out.join(' ');
-}
-function vigil() {
-  const live = rescued();
-  const row = Array.from(
-    { length: 12 },
-    (_, i) => '<i style="--delay:' + (live ? i : 11 - i) * 110 + 'ms"></i>',
-  ).join('');
-  return (
-    '<div class="vigil ' +
-    (live ? 'lit' : 'out') +
-    '"><span aria-hidden="true">' +
-    row +
-    '</span><b>' +
-    (live ? '十二人归来' : '无人归来') +
-    '</b></div>'
-  );
 }
 function render() {
   const n = s.page,
@@ -4424,6 +5826,7 @@ function render() {
   const left = $('verso'),
     right = $('recto');
   document.body.classList.toggle('sealed', lock());
+  const former = n === 15 && s.lastVigil === false && rescued() && !lock();
   const note =
     n === 14 && s.autopsy
       ? '复验书上多了验尸官的签名。刀是人死以后才刺进去的。'
@@ -4456,12 +5859,31 @@ function render() {
     '</div><div class="after">' +
     actionsFor(n) +
     '</div>';
+  if (former && !reduced()) {
+    const result = right.querySelector('article p:last-child');
+    result.classList.add('changedCrossing');
+    result.setAttribute(
+      'data-past',
+      s.lostWords === 'lie'
+        ? '巡警在正门等了我一夜。十二个人都没回来。'
+        : s.lostWords === 'send'
+          ? '名册还在我的衣袋里。没有巡警来。'
+          : '等他们绕到湖边，绳索空了。十二个人，都没能回来。',
+    );
+    noise('wet');
+  }
+  if (n === 15 && !lock() && !rescued()) s.lostWords = rescueGap();
   if (n === 5 && !s.edits[5] && s.tutor === 1 && !s.tips.ink)
     right.querySelector('article').insertAdjacentHTML('beforeend', once('ink', '墨痕能改写一句话'));
   $('folio').innerHTML = pad(n) + ' <small> / 18</small>';
   $('prev').disabled = n <= 1;
   $('next').disabled = (n === 5 && !s.edits[5]) || (lock() && n === s.last);
-  $('next').innerHTML = (n === 18 ? '为此案落笔' : '下一封') + glyph('right');
+  $('next').innerHTML =
+    (n === 6 && !s.heard[6] && !s.tips.shared && !lock()
+      ? '与伯母对读'
+      : n === 18
+        ? '为此案落笔'
+        : '下一封') + glyph('right');
   $('next').classList.toggle('lead', (n === 5 && !!s.edits[5]) || n === 18);
   if (lock()) endPage();
   save();
@@ -4473,6 +5895,7 @@ function go(n) {
   closeSheet();
   noise('turn');
   $('feedback').className = '';
+  if (s.pending?.page !== n) s.pending = null;
   const first = n > s.last;
   s.last = Math.max(n, s.last);
   s.page = n;
@@ -4502,6 +5925,7 @@ commands.point = () => {
 $('prev').onclick = () => go(s.page - 1);
 $('next').onclick = () => {
   if (busy) return;
+  if (s.page === 6 && !s.heard[6] && !s.tips.shared && !lock()) return ask();
   s.page === 18 ? finish() : go(s.page + 1);
 };
 $('sound').onclick = toggleSound;
@@ -4555,6 +5979,7 @@ function dispatchResult() {
 function edit() {
   const n = s.page;
   if (!changes[n] || lock() || s.edits[n]) return;
+  if (n === 18) return together('lure');
   if (n === 5) {
     s.tutor = 2;
     updateBar();
@@ -4571,11 +5996,13 @@ function edit() {
       ? '墨水不足。回到案卷，找还没有问完的话。'
       : last
         ? '这一笔用尽墨水，信将由湖底那只手写完。'
-        : n === 14
-          ? dispatchPreview()
-          : p[3];
+        : n === 5
+          ? '“上次念第六封，伯父在宴厅里，什么也没看清。”伯母指着书房那扇窗。“若他留在这儿呢？”'
+          : n === 14
+            ? dispatchPreview()
+            : p[3];
   show(
-    n === 18 ? '让它接着写' : '改写第' + n + '封',
+    '改写第' + n + '封',
     p[0] + ' &nbsp; · &nbsp; 余墨 ' + s.ink,
     (n === 5 ? once('write', '批注会改变后来的信') : '') +
       (allowedPens() > 1 ? penChoices() : '<div class="lone">' + penArt(0) + '</div>') +
@@ -4583,16 +6010,16 @@ function edit() {
       oldPhrase(n) +
       '</blockquote>' +
       '<p class="explain">' +
-      (n === 18 ? '约定在正午。写一个假时辰，盯住同一行的末尾。' : '') +
       msg +
       '</p>' +
       (wrong ? '' : '<p class="rewritePreview">将写成　' + after + '</p>') +
       '<div class="row">' +
       flat('close', '不改') +
+      (!wrong && (poor || last) ? refillButton() : '') +
       (wrong
         ? primary('write', '请先换笔', true)
         : poor
-          ? primary('dossier', '查看案卷')
+          ? ''
           : primary('write', (last ? '确认墨尽 · ' : '') + label + '　−' + p[2])) +
       '</div>',
   );
@@ -4648,10 +6075,10 @@ async function write() {
       '</span>';
     t.scrollIntoView({ block: 'nearest' });
     noise('tap');
-    await delay(300);
+    await delay(145);
     noise('sink');
     t.classList.add('absorb');
-    await delay(800);
+    await delay(405);
     noise('pen');
     t.classList.remove('absorb');
     if (n === 5 || n === 13) {
@@ -4668,16 +6095,16 @@ async function write() {
       '<i class="tracking">' +
       penArt(changes[n][0]) +
       '</i></span>';
-    await delay(1200);
+    await delay(650);
     noise('turn');
     $('book').classList.add('reflow');
-    await delay(280);
+    await delay(140);
   }
   render();
   window.scrollTo(0, 0);
   const alien = $('recto').querySelector('.foreign');
   if (alien && !reduced()) alien.style.visibility = 'hidden';
-  if (!reduced()) await delay(320);
+  if (!reduced()) await delay(145);
   $('book').classList.remove('inMotion', 'reflow');
   document.querySelector('header').inert = false;
   document.querySelector('footer').inert = false;
@@ -4694,7 +6121,7 @@ async function write() {
   busy = false;
 }
 commands.write = write;
-let chosen = null;
+
 function balance(delta, label) {
   const before = s.ink - delta;
   return (
@@ -4711,137 +6138,22 @@ function balance(delta, label) {
     '</span></div>'
   );
 }
-function ask(message = '') {
-  const n = s.page,
-    w = hearings[n];
-  if (!w) return;
-  if (s.heard[n]) return confession(n);
-  const rally = wetInk === n;
-  const intro = rally
-    ? balance(-5, '墨未干 · 下一次趁停顿答对，追回 5 点')
-    : once('ask', '先选证物，等引文亮起再出示');
-  const timing = (windowMs(n) / 1000).toFixed(1);
-  show(
-    w[0],
-    w[2] + '　·　余墨 ' + s.ink + (remembers(n) ? '　·　露丝多停 0.4 秒' : ''),
-    intro +
-      '<div class="hearing"><div class="portrait">' +
-      plate(w[1]) +
-      '</div><div><p>' +
-      w[3] +
-      '</p><blockquote class="lie" id="spoken">' +
-      lie(n) +
-      '</blockquote></div></div>' +
-      '<div class="two">' +
-      w[4]
-        .map(([name, note], k) =>
-          task('select:' + k, '<strong>' + name + '</strong><span>' + note + '</span>', 'choice proof'),
-        )
-        .join('') +
-      '</div>' +
-      '<div class="prompt" id="prompt">' +
-      (message || '选一件能反驳这句话的证物。') +
-      '</div>' +
-      '<div class="row">' +
-      flat('close', rally ? '放弃追回' : '稍后再问') +
-      primary('submit', '出示证物', true) +
-      '</div>' +
-      '<p class="small">停顿 ' +
-      timing +
-      ' 秒内答对 +20，其余时间 +8。错证 −5。' +
-      (s.ink <= 5 ? '再错一次，墨尽封卷。' : rally ? '离开即干。' : s.errors[n] ? '证人已有戒心。' : '') +
-      (n === 14 && !s.edits[14] && !sealMethod() ? '趁停顿追问，可让霍夫曼另签收条。' : '') +
-      '</p>',
-    'wide',
-  );
-  chosen = null;
-}
-commands.ask = () => ask();
-commands.select = (k, btn) => {
-  all('.proof').forEach((el) => el.classList.toggle('active', el === btn));
-  if (chosen) {
-    chosen.k = +k;
-    content.querySelector('[data-do=submit]').focus({ preventScroll: true });
-    return;
-  }
-  stop();
-  const p = s.page,
-    t = windowMs(p);
-  chosen = { k: +k, start: performance.now() + 1200 };
-  const speech = $('spoken'),
-    hint = $('prompt'),
-    action = content.querySelector('[data-do=submit]');
-  action.disabled = false;
-  const rally = wetInk === p;
-  hint.textContent = rally ? '等引文亮起，追回刚才的墨。' : '等引文亮起，或直接出示。';
-  action.scrollIntoView({ block: 'nearest' });
-  action.focus({ preventScroll: true });
-  let fired = false,
-    tick;
-  function windowCue() {
-    if (!chosen) return;
-    const elapsed = performance.now() - chosen.start;
-    if (elapsed >= t) {
-      hint.textContent = rally ? '墨已干。答对仍可得口供和 8 点墨。' : '仍可出示，关键口供不会漏掉。';
-      hint.style.removeProperty('--wait');
-      action.textContent = '出示证物';
-      hint.classList.remove('live');
-      speech.classList.remove('pause');
-      return;
-    }
-    if (elapsed >= 0 && !fired) {
-      fired = true;
-      noise('tap');
-      speech.classList.add('pause');
-      hint.textContent = rally ? '现在出示 · 追回 5 点！' : '现在出示！';
-      hint.classList.add('live');
-      action.textContent = rally ? '趁墨未干' : '趁停顿出示';
-    }
-    if (fired) hint.style.setProperty('--wait', clamp(100 - (elapsed / t) * 100) + '%');
-    else hint.style.setProperty('--wait', clamp(100 + elapsed / 12) + '%');
-    tick = requestAnimationFrame(windowCue);
-  }
-  tick = requestAnimationFrame(windowCue);
-  cancelClock = () => {
-    cancelAnimationFrame(tick);
-    speech.classList.remove('pause');
-    hint.style.removeProperty('--wait');
-    chosen = null;
-  };
-};
-commands.submit = () => {
-  if (!chosen) return;
-  const n = s.page,
-    t = performance.now() - chosen.start;
-  const perfect = t >= 0 && t < windowMs(n),
-    k = chosen.k;
-  stop();
-  const rally = wetInk === n && perfect;
-  const amount = answer(n, k, perfect);
-  if (lock()) {
-    closeSheet();
-    noise('dry');
-    render();
-    premiere();
-    return;
-  }
-  render();
-  if (amount < 0) {
-    noise('dry');
-    ask(hearings[n][8]);
-    modal.classList.add('avoid');
-    return;
-  }
-  noise('stamp');
-  confession(n, amount, rally);
-};
 function confession(n, amount, rally) {
   const w = hearings[n],
     perfect = s.heard[n] === 2;
-  const next = n === 14 && !s.autopsy ? primary('autopsy', '申请复验') : flat('close', '回到信上');
+  const f = w;
+  const next =
+    returnToPage() ||
+    (n === 14 && !s.autopsy
+      ? primary('autopsy', '申请复验')
+      : n === 13 && s.last >= 15 && !s.edits[13]
+        ? primary('edit', '追问伊芙琳')
+        : f.to && f.to <= s.last + 1
+          ? primary('go:' + f.to, f.link)
+          : '');
   show(
-    w[0],
-    amount == null ? '口供原件' : perfect ? '当场戳穿' : '核对属实',
+    w.person,
+    amount == null ? '口供原件' : perfect ? '一语中的' : '核对属实',
     (amount == null
       ? ''
       : balance(
@@ -4851,25 +6163,37 @@ function confession(n, amount, rally) {
             (amount - (rally ? 5 : 0)) +
             (s.ink === 100 ? '　墨瓶已满' : ''),
         )) +
+      (n === 6 && amount != null
+        ? '<p class="small">我把单子上的字念给伯母。问话稿上，露丝的回答变了。</p>'
+        : '') +
       (n === 6 && perfect && !s.heard[13]
-        ? '<p class="small">露丝收起了损耗单。下一次面对你，她会多停 0.4 秒。</p>'
+        ? '<p class="small">露丝收好损耗单。“下回我会把交班簿摊开给您看。”</p>'
         : '') +
       (n === 14 && perfect && !s.edits[14] && !s.verified.nine
         ? '<p class="small">霍夫曼答应另签收条。寄出名册时，他会拦下冒写的命令。</p>'
         : '') +
       '<div class="hearing"><div class="portrait">' +
-      plate(w[1]) +
+      plate(w.portrait) +
       '</div><div><s>' +
       lie(n) +
       '</s><p>“' +
-      w[6] +
+      w.reply +
       '”</p></div></div>' +
       (perfect
-        ? '<blockquote>' + (w[1] === 8 ? '她' : '他') + '又补了一句<br>“' + w[7] + '”</blockquote>'
+        ? '<blockquote>' +
+          (w.portrait === 8 ? '她' : '他') +
+          '又补了一句<br>“' +
+          w.extra +
+          '”</blockquote>'
         : '') +
-      '<div class="signed">' +
-      w[4][w[5]][0] +
-      '　·　已核实</div><div class="row">' +
+      '<div class="taken"><b>' +
+      f.slip +
+      '</b>　' +
+      f.choices[f.answer][1] +
+      '</div><p class="thread">' +
+      f.after +
+      '</p><div class="row">' +
+      flat('close', '回到信上') +
       next +
       '</div>',
     'wide admission' + (perfect ? ' perfect' : ''),
@@ -4889,6 +6213,7 @@ commands.report = (v) => {
     v == null ? '验尸官签字原件' : '复验确认　墨水 +' + v,
     '<blockquote>胃中残留与洋地黄一致。胸口刀伤在死后形成。现有检材不足以断定死因。</blockquote><p>只凭玫瑰刀，不能把刀的主人写成凶手。</p><div class="row">' +
       flat('close', '收好复函') +
+      (returnToPage() || (!s.edits[14] ? primary('edit', '把名册寄出去') : '')) +
       '</div>',
   );
 };
@@ -4974,7 +6299,7 @@ commands.match = (key) => {
   noise('wet');
   render();
   show(
-    handNames[h[4]] + '的笔迹',
+    (id === 'nine' ? '另一只手' : handNames[h[4]]) + '的笔迹',
     '核验完成　墨水 +' + v,
     '<blockquote>' +
       h[5] +
@@ -4989,6 +6314,7 @@ commands.match = (key) => {
         : '') +
       '<div class="row">' +
       flat('close', '回到信上') +
+      (returnToPage() || (id === 'lake18' && isDeep() ? primary('secret', '把纸角对着灯') : '')) +
       '</div>',
   );
 };
@@ -5001,7 +6327,7 @@ commands.secret = () => {
     '纸角 · 透光处',
     '<p>我把第九封叠在最早的家书底下。一粒砂穿过两张纸，正落在“约翰”的末笔上。</p>' +
       '<blockquote class="wet">维尔。他教你写名字那年，我也在学。</blockquote>' +
-      '<p>伯父在第九封才发觉，湖底那东西一直借他的笔写信。最早那封叫他把鹅毛笔留给我的话，也向左斜。</p>' +
+      '<p>伯父在第九封才留意到砂。湖底那东西早就借他的笔写信了。最早那封叫他把鹅毛笔留给我的话，也向左斜。</p>' +
       '<div class="row">' +
       flat('go:1', '重看第一封') +
       primary('close', '合上纸角') +
@@ -5074,7 +6400,7 @@ function tools() {
     '墨水 ' + s.ink + ' / 100',
     '维尔的笔匣',
     offer +
-      '<p>点信上的紫字，依照疑点改写或出示证物。每句只能改一次。核实口供和笔迹能补墨。最后一滴用完，湖会替你写下结局。</p>' +
+      '<p>点紫字改写，或把旧单据和证词对着念。每句只能改一次。核实口供和笔迹能补墨。最后一滴用完，湖会替你写下结局。</p>' +
       (s.sight || nearLake()
         ? '<blockquote>灵视 ' +
           s.sight +
@@ -5103,12 +6429,13 @@ function dossier() {
   };
   for (let n = 5; n <= s.last; n++) {
     if (s.edits[n]) add(n, pens[changes[n][0]][0], '<s>' + oldPhrase(n) + '</s>　' + changes[n][2]);
-    if (hearings[n]) add(n, hearings[n][0], s.heard[n] ? findings[n] : hearings[n][3]);
+    if (hearings[n]) add(n, hearings[n].person, s.heard[n] ? findings[n] : hearings[n].question);
     if (n === 7) add(n, '两折的纸条', s.verified.note ? hands.note[5] : '笔迹与谁的回帖相近？');
     if (n === 9) add(n, '湿墨', s.verified.nine ? hands.nine[5] : '谁写了不合称呼的那句？');
     if (n === 10) add(n, '黑布与刀', s.fred ? '弗雷德确认两家共用袖纹。' : '这片袖口能认出谁？');
     if (n === 13 && s.last >= 15)
       add(13, '伊芙琳的便条', s.verified.order ? hands.order[5] : '能让她相信伯父吗？');
+    if (n === 15 && s.ned) add(15, '内德的渡票', '故意把钟点说晚，等另一张嘴接话。');
     if (n === 14 && s.edits[14]) add(n, '巡警的去向', dispatchResult());
     if (n === 14)
       add(n, '复验', s.autopsy ? '刀伤在死后，胃中检出洋地黄，死因仍待查。' : '谁能补上验尸栏的签字？');
@@ -5133,14 +6460,14 @@ commands.dossier = dossier;
 function settings() {
   show(
     '卷宗设置',
-    'The Hanwick Casebook VI · 6.1.0',
+    'The Hanwick Casebook VI · 6.2.0',
     '<p>' +
       (storageOK ? '自动保存于本机　·　已拆第 ' + s.last + ' 封' : '存档不可用。关闭页面会丢失进度。') +
       '</p>' +
       '<label class="control"><input type="checkbox" id="motion" ' +
       (s.reduce ? 'checked' : '') +
       '> 减少动态效果</label>' +
-      '<p class="small">声音默认关闭。按 Esc 可合上纸页。质询时错过停顿也能核实证词。</p>' +
+      '<p class="small">声音默认关闭。按 Esc 可合上纸页。对读不限时。拿不准时可以听伯母的提示。</p>' +
       flat('gallery', '尾声放映室　' + s.ends.length + ' / 12') +
       '<div class="row">' +
       flat('reset', '重新开始') +
@@ -5174,8 +6501,8 @@ function missing() {
     [11, s.heard[11], '刀的报失日期'],
     [12, s.heard[12], '药剂铺的杯号'],
     [13, s.heard[13], '露丝的目击'],
-    [13, s.verified.order, '便条的出处'],
-    [14, s.autopsy, '签字复验书'],
+    ['order', s.verified.order, '便条的出处'],
+    ['autopsy', s.autopsy, '签字复验书'],
   ].filter((t) => !t[1]);
 }
 function finish() {
@@ -5189,14 +6516,14 @@ function finish() {
   show(
     '给里昂的家人',
     '最后一页　·　一 / 二',
-    '<p>霍夫曼把笔录推给我。“这页纸会交到劳伦先生手里。你能在上面写下谁的名字？”</p>' +
+    '<p>我把寄给劳伦先生的笔录摊在伯母膝上。她问：“维尔，你能在上面写下谁的名字？”</p>' +
       item(0, '把笔录留在家里') +
       item(1, '凭玫瑰刀指认亚瑟持刀') +
       item(2, '只寄复验书，暂不指认', s.autopsy) +
-      item(3, '玛丽授意下药，持刀人待查', caseReady()) +
+      item(3, caseReady() ? '对读证词与手令，拟一份笔录' : '写下授意者的名字', caseReady()) +
       (gaps.length
         ? '<p class="small">还可回信核实</p><div class="tags">' +
-          gaps.map(([n, , t]) => flat('go:' + n, t)).join('') +
+          gaps.map(([n, , t]) => flat('follow:' + n, t)).join('') +
           '</div>'
         : '') +
       '<div class="row">' +
@@ -5206,7 +6533,9 @@ function finish() {
 }
 commands.finish = finish;
 const verdicts = ['留下笔录', '指认亚瑟持刀', '寄出复验书', '指认玛丽授意下药，持刀人待查'];
-commands.verdict = (c) => {
+commands.verdict = (c) => (+c === 3 ? draftCase() : commands.settle(c));
+commands.settle = (c) => {
+  if (+c === 3 && !s.checkedDraft) return;
   const saved = rescued();
   show(
     '正午的火',
@@ -5221,11 +6550,11 @@ commands.verdict = (c) => {
         ? '<blockquote>十二个人已经过桥。原契只剩这一份。烧了它，原件将无法呈堂。留下它，三十年后，名单上又会有十三个名字。</blockquote>' +
           task('end:2-' + c, '以两家之血合印，焚原契与骨殖', 'choice entry') +
           task('end:1-' + c, '向治安所移交原契，停止破契', 'choice entry')
-        : '<blockquote>十二个人没有回来。' +
+        : '<blockquote>十二个人没有回来。名册上十三个名字都划去了，石棺封死三十年。' +
           (diverted() ? '名册背面有一条冒写的回令。' : '要改变这一夜，得先改钟响以前的安排。') +
           '</blockquote>' +
           '<div class="row">' +
-          flat('go:14', '回到钟响以前') +
+          flat('go:15', '回去重念救援信') +
           primary('end:0-' + c, '接受这一夜') +
           '</div>') +
       '<p class="small">确认后封卷。' +
@@ -5239,6 +6568,7 @@ commands.verdict = (c) => {
 let browsing = false;
 commands.end = (key) => {
   const [r, c] = key.split('-').map(Number);
+  if (c === 3 && !s.checkedDraft) return;
   closeSheet();
   seal(r, c);
   noise('stamp');
@@ -5252,7 +6582,7 @@ function endPage() {
   const res = dry
     ? '墨水淹没了钟响前的安排。最后一封里只剩十二个向左倾斜的名字。'
     : [
-        '没有人赶在第三声钟前抵达。十二件外套还挂在礼拜堂里。约翰没能独自打开石棺。',
+        '没有人赶在第三声钟前抵达。十二件外套还挂在礼拜堂里。名册上最后一个名字被划去，石棺封死了三十年。',
         '十二个人走过柴房后的桥。原契成了治安所的呈堂证物。三十年后的日历上，十月三十日被墨水圈住了。',
         '十二人全部脱险。十一月五日，原契和骨殖在紫杉木火里一同化灰。三日后，黑曜石与余火净去了附在约翰身上的残魂。',
       ][r];
@@ -5313,6 +6643,7 @@ commands.result = () => {
   browsing = false;
   render();
 };
+installReading();
 installCinema();
 render();
 

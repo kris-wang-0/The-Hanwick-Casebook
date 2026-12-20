@@ -26,14 +26,16 @@ with sync_playwright() as p:
                 if rescue:
                     run("rewrite(8,1);s.page=9;identify('nine',6);s.page=14;rewrite(14,1)")
                 if case in (2,3):
-                    run("s.page=14;answer(14,0,false);commands.autopsy();closeSheet()")
+                    run("s.page=14;answer(14,2);commands.autopsy();closeSheet()")
                 if case==3:
-                    run("""for (const i of [11,12,13]){s.page=i;answer(i,hearings[i][5],false)}
+                    run("""for (const i of [11,12,13]){s.page=i;answer(i,hearings[i].answer)}
                     s.pen=1;rewrite(13,1);identify('order',1);""")
                 run("s.page=18;render()")
                 q.click('#next')
                 assert q.is_enabled('[data-do="verdict:3"]') == (case==3)
                 act('verdict:'+str(case))
+                if case==3:
+                    act('strike:1');act('settle:3')
                 act(f'end:{rescue}-{case}')
                 assert js('s.ends[0]')==rescue*4+case
                 seen.add(q.inner_text('h1'))
@@ -42,16 +44,17 @@ with sync_playwright() as p:
         s.page=14;rewrite(14,0);go(15);""")
         assert '正门等了我' in q.inner_text('article')
         assert q.locator('.vigil.out i').count()==12
-        act('go:14');act('hand:lake14');act('match:lake14-6')
+        act('follow:lie');act('hand:lake14');act('match:lake14-6')
         q.click('#sheet .x')
         q.click('#next')
         assert '一个不少' in q.inner_text('article')
         q.reload()
         assert js('rescued()')
         run("""s={...fresh(),reduce:true};rewrite(5,1);go(6)""")
-        for i in range(3):
-            if not i: act('ask')
-            act('select:0');act('submit')
+        act('ask');act('recite:6-0');act('recite:6-2')
+        q.click('#sheet .x')
+        run('s.last=11;go(11)')
+        act('ask');act('recite:11-1')
         assert js('s.ink===0 && s.ending.dry')
         q.reload()
         assert '墨已尽' in q.inner_text('#recto')

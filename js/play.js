@@ -11,7 +11,6 @@ const chars = (t) =>
 const reduced = () => s.reduce;
 let busy = false,
   toastTimer,
-  cancelClock,
   focusFrom;
 const commands = {};
 function task(id, label, cls = '', disabled = false) {
@@ -57,18 +56,12 @@ function once(id, t) {
   save();
   return '<div class="bubble">' + glyph('nib') + t + '</div>';
 }
-function stop() {
-  if (cancelClock) cancelClock();
-  cancelClock = null;
-}
 function closeSheet() {
   wetInk = null;
-  stop();
   modal.close();
   if (focusFrom?.isConnected) focusFrom.focus({ preventScroll: true });
 }
 function show(title, kind, html, cls = '') {
-  stop();
   if (!modal.open) focusFrom = document.activeElement;
   modal.className = cls;
   content.innerHTML =
@@ -86,7 +79,6 @@ function show(title, kind, html, cls = '') {
 modal.querySelector('.x').onclick = closeSheet;
 modal.oncancel = () => {
   wetInk = null;
-  stop();
 };
 modal.addEventListener('click', (e) => {
   if (e.target === modal) {
@@ -153,47 +145,44 @@ function actionsFor(n) {
   const out = [],
     line = (cmd, label) => out.push(task(cmd, label, 'mark'));
   if (n === 7 && !s.verified.note) line('hand:note', '比对字条与回帖');
+  if (n === 8)
+    out.push(
+      '<span class="notches" role="img" aria-label="内德的十二道刻痕">' +
+        Array.from(
+          { length: 12 },
+          (_, i) => '<i style="transform:rotate(' + (6 + ((i * 11) % 18)) + 'deg)"></i>',
+        ).join('') +
+        '</span>',
+    );
   if (n === 10 && !s.fred) line('fred', '请弗雷德取出两家袖样');
-  if (n === 15 && !rescued()) {
-    if (!s.edits[14]) line('go:14', '回第十四封寄出名册');
-    else if (diverted()) line('go:14', '追查正门的回令');
-    else line('go:8', '回第八封找近路');
-  }
+  if (n === 15 && !rescued())
+    line(
+      'follow:' + firstShortage(),
+      { send: '回第十四封寄出名册', lie: '追查正门的回令', road: '回第八封找近路' }[rescueGap()],
+    );
   if (n === 13 && s.edits[13] && !s.verified.order) line('hand:order', '辨认便条上的笔迹');
   if (n === 14 && s.heard[14] && !s.autopsy) line('autopsy', '请验尸官复验');
   if (n === 14 && s.edits[14] && !rescued() && !diverted()) line('go:8', '回第八封找近路');
-  if (n === 16 && !s.edits[13]) line('go:13', '把铜版笔带回第十三封');
-  if (n === 16 && s.edits[13] && !s.verified.order) line('go:13', '回第十三封辨认便条');
+  if (n === 16 && !s.edits[13]) line('follow:order', '把铜版笔带回第十三封');
+  if (n === 16 && s.edits[13] && !s.verified.order) line('follow:order', '回第十三封辨认便条');
   if (n === 18) {
-    if (!s.edits[17]) line('go:17', '重看骨匣');
-    else if (!s.verified.nine) line('go:9', '追查第九封的笔迹');
-    else if (!s.edits[18]) line('edit', '在信角设套');
+    if (!knowsReply()) {
+      if (rescued()) line('follow:ned', '读内德的渡票');
+      line('follow:bone', '回看骨笔');
+    } else if (!s.verified.nine) line('follow:nine', '追查第九封的笔迹');
+    else if (!s.edits[18]) line('lure', '念半句，等它接话');
     if (isDeep() && !s.hidden) line('secret', '··· 纸角那一行小字');
   }
   if (s.last >= 9 && s.ghosts[n] && !s.verified['lake' + n])
     out.unshift(task('hand:lake' + n, chars(hiddenLines[n]), 'mark wet foreign'));
   if ((n === 8 || n === 14) && s.last > 15 && rescued()) line('go:15', '重读救援结果');
   if (n === 8 && s.edits[8] && diverted()) line('go:14', '追查冒写的回令');
-  if (n < s.last && n >= 5) line('go:' + s.last, '回第' + s.last + '封');
-  if (n === 13 && s.verified.order) out.push('便条已核实 · 玛丽亲笔');
+  if (s.pending?.from && s.pending.from !== n)
+    line('go:' + s.pending.from, '回第' + s.pending.from + '封');
+  else if (n < s.last && n >= 5) line('go:' + s.last, '回第' + s.last + '封');
+  if (n === 13 && s.verified.order) out.push('便条已核实');
   if (n === 14 && s.autopsy) line('report', '复验书已签字');
   return out.join(' ');
-}
-function vigil() {
-  const live = rescued();
-  const row = Array.from(
-    { length: 12 },
-    (_, i) => '<i style="--delay:' + (live ? i : 11 - i) * 110 + 'ms"></i>',
-  ).join('');
-  return (
-    '<div class="vigil ' +
-    (live ? 'lit' : 'out') +
-    '"><span aria-hidden="true">' +
-    row +
-    '</span><b>' +
-    (live ? '十二人归来' : '无人归来') +
-    '</b></div>'
-  );
 }
 function render() {
   const n = s.page,
@@ -202,6 +191,7 @@ function render() {
   const left = $('verso'),
     right = $('recto');
   document.body.classList.toggle('sealed', lock());
+  const former = n === 15 && s.lastVigil === false && rescued() && !lock();
   const note =
     n === 14 && s.autopsy
       ? '复验书上多了验尸官的签名。刀是人死以后才刺进去的。'
@@ -234,12 +224,31 @@ function render() {
     '</div><div class="after">' +
     actionsFor(n) +
     '</div>';
+  if (former && !reduced()) {
+    const result = right.querySelector('article p:last-child');
+    result.classList.add('changedCrossing');
+    result.setAttribute(
+      'data-past',
+      s.lostWords === 'lie'
+        ? '巡警在正门等了我一夜。十二个人都没回来。'
+        : s.lostWords === 'send'
+          ? '名册还在我的衣袋里。没有巡警来。'
+          : '等他们绕到湖边，绳索空了。十二个人，都没能回来。',
+    );
+    noise('wet');
+  }
+  if (n === 15 && !lock() && !rescued()) s.lostWords = rescueGap();
   if (n === 5 && !s.edits[5] && s.tutor === 1 && !s.tips.ink)
     right.querySelector('article').insertAdjacentHTML('beforeend', once('ink', '墨痕能改写一句话'));
   $('folio').innerHTML = pad(n) + ' <small> / 18</small>';
   $('prev').disabled = n <= 1;
   $('next').disabled = (n === 5 && !s.edits[5]) || (lock() && n === s.last);
-  $('next').innerHTML = (n === 18 ? '为此案落笔' : '下一封') + glyph('right');
+  $('next').innerHTML =
+    (n === 6 && !s.heard[6] && !s.tips.shared && !lock()
+      ? '与伯母对读'
+      : n === 18
+        ? '为此案落笔'
+        : '下一封') + glyph('right');
   $('next').classList.toggle('lead', (n === 5 && !!s.edits[5]) || n === 18);
   if (lock()) endPage();
   save();
@@ -251,6 +260,7 @@ function go(n) {
   closeSheet();
   noise('turn');
   $('feedback').className = '';
+  if (s.pending?.page !== n) s.pending = null;
   const first = n > s.last;
   s.last = Math.max(n, s.last);
   s.page = n;
@@ -280,6 +290,7 @@ commands.point = () => {
 $('prev').onclick = () => go(s.page - 1);
 $('next').onclick = () => {
   if (busy) return;
+  if (s.page === 6 && !s.heard[6] && !s.tips.shared && !lock()) return ask();
   s.page === 18 ? finish() : go(s.page + 1);
 };
 $('sound').onclick = toggleSound;
@@ -333,6 +344,7 @@ function dispatchResult() {
 function edit() {
   const n = s.page;
   if (!changes[n] || lock() || s.edits[n]) return;
+  if (n === 18) return together('lure');
   if (n === 5) {
     s.tutor = 2;
     updateBar();
@@ -349,11 +361,13 @@ function edit() {
       ? '墨水不足。回到案卷，找还没有问完的话。'
       : last
         ? '这一笔用尽墨水，信将由湖底那只手写完。'
-        : n === 14
-          ? dispatchPreview()
-          : p[3];
+        : n === 5
+          ? '“上次念第六封，伯父在宴厅里，什么也没看清。”伯母指着书房那扇窗。“若他留在这儿呢？”'
+          : n === 14
+            ? dispatchPreview()
+            : p[3];
   show(
-    n === 18 ? '让它接着写' : '改写第' + n + '封',
+    '改写第' + n + '封',
     p[0] + ' &nbsp; · &nbsp; 余墨 ' + s.ink,
     (n === 5 ? once('write', '批注会改变后来的信') : '') +
       (allowedPens() > 1 ? penChoices() : '<div class="lone">' + penArt(0) + '</div>') +
@@ -361,16 +375,16 @@ function edit() {
       oldPhrase(n) +
       '</blockquote>' +
       '<p class="explain">' +
-      (n === 18 ? '约定在正午。写一个假时辰，盯住同一行的末尾。' : '') +
       msg +
       '</p>' +
       (wrong ? '' : '<p class="rewritePreview">将写成　' + after + '</p>') +
       '<div class="row">' +
       flat('close', '不改') +
+      (!wrong && (poor || last) ? refillButton() : '') +
       (wrong
         ? primary('write', '请先换笔', true)
         : poor
-          ? primary('dossier', '查看案卷')
+          ? ''
           : primary('write', (last ? '确认墨尽 · ' : '') + label + '　−' + p[2])) +
       '</div>',
   );
@@ -426,10 +440,10 @@ async function write() {
       '</span>';
     t.scrollIntoView({ block: 'nearest' });
     noise('tap');
-    await delay(300);
+    await delay(145);
     noise('sink');
     t.classList.add('absorb');
-    await delay(800);
+    await delay(405);
     noise('pen');
     t.classList.remove('absorb');
     if (n === 5 || n === 13) {
@@ -446,16 +460,16 @@ async function write() {
       '<i class="tracking">' +
       penArt(changes[n][0]) +
       '</i></span>';
-    await delay(1200);
+    await delay(650);
     noise('turn');
     $('book').classList.add('reflow');
-    await delay(280);
+    await delay(140);
   }
   render();
   window.scrollTo(0, 0);
   const alien = $('recto').querySelector('.foreign');
   if (alien && !reduced()) alien.style.visibility = 'hidden';
-  if (!reduced()) await delay(320);
+  if (!reduced()) await delay(145);
   $('book').classList.remove('inMotion', 'reflow');
   document.querySelector('header').inert = false;
   document.querySelector('footer').inert = false;
@@ -472,7 +486,7 @@ async function write() {
   busy = false;
 }
 commands.write = write;
-let chosen = null;
+
 function balance(delta, label) {
   const before = s.ink - delta;
   return (
@@ -489,137 +503,22 @@ function balance(delta, label) {
     '</span></div>'
   );
 }
-function ask(message = '') {
-  const n = s.page,
-    w = hearings[n];
-  if (!w) return;
-  if (s.heard[n]) return confession(n);
-  const rally = wetInk === n;
-  const intro = rally
-    ? balance(-5, '墨未干 · 下一次趁停顿答对，追回 5 点')
-    : once('ask', '先选证物，等引文亮起再出示');
-  const timing = (windowMs(n) / 1000).toFixed(1);
-  show(
-    w[0],
-    w[2] + '　·　余墨 ' + s.ink + (remembers(n) ? '　·　露丝多停 0.4 秒' : ''),
-    intro +
-      '<div class="hearing"><div class="portrait">' +
-      plate(w[1]) +
-      '</div><div><p>' +
-      w[3] +
-      '</p><blockquote class="lie" id="spoken">' +
-      lie(n) +
-      '</blockquote></div></div>' +
-      '<div class="two">' +
-      w[4]
-        .map(([name, note], k) =>
-          task('select:' + k, '<strong>' + name + '</strong><span>' + note + '</span>', 'choice proof'),
-        )
-        .join('') +
-      '</div>' +
-      '<div class="prompt" id="prompt">' +
-      (message || '选一件能反驳这句话的证物。') +
-      '</div>' +
-      '<div class="row">' +
-      flat('close', rally ? '放弃追回' : '稍后再问') +
-      primary('submit', '出示证物', true) +
-      '</div>' +
-      '<p class="small">停顿 ' +
-      timing +
-      ' 秒内答对 +20，其余时间 +8。错证 −5。' +
-      (s.ink <= 5 ? '再错一次，墨尽封卷。' : rally ? '离开即干。' : s.errors[n] ? '证人已有戒心。' : '') +
-      (n === 14 && !s.edits[14] && !sealMethod() ? '趁停顿追问，可让霍夫曼另签收条。' : '') +
-      '</p>',
-    'wide',
-  );
-  chosen = null;
-}
-commands.ask = () => ask();
-commands.select = (k, btn) => {
-  all('.proof').forEach((el) => el.classList.toggle('active', el === btn));
-  if (chosen) {
-    chosen.k = +k;
-    content.querySelector('[data-do=submit]').focus({ preventScroll: true });
-    return;
-  }
-  stop();
-  const p = s.page,
-    t = windowMs(p);
-  chosen = { k: +k, start: performance.now() + 1200 };
-  const speech = $('spoken'),
-    hint = $('prompt'),
-    action = content.querySelector('[data-do=submit]');
-  action.disabled = false;
-  const rally = wetInk === p;
-  hint.textContent = rally ? '等引文亮起，追回刚才的墨。' : '等引文亮起，或直接出示。';
-  action.scrollIntoView({ block: 'nearest' });
-  action.focus({ preventScroll: true });
-  let fired = false,
-    tick;
-  function windowCue() {
-    if (!chosen) return;
-    const elapsed = performance.now() - chosen.start;
-    if (elapsed >= t) {
-      hint.textContent = rally ? '墨已干。答对仍可得口供和 8 点墨。' : '仍可出示，关键口供不会漏掉。';
-      hint.style.removeProperty('--wait');
-      action.textContent = '出示证物';
-      hint.classList.remove('live');
-      speech.classList.remove('pause');
-      return;
-    }
-    if (elapsed >= 0 && !fired) {
-      fired = true;
-      noise('tap');
-      speech.classList.add('pause');
-      hint.textContent = rally ? '现在出示 · 追回 5 点！' : '现在出示！';
-      hint.classList.add('live');
-      action.textContent = rally ? '趁墨未干' : '趁停顿出示';
-    }
-    if (fired) hint.style.setProperty('--wait', clamp(100 - (elapsed / t) * 100) + '%');
-    else hint.style.setProperty('--wait', clamp(100 + elapsed / 12) + '%');
-    tick = requestAnimationFrame(windowCue);
-  }
-  tick = requestAnimationFrame(windowCue);
-  cancelClock = () => {
-    cancelAnimationFrame(tick);
-    speech.classList.remove('pause');
-    hint.style.removeProperty('--wait');
-    chosen = null;
-  };
-};
-commands.submit = () => {
-  if (!chosen) return;
-  const n = s.page,
-    t = performance.now() - chosen.start;
-  const perfect = t >= 0 && t < windowMs(n),
-    k = chosen.k;
-  stop();
-  const rally = wetInk === n && perfect;
-  const amount = answer(n, k, perfect);
-  if (lock()) {
-    closeSheet();
-    noise('dry');
-    render();
-    premiere();
-    return;
-  }
-  render();
-  if (amount < 0) {
-    noise('dry');
-    ask(hearings[n][8]);
-    modal.classList.add('avoid');
-    return;
-  }
-  noise('stamp');
-  confession(n, amount, rally);
-};
 function confession(n, amount, rally) {
   const w = hearings[n],
     perfect = s.heard[n] === 2;
-  const next = n === 14 && !s.autopsy ? primary('autopsy', '申请复验') : flat('close', '回到信上');
+  const f = w;
+  const next =
+    returnToPage() ||
+    (n === 14 && !s.autopsy
+      ? primary('autopsy', '申请复验')
+      : n === 13 && s.last >= 15 && !s.edits[13]
+        ? primary('edit', '追问伊芙琳')
+        : f.to && f.to <= s.last + 1
+          ? primary('go:' + f.to, f.link)
+          : '');
   show(
-    w[0],
-    amount == null ? '口供原件' : perfect ? '当场戳穿' : '核对属实',
+    w.person,
+    amount == null ? '口供原件' : perfect ? '一语中的' : '核对属实',
     (amount == null
       ? ''
       : balance(
@@ -629,25 +528,37 @@ function confession(n, amount, rally) {
             (amount - (rally ? 5 : 0)) +
             (s.ink === 100 ? '　墨瓶已满' : ''),
         )) +
+      (n === 6 && amount != null
+        ? '<p class="small">我把单子上的字念给伯母。问话稿上，露丝的回答变了。</p>'
+        : '') +
       (n === 6 && perfect && !s.heard[13]
-        ? '<p class="small">露丝收起了损耗单。下一次面对你，她会多停 0.4 秒。</p>'
+        ? '<p class="small">露丝收好损耗单。“下回我会把交班簿摊开给您看。”</p>'
         : '') +
       (n === 14 && perfect && !s.edits[14] && !s.verified.nine
         ? '<p class="small">霍夫曼答应另签收条。寄出名册时，他会拦下冒写的命令。</p>'
         : '') +
       '<div class="hearing"><div class="portrait">' +
-      plate(w[1]) +
+      plate(w.portrait) +
       '</div><div><s>' +
       lie(n) +
       '</s><p>“' +
-      w[6] +
+      w.reply +
       '”</p></div></div>' +
       (perfect
-        ? '<blockquote>' + (w[1] === 8 ? '她' : '他') + '又补了一句<br>“' + w[7] + '”</blockquote>'
+        ? '<blockquote>' +
+          (w.portrait === 8 ? '她' : '他') +
+          '又补了一句<br>“' +
+          w.extra +
+          '”</blockquote>'
         : '') +
-      '<div class="signed">' +
-      w[4][w[5]][0] +
-      '　·　已核实</div><div class="row">' +
+      '<div class="taken"><b>' +
+      f.slip +
+      '</b>　' +
+      f.choices[f.answer][1] +
+      '</div><p class="thread">' +
+      f.after +
+      '</p><div class="row">' +
+      flat('close', '回到信上') +
       next +
       '</div>',
     'wide admission' + (perfect ? ' perfect' : ''),
@@ -667,6 +578,7 @@ commands.report = (v) => {
     v == null ? '验尸官签字原件' : '复验确认　墨水 +' + v,
     '<blockquote>胃中残留与洋地黄一致。胸口刀伤在死后形成。现有检材不足以断定死因。</blockquote><p>只凭玫瑰刀，不能把刀的主人写成凶手。</p><div class="row">' +
       flat('close', '收好复函') +
+      (returnToPage() || (!s.edits[14] ? primary('edit', '把名册寄出去') : '')) +
       '</div>',
   );
 };
@@ -752,7 +664,7 @@ commands.match = (key) => {
   noise('wet');
   render();
   show(
-    handNames[h[4]] + '的笔迹',
+    (id === 'nine' ? '另一只手' : handNames[h[4]]) + '的笔迹',
     '核验完成　墨水 +' + v,
     '<blockquote>' +
       h[5] +
@@ -767,6 +679,7 @@ commands.match = (key) => {
         : '') +
       '<div class="row">' +
       flat('close', '回到信上') +
+      (returnToPage() || (id === 'lake18' && isDeep() ? primary('secret', '把纸角对着灯') : '')) +
       '</div>',
   );
 };
@@ -779,7 +692,7 @@ commands.secret = () => {
     '纸角 · 透光处',
     '<p>我把第九封叠在最早的家书底下。一粒砂穿过两张纸，正落在“约翰”的末笔上。</p>' +
       '<blockquote class="wet">维尔。他教你写名字那年，我也在学。</blockquote>' +
-      '<p>伯父在第九封才发觉，湖底那东西一直借他的笔写信。最早那封叫他把鹅毛笔留给我的话，也向左斜。</p>' +
+      '<p>伯父在第九封才留意到砂。湖底那东西早就借他的笔写信了。最早那封叫他把鹅毛笔留给我的话，也向左斜。</p>' +
       '<div class="row">' +
       flat('go:1', '重看第一封') +
       primary('close', '合上纸角') +
@@ -852,7 +765,7 @@ function tools() {
     '墨水 ' + s.ink + ' / 100',
     '维尔的笔匣',
     offer +
-      '<p>点信上的紫字，依照疑点改写或出示证物。每句只能改一次。核实口供和笔迹能补墨。最后一滴用完，湖会替你写下结局。</p>' +
+      '<p>点紫字改写，或把旧单据和证词对着念。每句只能改一次。核实口供和笔迹能补墨。最后一滴用完，湖会替你写下结局。</p>' +
       (s.sight || nearLake()
         ? '<blockquote>灵视 ' +
           s.sight +
@@ -881,12 +794,13 @@ function dossier() {
   };
   for (let n = 5; n <= s.last; n++) {
     if (s.edits[n]) add(n, pens[changes[n][0]][0], '<s>' + oldPhrase(n) + '</s>　' + changes[n][2]);
-    if (hearings[n]) add(n, hearings[n][0], s.heard[n] ? findings[n] : hearings[n][3]);
+    if (hearings[n]) add(n, hearings[n].person, s.heard[n] ? findings[n] : hearings[n].question);
     if (n === 7) add(n, '两折的纸条', s.verified.note ? hands.note[5] : '笔迹与谁的回帖相近？');
     if (n === 9) add(n, '湿墨', s.verified.nine ? hands.nine[5] : '谁写了不合称呼的那句？');
     if (n === 10) add(n, '黑布与刀', s.fred ? '弗雷德确认两家共用袖纹。' : '这片袖口能认出谁？');
     if (n === 13 && s.last >= 15)
       add(13, '伊芙琳的便条', s.verified.order ? hands.order[5] : '能让她相信伯父吗？');
+    if (n === 15 && s.ned) add(15, '内德的渡票', '故意把钟点说晚，等另一张嘴接话。');
     if (n === 14 && s.edits[14]) add(n, '巡警的去向', dispatchResult());
     if (n === 14)
       add(n, '复验', s.autopsy ? '刀伤在死后，胃中检出洋地黄，死因仍待查。' : '谁能补上验尸栏的签字？');
@@ -911,14 +825,14 @@ commands.dossier = dossier;
 function settings() {
   show(
     '卷宗设置',
-    'The Hanwick Casebook VI · 6.1.0',
+    'The Hanwick Casebook VI · 6.2.0',
     '<p>' +
       (storageOK ? '自动保存于本机　·　已拆第 ' + s.last + ' 封' : '存档不可用。关闭页面会丢失进度。') +
       '</p>' +
       '<label class="control"><input type="checkbox" id="motion" ' +
       (s.reduce ? 'checked' : '') +
       '> 减少动态效果</label>' +
-      '<p class="small">声音默认关闭。按 Esc 可合上纸页。质询时错过停顿也能核实证词。</p>' +
+      '<p class="small">声音默认关闭。按 Esc 可合上纸页。对读不限时。拿不准时可以听伯母的提示。</p>' +
       flat('gallery', '尾声放映室　' + s.ends.length + ' / 12') +
       '<div class="row">' +
       flat('reset', '重新开始') +
@@ -952,8 +866,8 @@ function missing() {
     [11, s.heard[11], '刀的报失日期'],
     [12, s.heard[12], '药剂铺的杯号'],
     [13, s.heard[13], '露丝的目击'],
-    [13, s.verified.order, '便条的出处'],
-    [14, s.autopsy, '签字复验书'],
+    ['order', s.verified.order, '便条的出处'],
+    ['autopsy', s.autopsy, '签字复验书'],
   ].filter((t) => !t[1]);
 }
 function finish() {
@@ -967,14 +881,14 @@ function finish() {
   show(
     '给里昂的家人',
     '最后一页　·　一 / 二',
-    '<p>霍夫曼把笔录推给我。“这页纸会交到劳伦先生手里。你能在上面写下谁的名字？”</p>' +
+    '<p>我把寄给劳伦先生的笔录摊在伯母膝上。她问：“维尔，你能在上面写下谁的名字？”</p>' +
       item(0, '把笔录留在家里') +
       item(1, '凭玫瑰刀指认亚瑟持刀') +
       item(2, '只寄复验书，暂不指认', s.autopsy) +
-      item(3, '玛丽授意下药，持刀人待查', caseReady()) +
+      item(3, caseReady() ? '对读证词与手令，拟一份笔录' : '写下授意者的名字', caseReady()) +
       (gaps.length
         ? '<p class="small">还可回信核实</p><div class="tags">' +
-          gaps.map(([n, , t]) => flat('go:' + n, t)).join('') +
+          gaps.map(([n, , t]) => flat('follow:' + n, t)).join('') +
           '</div>'
         : '') +
       '<div class="row">' +
@@ -984,7 +898,9 @@ function finish() {
 }
 commands.finish = finish;
 const verdicts = ['留下笔录', '指认亚瑟持刀', '寄出复验书', '指认玛丽授意下药，持刀人待查'];
-commands.verdict = (c) => {
+commands.verdict = (c) => (+c === 3 ? draftCase() : commands.settle(c));
+commands.settle = (c) => {
+  if (+c === 3 && !s.checkedDraft) return;
   const saved = rescued();
   show(
     '正午的火',
@@ -999,11 +915,11 @@ commands.verdict = (c) => {
         ? '<blockquote>十二个人已经过桥。原契只剩这一份。烧了它，原件将无法呈堂。留下它，三十年后，名单上又会有十三个名字。</blockquote>' +
           task('end:2-' + c, '以两家之血合印，焚原契与骨殖', 'choice entry') +
           task('end:1-' + c, '向治安所移交原契，停止破契', 'choice entry')
-        : '<blockquote>十二个人没有回来。' +
+        : '<blockquote>十二个人没有回来。名册上十三个名字都划去了，石棺封死三十年。' +
           (diverted() ? '名册背面有一条冒写的回令。' : '要改变这一夜，得先改钟响以前的安排。') +
           '</blockquote>' +
           '<div class="row">' +
-          flat('go:14', '回到钟响以前') +
+          flat('go:15', '回去重念救援信') +
           primary('end:0-' + c, '接受这一夜') +
           '</div>') +
       '<p class="small">确认后封卷。' +
@@ -1017,6 +933,7 @@ commands.verdict = (c) => {
 let browsing = false;
 commands.end = (key) => {
   const [r, c] = key.split('-').map(Number);
+  if (c === 3 && !s.checkedDraft) return;
   closeSheet();
   seal(r, c);
   noise('stamp');
@@ -1030,7 +947,7 @@ function endPage() {
   const res = dry
     ? '墨水淹没了钟响前的安排。最后一封里只剩十二个向左倾斜的名字。'
     : [
-        '没有人赶在第三声钟前抵达。十二件外套还挂在礼拜堂里。约翰没能独自打开石棺。',
+        '没有人赶在第三声钟前抵达。十二件外套还挂在礼拜堂里。名册上最后一个名字被划去，石棺封死了三十年。',
         '十二个人走过柴房后的桥。原契成了治安所的呈堂证物。三十年后的日历上，十月三十日被墨水圈住了。',
         '十二人全部脱险。十一月五日，原契和骨殖在紫杉木火里一同化灰。三日后，黑曜石与余火净去了附在约翰身上的残魂。',
       ][r];
@@ -1091,5 +1008,6 @@ commands.result = () => {
   browsing = false;
   render();
 };
+installReading();
 installCinema();
 render();

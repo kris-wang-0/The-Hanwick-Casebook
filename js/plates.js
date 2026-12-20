@@ -105,19 +105,70 @@ function projection(canvas) {
     });
   }
   function smoke(t, x, y) {
-    if (t < 0) return;
-    times(19, (i, a, b) => {
-      const age = t - i * 0.1;
-      if (age < 0) return;
-      bloom(
-        x + sin(i * 0.43 + t * 2) * age * 13 + age * 22,
-        y - age * 78,
-        9 + age * 17,
-        '#d8d7bc',
-        0.11 * sat(2.3 - age) * sat(t),
-        1.3,
-      );
+    if (t < 0 || t > 2.9) return;
+    const height = Math.min(t * 82, 144);
+    layer(x, y, 0, 0.34 * ease(t * 4) * (1 - ease((t - 1) / 1.85)), () => {
+      for (let j = 0; j < 4; j++) {
+        c.beginPath();
+        for (let k = 0; k < 23; k++) {
+          const h = (height * k) / 22,
+            lean = h * (0.14 + 0.075 * j + 0.21 * sin(h * 0.071 - t * 3.1 + j * 0.34));
+          c.lineTo(lean, -h - 30 * Math.max(0, t - 0.98));
+        }
+        c.lineWidth = 1.1 + j * 0.62;
+        c.strokeStyle = '#cfdee276';
+        c.stroke();
+      }
     });
+  }
+  function gold(x0, y0, x1, y1) {
+    const g = c.createLinearGradient(x0, y0, x1, y1);
+    ['#55351d', '#d69c54', '#fff3bf', '#885023', '#442416', '#dba668', '#82552d'].forEach((col, i) =>
+      g.addColorStop(i / 6, col),
+    );
+    return g;
+  }
+  function brassRing(x, y, size, width) {
+    oval(x, y, size, size, gold(x - size, y - size, x + size, y + size), false, width);
+  }
+  function path(shape, fill, stroke, width = 1) {
+    const p = new Path2D(shape);
+    if (fill) {
+      c.fillStyle = fill;
+      c.fill(p);
+    }
+    if (stroke) {
+      c.lineWidth = width;
+      c.strokeStyle = stroke;
+      c.stroke(p);
+    }
+  }
+  // Fibres and the two pale folds on the stationery are anchored in paper coordinates.
+  function stationery(w, h) {
+    const tint = c.createLinearGradient(-w, -h, w, h);
+    tint.addColorStop(0, '#b69566');
+    tint.addColorStop(0.45, '#eeddb1');
+    tint.addColorStop(1, '#b1966e');
+    c.shadowBlur = 31;
+    c.shadowColor = '#060406';
+    c.shadowOffsetY = 14;
+    c.fillStyle = tint;
+    c.fillRect(-w, -h, 2 * w, 2 * h);
+    c.shadowBlur = 0;
+    c.shadowOffsetY = 0;
+    times(490, (i, a, b, d) => {
+      const x = (2 * a - 1) * (w - 6),
+        y = (2 * b - 1) * (h - 2);
+      line(x, y, x + 5 * d, y + b - 1, i % 2 ? '#63432426' : '#ffeda921', 0.9);
+    });
+    for (const x of [-w / 3, w / 3]) {
+      line(x, -h, x, h, '#9e784337', 2);
+      line(x + 2, -h, x + 2, h, '#fff6cc5e');
+    }
+    c.strokeStyle = '#6347299d';
+    c.lineWidth = 1;
+    for (const edge of [9, 13]) c.strokeRect(-w + edge, -h + edge, 2 * w - 2 * edge, 2 * h - 2 * edge);
+    c.fillStyle = '#3f2b1b';
   }
   function petals(t) {
     times(27, (i, a, b, d) => {
@@ -149,17 +200,7 @@ function projection(canvas) {
     const p = ease((t - 0.3) / 1.7),
       stamp = ease((t - 2.2) * 4);
     layer(875 + 600 * (1 - p), 350 + 430 * (1 - p), -0.14, p, () => {
-      c.shadowColor = '#030303';
-      c.shadowBlur = 40;
-      const paper = c.createLinearGradient(-250, -130, 260, 140);
-      paper.addColorStop(0, '#b9a176');
-      paper.addColorStop(0.6, '#ebd8ad');
-      paper.addColorStop(1, '#907249');
-      c.fillStyle = paper;
-      c.fillRect(-250, -133, 500, 266);
-      c.shadowBlur = 0;
-      c.strokeStyle = '#684634';
-      c.strokeRect(-238, -121, 476, 242);
+      stationery(250, 133);
       c.textAlign = 'center';
       c.fillStyle = '#37271a';
       c.font = 'bold 23px Georgia,serif';
@@ -183,48 +224,112 @@ function projection(canvas) {
       });
     });
   }
+  // Suspended brass watch. The fob, stem, rim and hands share a damped pendulum.
   function dial(t) {
-    const p = ease((t - 0.4) / 3.7);
-    layer(338, 291, -0.18, ease(t) * 0.91, () => {
-      oval(0, 0, 192, 192, '#120e0ac9');
-      for (const r of [170, 183, 191]) oval(0, 0, r, r, '#e9c997', false, 1.7);
+    const p = ease((t - 0.48) / 4);
+    const swing = 0.094 * sin(t * 4.8) * Math.exp(-0.53 * t);
+    layer(332, -50, swing, ease(t * 1.32), () => {
+      times(10, (i) => {
+        const sx = 5 + 2 * sin(i * 0.9);
+        oval(0, i * 11, sx, 8, '#24120c', false, 6);
+        oval(0, i * 11, sx, 8, gold(-sx, 0, sx, 0), false, 3.6);
+      });
+      brassRing(0, 137, 27, 6);
+      c.fillStyle = gold(-15, 0, 15, 0);
+      c.fillRect(-15, 149, 30, 22);
+      times(10, (i) => line(-14 + i * 3, 151, -14 + i * 3, 169, '#4a251a99', 1));
+      c.translate(0, 360);
+      c.shadowColor = '#000b';
+      c.shadowBlur = 39;
+      c.shadowOffsetY = 21;
+      oval(0, 0, 194, 194, '#1a120d');
+      c.shadowBlur = c.shadowOffsetY = 0;
+      brassRing(0, 0, 187, 18);
+      brassRing(0, 0, 177, 3);
+      times(128, (i) =>
+        layer(0, 0, (i * circle) / 128, 0.84, () => line(0, -192, 0, -184, '#24171170', 1.7)),
+      );
+      const enamel = c.createRadialGradient(-27, -65, 0, 0, 0, 179);
+      enamel.addColorStop(0, '#484335');
+      enamel.addColorStop(0.81, '#191b1b');
+      enamel.addColorStop(1, '#090a0b');
+      oval(0, 0, 174, 174, enamel);
       times(60, (i) =>
         layer(0, 0, (i * circle) / 60, 1, () =>
-          line(0, -170, 0, i % 5 ? -162 : -154, '#dac291', i % 5 ? 1 : 4),
+          line(0, -166, 0, i % 5 ? -159 : -152, '#d7be8c', i % 5 ? 1 : 3),
         ),
       );
+      brassRing(0, 0, 113, 1.5);
       c.textAlign = 'center';
-      c.fillStyle = '#ffdfa5';
-      c.font = '24px Georgia, serif';
-      times(12, (i) =>
-        c.fillText(roman[i + 1], 132 * sin(((i + 1) * PI) / 6), 8 - 132 * cos(((i + 1) * PI) / 6)),
-      );
-      layer(0, 0, p * circle * 3, 1, () => line(0, 15, 0, -151, '#f4dfb3', 3));
-      layer(0, 0, p * circle * 0.25, 1, () => line(0, 15, 0, -92, '#f4dfb3', 6));
-      oval(0, 0, 8, 8, '#ffdb98');
-      c.font = 'bold 34px Georgia,serif';
-      c.fillText(String(1896 + Math.round(p * 30)), 0, 74);
+      c.fillStyle = '#ffe7b9';
+      c.font = '22px Georgia,serif';
+      times(12, (i) => {
+        const a = ((i + 1) * PI) / 6;
+        c.fillText(roman[i + 1], 133 * sin(a), 7 - 133 * cos(a));
+      });
+      c.font = '13px Georgia,serif';
+      c.fillStyle = '#e0ca9e';
+      c.fillText('H A N W I C K', 0, -74);
+      c.fillStyle = '#100e0b';
+      c.fillRect(-46, 45, 92, 36);
+      c.strokeStyle = gold(-46, 45, 46, 81);
+      c.strokeRect(-46, 45, 92, 36);
+      c.fillStyle = '#f1d196';
+      c.font = 'bold 26px Georgia,serif';
+      c.fillText(1896 + Math.round(p * 30), 0, 72);
+      function hand(angle, length, width) {
+        layer(0, 0, angle, 1, () => {
+          c.scale(width, length);
+          c.shadowColor = '#020304';
+          c.shadowBlur = 4;
+          c.shadowOffsetY = 3;
+          path('M-3 26L-2 -85L-7 -99L0 -122L7 -99L2 -85L3 26Z', gold(-6, 0, 6, 0), '#f7cf88', 0.7);
+          c.shadowBlur = c.shadowOffsetY = 0;
+          oval(0, -99, 2.3, 5.2, '#201a17');
+        });
+      }
+      hand(p * circle * 0.25 - PI / 6, 0.86, 1.32);
+      hand(p * circle * 3, 1.25, 0.87);
+      brassRing(0, 0, 9, 6);
+      oval(0, 0, 6, 6, '#372313');
+      // A glancing reflection catches the bevel as time stops.
+      const x = -318 + 612 * ease(t / 5.9);
+      const glint = c.createLinearGradient(x - 100, -65, x + 100, 65);
+      glint.addColorStop(0, '#ffe6b500');
+      glint.addColorStop(0.34, '#fff6d51b');
+      glint.addColorStop(0.45, '#ffffe92c');
+      glint.addColorStop(1, '#ffe6b500');
+      oval(0, 0, 174, 174, glint);
     });
   }
   function glass(t) {
-    // A fracture branches from the wax on the table, leaving both halves in view.
-    function branch(x, y, dir, depth, start, key) {
-      let angle = dir;
-      for (let j = 0; j < depth; j++) {
-        if (t < start) return;
-        angle += (seed(key + j) - 0.5) * 0.81;
-        const len = (16 + seed(key - j) * 40) * ease((t - start) * 10);
+    // Two separately timed fractures spread from the two wax seals.
+    function branch(x, y, angle, depth, start, key) {
+      for (let i = 0; i < depth; i++) {
+        const age = t - start;
+        if (age < 0) return;
+        angle += (seed(key + i) - 0.5) * 0.68;
+        const len = (15 + seed(key - i) * 39) * ease(age * 12);
         const u = x + len * cos(angle),
           v = y + len * sin(angle);
-        line(x, y, u, v, '#0e0908cc', 4);
-        line(x + 1, y - 2, u + 1, v - 2, '#ffe6b6b5', 1.7);
-        if (j === 3 || j === 8) branch(x, y, angle + (j === 3 ? 0.79 : -0.95), 3, start + 0.1, key + 22);
+        const glint = 0.24 + 0.7 * (1 - ease(age / 0.6)) + 0.09 * sin(t * 2.1 + key);
+        line(x, y, u, v, '#070705d9', depth > 7 ? 3 : 1.7);
+        line(x + 1.3, y - 1.2, u + 1.3, v - 1.2, 'rgba(255,238,194,' + glint + ')', 1);
+        if (i % 3 === 1 && depth > 7) {
+          branch(x, y, angle + (seed(key + i * 3) < 0.5 ? 0.76 : -1.03), 4, start + 0.1, key + 22);
+          if (age > 0)
+            layer(x, y, angle, 0.44 * (1 - ease(age / 1.08)), () => {
+              path('M0 0L20 -14L28 3Z', '#fff4d7');
+            });
+        }
         x = u;
         y = v;
-        start += 0.11;
+        start += 0.073;
       }
     }
-    times(6, (i, a) => branch(782, 522, (i * circle) / 6, 16, 1.1 + a * 0.7, 33 * i));
+    times(7, (i, a) => branch(683, 606, PI + (i * PI) / 6, 18, 1.06 + a * 0.68, 33 * i));
+    times(4, (i, a) => branch(913, 644, PI * 1.28 + i * 0.6, 13, 1.74 + a * 0.48, 71 * i));
+    wash('#141a24', 0.32 * ease((t - 2.1) / 2.4));
   }
   function birds(t) {
     times(9, (i, a, b, d) => {
@@ -254,53 +359,113 @@ function projection(canvas) {
     });
   }
   function sunlight(t) {
+    const dawn = ease(t / 5.35);
+    wash('#161826', 0.34 * (1 - dawn));
+    // Daylight enters through the mullions at the left of the nursery.
     c.save();
     c.globalCompositeOperation = 'screen';
-    times(12, (i, a, b) => {
-      const x = 286 + 184 * a;
+    times(4, (i, a) => {
+      const x = 53 + 69 * i;
+      const g = c.createLinearGradient(x, 0, 875, 687);
+      g.addColorStop(0, '#ffeab678');
+      g.addColorStop(0.5, '#ffd38a42');
+      g.addColorStop(1, '#ffc87400');
+      c.globalAlpha = 0.15 + 0.62 * dawn;
+      const u = 600 + 142 * i + 65 * dawn;
+      c.fillStyle = g;
       c.beginPath();
-      c.moveTo(x, 28);
-      c.lineTo(x + 29, 28);
-      c.lineTo(1220 - b * 275, 720);
-      c.lineTo(860 - b * 151, 720);
-      c.fillStyle = 'rgba(255,216,130,' + (0.022 + 0.024 * sin(t + b) + 0.033 * ease(t / 4)) + ')';
+      c.moveTo(x, 38);
+      c.lineTo(x + 54, 38);
+      c.lineTo(u + 109, 720);
+      c.lineTo(u, 720);
       c.fill();
     });
     c.restore();
-    bloom(383, 179, 610, '#ffe6a8', 0.46 * ease(t / 4));
-    sparks(t);
+    bloom(244, 175, 618, '#ffe6b2', 0.38 * dawn);
+    times(103, (i, a, b, d) => {
+      const age = frac(b + t * (0.022 + 0.046 * d));
+      const x = 40 + 810 * a + sin(t * 1.12 + b * 22) * 17;
+      const y = 653 * (1 - age);
+      layer(x, y, 0, dawn * sin(age * PI) * 0.86, () =>
+        oval(0, 0, 1.9 * d + 0.45, 2.15 * d + 0.38, '#ffedc1'),
+      );
+    });
   }
   function feather(t) {
-    const u = ease(t / 5.5);
-    layer(481 + u * 323 + sin(t * 2) * 54, 42 + u * 505, 0.5 + sin(t * 2) * 0.54, 0.93 * ease(t), () => {
-      times(64, (i) => {
-        const y = i * 2 - 72;
-        const w = 25 * pow(sin((i / 64) * PI), 0.7);
-        line(0, y, w, y + 31, '#fff3d3', 2.5);
-        line(0, y, -0.73 * w, y + 22, '#ecdaba', 2.2);
+    // A downstroke rolls to the reverse side, then comes to rest on John's letter.
+    const u = sat(t / 5.45);
+    const flutter = sin(u * PI);
+    const x = 215 + 245 * u + 123 * sin(12 * u) * flutter;
+    const y = 64 + 481 * u + 27 * cos(13 * u) * flutter;
+    const tilt = -0.94 + 0.86 * flutter * sin(13 * u) + 0.41 * (1 - u);
+    layer(x + 11, 551, -0.31, ease((u - 0.75) * 4) * 0.37, () => oval(0, 0, 86, 7, '#331c0f'));
+    layer(x, y, tilt, ease(t * 1.8), () => {
+      c.scale(0.72 + 0.27 * cos(t * 4) * flutter, 0.76);
+      times(92, (i, a, b) => {
+        const f = i / 92,
+          h = -93 + 169 * f,
+          bend = 15 * sin(PI * f);
+        const w = 32 * pow(sin(PI * f), 0.73) * (1 - 0.16 * b);
+        const bristle = h - 12 + 39 * f;
+        line(bend, h, bend + w, bristle, i % 4 ? '#fff4d5' : '#d9c8a7', 2.7);
+        line(bend, h, bend - 0.77 * w, bristle - 4, i % 3 ? '#eedebf' : '#fff3d4', 2.2);
       });
-      line(0, -69, 0, 99, '#fff9dd', 2.5);
+      path('M0 -93Q31 -9 -8 102', null, '#a98d65', 3.3);
+      path('M1 -93Q32 -9 -7 102', null, '#fffaeb', 2);
     });
   }
   function sign(t) {
-    const x = 340 + 560 * ease(t / 3.5);
-    times(33, (i) => {
-      if (340 + 17 * i < x) line(340 + 17 * i, 420, 350 + 17 * i, 420, '#ffe7af', 2);
+    const rise = ease((t - 0.15) / 1.15);
+    layer(665, 322 + 160 * (1 - rise), -0.065, rise, () => {
+      stationery(320, 147);
+      c.textAlign = 'center';
+      c.font = 'bold 20px Georgia,serif';
+      c.fillText('H A N W I C K     ·     1 8 9 6', 0, -88);
+      line(-263, -64, 263, -64, '#785732');
+      c.textAlign = 'left';
+      c.font = 'italic 26px Georgia,serif';
+      c.fillText('Leon Grey', -252, -21);
+      c.fillText('VII', 171, -21);
+      line(-256, 0, 254, 0, '#69462991');
+      c.font = 'italic 20px Georgia,serif';
+      c.fillText('By order of', -253, 67);
+      times(34, (i) => line(-133 + i * 11, 69, -127 + i * 11, 69, '#61411f', 1.25));
+      const tip = 2 * ease((t - 1.6) / 1.7) - 1;
+      const drop = ease((t - 3.78) / 0.21);
+      layer(-34 + tip * 13, -16 + drop * 78, 0, ease((t - 2.2) * 1.3), () => {
+        if (t < 3.99) oval(0, 0, 5, 8, '#1b1513');
+        else {
+          const spread = 0.4 + 0.6 * ease((t - 3.99) / 1.56);
+          c.scale(spread, spread);
+          times(16, (i, a, b) =>
+            oval(11 * cos(i) * b, 11 * sin(i) * b, 4 + a * 9, 3 + a * 9, '#171419ca'),
+          );
+          oval(28, 4, 2, 3, '#261920');
+          oval(-24, -12, 3, 2, '#261920');
+        }
+      });
+      layer(
+        -34 + tip * 13 + 281 * ease((t - 4.2) / 1.25),
+        -23 + 5 * sin(4 * t) - 182 * ease((t - 4.2) / 1.12),
+        0.76 + 0.04 * sin(t * 2),
+        ease((t - 0.6) * 1.8) * (1 - ease((t - 4.26) / 1.24)),
+        () => {
+          c.shadowColor = '#1a0d0a71';
+          c.shadowOffsetY = 17;
+          c.shadowOffsetX = 6;
+          c.shadowBlur = 18;
+          path('M0 0L-23 -67L-13 -103L13 -103L23 -67Z', gold(-23, 0, 20, 0), '#392212', 1.15);
+          line(0, -93, 0, -321, '#2f190f', 28);
+          c.shadowBlur = c.shadowOffsetX = c.shadowOffsetY = 0;
+          line(-9, -96, -9, -321, '#895336', 4);
+          for (const y of [-96, -105, -122]) line(-17, y, 17, y, gold(-17, 0, 17, 0), 5);
+          line(0, 0, 0, -54, '#1f140d', 1.3);
+          oval(0, -54, 5, 5, '#120e0b');
+          brassRing(0, -54, 6, 1);
+          path('M-8 -69Q-12 -37 0 -27Q12 -37 8 -69M-5 -74L0 -86L5 -74Z', null, '#56381f', 1.2);
+        },
+      );
     });
-    layer(x, 397 + 7 * sin(t * 4), 0.47, ease(t), () => {
-      c.strokeStyle = '#ffe2ab';
-      c.lineWidth = 3;
-      c.fillStyle = '#301c15';
-      const nib = new Path2D('M0 0L-24 -76L-14 -107L14 -107L24 -76Z');
-      c.fill(nib);
-      c.stroke(nib);
-      line(0, -2, 0, -53, '#ffe2ab', 2);
-      oval(0, -54, 6, 6, '#ffe2ab');
-      line(0, -107, 0, -263, '#2b1c19', 26);
-      line(-10, -107, -10, -263, '#e5b87a', 2);
-    });
-    const age = Math.max(0, t - 3.7);
-    oval(x, 405 + 265 * age * age, 7 * ease(t / 3), 11 * ease(t / 3), '#110817');
   }
   function blot(t, x, y, max) {
     const p = ease(t * 0.86);
@@ -331,16 +496,31 @@ function projection(canvas) {
       [869, 161],
       [873, 147],
     ];
-    wash('#050911', 0.46 + 0.48 * ease((t - 0.5) / 4.4));
+    // On the original plate, accumulated candlelight is already painted in.
+    // Restore a little at each individual wick, keeping the moonlit window visible.
+    wash('#050710', 0.52 + 0.27 * ease((t - 0.4) / 4.3));
+    bloom(1130, 92, 360, '#6986a5', 0.14);
     lamps.forEach(([x, y], i) => {
-      const age = t - 0.48 - i * 0.34;
-      lamp(x, y, t + i, 1 - ease(age * 6));
+      const age = t - 0.48 - i * 0.345;
+      const alive = 1 - ease(age * 7.4);
+      const strength = alive * (0.85 + 0.09 * cos(t * 19 + i) + 0.06 * sin(11 * t + i * 4));
+      if (strength > 0) {
+        bloom(x, y + 6, 62, '#ff841b', 0.3 * strength);
+        bloom(x, y + 65, 176, '#d87931', 0.088 * strength);
+        bloom(x, y, 16, '#ffb33c', 0.65 * strength, 1.45);
+        layer(x, y + 7, 0.13 * sin(7 * t + i), alive, () => {
+          c.scale(0.73, strength);
+          path('M0 2Q-9 1 -3 -9L1 -21Q10 1 0 2', '#ffd272');
+          oval(0, -4, 3, 6, '#fff9dc');
+        });
+      }
+      layer(x, y, 0, 1 - alive, () => oval(0, 1, 10, 15, '#1b1614ae'));
       smoke(age, x, y);
     });
   }
   const motion = {
     desk(t) {
-      lamp(297, 325, t);
+      lamp(345, 353, t, 0.74);
       sparks(t);
     },
     road(t) {
@@ -348,7 +528,8 @@ function projection(canvas) {
       mist(t);
     },
     shed(t) {
-      lamp(992 - t * 187, 400 + sin(t * 6) * 12, t);
+      bloom(992 - t * 187, 401 + sin(t * 6) * 9, 290, '#ffc164', 0.41);
+      bloom(992 - t * 187, 537 + sin(t * 6) * 9, 216, '#e99147', 0.38, 0.21);
       sparks(t);
     },
     storm(t) {
@@ -368,16 +549,27 @@ function projection(canvas) {
       mist(t);
       ripples(t, 487);
       times(4, (i) => {
-        const w = frac(t * 0.32 + i / 4);
-        layer(562, 620, 0, (1 - w) * 0.77, () =>
-          oval(0, 0, 155 + w * 500, 32 + w * 112, '#fad6a8', false, 2.3),
-        );
+        const w = frac(t * 0.29 + i / 4);
+        layer(562, 623, 0, sin(PI * w) * 0.5, () => {
+          const r = 151 + w * 426;
+          for (let j = 0; j < 19; j++) {
+            c.beginPath();
+            c.ellipse(0, 0, r, r * 0.18, 0, j * 0.33, j * 0.33 + 0.3 * seed(j));
+            c.strokeStyle = j % 3 ? '#e3d3ab' : '#95b5c2';
+            c.lineWidth = 1.4;
+            c.stroke();
+          }
+        });
       });
     },
     rose(t) {
-      petals(t);
       const u = ease((t - 1.3) * 2.3);
-      line(214, 650, 214 + u * 830, 650 - 644 * u, '#fff3cc', 4 * (1 - u));
+      const x = 183 + 222 * u,
+        y = 497 - 156 * u;
+      line(183, 497, x, y, '#140908b3', 4);
+      line(184, 498, x + 1, y + 1, '#ffe3b5a6', 1.5);
+      if (u > 0 && u < 1) bloom(x, y, 39, '#ffe9be', sin(PI * u));
+      petals(t);
     },
     letter(t) {
       sparks(t);
@@ -386,7 +578,8 @@ function projection(canvas) {
     vacant: candles,
     departure(t) {
       rain(t);
-      lamp(222 + t * 90, 323 + 8 * sin(9 * t), t, 1 - ease(t / 5));
+      lamp(350, 261, t, 0.68);
+      bloom(702, 548, 126, '#e49853', 0.18 + 0.05 * sin(9 * t), 0.19);
       mist(t);
     },
     custody(t) {
@@ -414,16 +607,22 @@ function projection(canvas) {
           y = 293 + 181 * sin(a);
         const age = t - i * 0.32;
         if (age > 0) {
-          const drop = y * ease(age * 2.4);
-          oval(x, drop, 5, 11, '#5d1923');
-          layer(x, y, 0, ease((age - 0.24) * 4), () => {
-            oval(0, 0, 20, 20, '#86212b');
-            oval(0, 0, 18, 18, '#ffc987', false);
+          const fall = sat(age / 0.32);
+          if (fall < 1) oval(x, y * fall * fall, 4, 9, '#612428');
+          const ink = ease((age - 0.32) * 5.2);
+          layer(x, y, 0, ink, () => {
+            c.scale(0.7 + 0.3 * ink, 0.7 + 0.3 * ink);
+            const wax = c.createRadialGradient(-8, -9, 0, 0, 0, 24);
+            wax.addColorStop(0, '#9f4433');
+            wax.addColorStop(0.5, '#631710');
+            wax.addColorStop(1, '#35120e');
+            oval(0, 0, 21, 21, wax);
+            brassRing(0, 0, 18, 1.6);
             c.textAlign = 'center';
             c.font = '16px Georgia,serif';
             c.fillStyle = '#ffdfac';
             c.fillText(roman[i + 1], 0, 5);
-            bloom(0, 0, 72, '#ff5533', i === 12 ? 0.75 : 0.32);
+            bloom(0, 0, 62, '#ff7231', (i === 12 ? 0.39 : 0.24) * (1 - ease((age - 0.4) * 1.9)));
           });
         }
       });
@@ -438,7 +637,7 @@ function projection(canvas) {
       sparks(t);
     },
     blank(t) {
-      lamp(300, 336, t);
+      lamp(345, 353, t, 0.74);
       sign(t);
     },
     dawn(t) {
@@ -457,8 +656,16 @@ function projection(canvas) {
   return (image, motif, t) => {
     c.fillStyle = '#090b0c';
     c.fillRect(0, 0, 1280, 720);
+    // Slow optical push toward the action. Foreground objects stay independent.
+    const shift = ease(t / 6.4);
+    const scale = 1 + 0.048 * shift;
+    const y = motif === 'vacant' ? 190 : motif === 'drowned' ? 568 : 340;
+    c.save();
+    c.translate(640 * (1 - scale), y * (1 - scale));
+    c.scale(scale, scale);
     if (image?.naturalWidth) c.drawImage(image, 0, 0, 1280, 720);
     motion[motif](t);
+    c.restore();
     c.fillStyle = shade;
     c.fillRect(0, 0, 1280, 720);
   };

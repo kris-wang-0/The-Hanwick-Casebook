@@ -60,7 +60,7 @@ function filmPrint(id) {
     'filmPrint',
   );
 }
-function filmShots(id, memory) {
+function filmShots(id, memory = {}) {
   if (id === 'dry') return [['scenes/1', 'desk', '笔尖刮过信纸，一个字也没能留下。'], dryCoda];
   const row = Math.floor(id / 4);
   const first =
@@ -68,7 +68,32 @@ function filmShots(id, memory) {
     (row
       ? ['scenes/3', 'shed', '巡警穿过柴房，向湖边赶去。']
       : ['scenes/0', 'road', '霍夫曼赶到湖边时，天已经亮了。']);
-  const list = [first, fates[row], codas[id]];
+  // A first-person account is possible only when the witness made it home.
+  const opening = [...first],
+    consequence = [...fates[row]];
+  if (row) {
+    const byMap = memory.route === 'map';
+    if (memory.named && (byMap || memory.route === 'arthur')) {
+      opening[2] = byMap
+        ? '内德说，汤姆画的那条路只走了六分钟。'
+        : '内德认得那盏灯。亚瑟提着它，走在巡警前面。';
+    } else if (memory.seal === 'caught') opening[2] = '你划去“正门”两个字。柴房外，终于响起了脚步。';
+    else if (memory.seal === 'sample') opening[2] = '细砂停在蜡线外。巡警从柴房直奔湖岸。';
+    else if (memory.seal === 'signed') opening[2] = '改道令上少了霍夫曼的副签。巡警穿过了柴房。';
+    if (memory.rescueChanged && !memory.named) {
+      consequence[2] =
+        row === 1
+          ? '上回桥上空无一人。这回十二人过了桥，原契仍在。'
+          : '上回的十二段空绳，换成了十二双湿鞋。原契烧尽了。';
+    }
+  } else if (memory.named) {
+    consequence[2] = '十二段空绳。摆渡人的船还在岸边，内德没有回来。';
+  }
+  const coda = [...codas[id]];
+  if (memory.named && id === 0) coda[2] = '内德的帽子漂回了桥下。没有人去数那十二道刻痕。';
+  if (memory.named && row && memory.rescueChanged)
+    opening[2] = '上一次，桥上空无一人。这次，内德数到了第十二道刻痕。';
+  const list = [opening, consequence, coda];
   if (memory.hidden) list.push(['scenes/1', 'desk', '信角那一行字，我没有念。伯母睡得很安稳。']);
   return list;
 }
@@ -139,6 +164,63 @@ function ambience(motif, voices) {
   voices.add(source);
   source.start();
 }
+// Synchronized, short diegetic sounds share the screening's stop/pause lifecycle.
+function filmAccent(hz, span, level, pitch, voices) {
+  const now = ctx.currentTime,
+    wave = ctx.createOscillator(),
+    envelope = ctx.createGain();
+  wave.frequency.setValueAtTime(hz, now);
+  wave.frequency.exponentialRampToValueAtTime(pitch, now + span);
+  envelope.gain.setValueAtTime(0.00001, now);
+  envelope.gain.exponentialRampToValueAtTime(level, now + Math.min(0.014, span * 0.18));
+  envelope.gain.exponentialRampToValueAtTime(0.00001, now + span);
+  wave.connect(envelope).connect(volume);
+  wave.onended = () => {
+    voices.delete(wave);
+    wave.disconnect();
+    envelope.disconnect();
+  };
+  voices.add(wave);
+  wave.start(now);
+  wave.stop(now + span + 0.01);
+}
+function filmFoley(motif, t, before, voices) {
+  if (!ctx || !volume?.gain.value || t <= before) return;
+  const hit = (at) => before < at && t >= at;
+  const tone = (...args) => filmAccent(...args, voices);
+  if (motif === 'clock' && t > 0.48 && t < 4.55) {
+    const k = Math.floor((t - 0.48) * 4);
+    if (hit(0.48 + k / 4)) {
+      tone(k % 2 ? 1180 : 910, 0.055, 0.027, 540);
+      tone(385, 0.087, 0.018, 268);
+    }
+  }
+  if (motif === 'letter' && hit(2.33)) {
+    tone(168, 0.29, 0.11, 52);
+    tone(894, 0.08, 0.027, 233);
+  }
+  if (motif === 'blank' && hit(3.99)) tone(205, 0.13, 0.045, 530);
+  if (motif === 'broken')
+    for (const at of [1.06, 1.36, 1.74, 2.18]) {
+      if (hit(at)) {
+        tone(2300 * at, 0.13, 0.015, 1660);
+        tone(825, 0.06, 0.038, 145);
+      }
+    }
+  if (motif === 'dawn')
+    for (const at of [2.1, 2.39, 3.77])
+      if (hit(at)) {
+        tone(560, 0.31, 0.016, 798);
+        tone(1120, 0.32, 0.008, 1596);
+      }
+  if (motif === 'departure' || motif === 'shed')
+    for (const at of [0.47, 0.82, 1.58, 1.91, 2.62, 2.97])
+      if (hit(at)) {
+        tone(148, 0.2, 0.072 / (1 + at), 57);
+      }
+  if (motif === 'oath')
+    for (let i = 0; i < 13; i++) if (hit(i * 0.32 + 0.32)) tone(338, 0.106, 0.023, 504);
+}
 function premiere() {
   if (!lock() || reduced()) return;
   const e = s.ending;
@@ -156,6 +238,12 @@ function playFilm(id, memory = {}) {
   const draw = projection(print),
     voices = new Set();
   const still = reduced();
+  const transition = document.createElement('canvas');
+  transition.width = print.width;
+  transition.height = print.height;
+  const copy = transition.getContext('2d', { alpha: false });
+  const stage = print.getContext('2d');
+  let previousTime = 0;
   let total = 0;
   const sequence = shots.map(([file, motif, line], i) => {
     const picture = new Image();
@@ -221,6 +309,8 @@ function playFilm(id, memory = {}) {
     const { start, length, picture, motif, line } = sequence[index];
     const t = time - start;
     if (index !== part) {
+      if (!still && part >= 0) copy.drawImage(print, 0, 0);
+      previousTime = 0;
       part = index;
       heading.textContent = part === landing ? titleFor(id) : '';
       subtitle.textContent = line;
@@ -230,10 +320,21 @@ function playFilm(id, memory = {}) {
       cue = part;
       if (part === landing) chime(id === 'dry' ? 55 : notes[id] * (id === 11 ? 1.5 : 0.75), voices);
     }
+    if (!still) filmFoley(motif, t, previousTime, voices);
+    previousTime = t;
     draw(picture, motif, t);
+    // Dissolve through the previous painting, keeping the captions separate.
+    if (!still && part > 0 && t < 0.68) {
+      const fade = t / 0.68;
+      stage.save();
+      stage.globalAlpha = 1 - fade * fade * (3 - 2 * fade);
+      stage.drawImage(transition, 0, 0);
+      stage.restore();
+    }
     const alpha = still ? 1 : Math.max(0, Math.min(1, t / 0.52, (length - t) / 0.6));
-    print.style.opacity = alpha;
-    $('filmWords').style.opacity = still ? 1 : Math.min(1, alpha * 1.4);
+    print.style.opacity = still ? 1 : Math.min(1, time / 0.66, (total - time) / 0.66);
+    $('filmWords').style.opacity = still ? 1 : Math.min(1, alpha * 1.25, t / 0.58);
+    heading.style.opacity = still ? 1 : Math.max(0, Math.min(1, (t - 0.23) / 0.75));
     $('filmMeter').style.transform = 'scaleX(' + time / total + ')';
     if (still) pause.textContent = part === sequence.length - 1 ? '回到案卷' : '下一幕';
   }
@@ -263,6 +364,7 @@ function playFilm(id, memory = {}) {
       cancelAnimationFrame(frame);
       stopVoices();
     } else {
+      if (part >= 0) ambience(sequence[part].motif, voices);
       last = 0;
       frame = requestAnimationFrame(advance);
     }

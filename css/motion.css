@@ -39,7 +39,7 @@
 }
 .absorb .inking span {
   animation: absorb 0.36s ease-out both;
-  animation-delay: calc(var(--j) * 30ms);
+  animation-delay: calc(var(--j) * 12ms);
 }
 .absorb .penArt {
   opacity: 0;
@@ -47,7 +47,7 @@
 }
 .stroke span {
   animation: develop 0.31s ease-out both;
-  animation-delay: calc(var(--j) * 60ms);
+  animation-delay: calc(var(--j) * 23ms);
 }
 .reflow #recto,
 .reflow #verso {
@@ -205,7 +205,7 @@
 #verso .plate .washIn {
   width: 100%;
   mix-blend-mode: normal;
-  animation: wash 1.75s ease-out both;
+  animation: wash 0.82s ease-out both;
   mask-image: none;
 }
 @keyframes wash {
@@ -222,7 +222,7 @@
   position: absolute;
   bottom: 0;
   left: 0;
-  animation: trace 1.15s ease-out both;
+  animation: trace 0.63s ease-out both;
   pointer-events: none;
 }
 .tracking svg {

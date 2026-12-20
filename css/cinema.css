@@ -436,10 +436,13 @@
     0 0 4px 1px #ff9d3b,
     0 0 11px 3px #ff7c2c90;
 }
-.vigil.lit i:after {
+.vigil.lit.kindle i:after {
   animation: kindle 0.36s var(--delay) ease-out both;
 }
 .vigil.out i:after {
+  opacity: 0;
+}
+.vigil.out.kindle i:after {
   animation: kindle 0.34s var(--delay) ease-out reverse both;
   opacity: 0;
 }
